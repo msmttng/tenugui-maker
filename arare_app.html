@@ -245,6 +245,30 @@ html.ui-easy .view-bar{grid-template-columns:repeat(4,minmax(0,1fr))}
 .stage-toolbar-group{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
 .stage-toolbar-lbl{font-size:11px;font-weight:700;color:#475569;margin-right:2px;white-space:nowrap}
 .mob-only{display:none !important}
+/* 3D着装図 共有サイト */
+.gal-modal{position:fixed;inset:0;z-index:10000;background:rgba(15,23,42,.6);display:flex;align-items:center;justify-content:center;padding:16px}
+.gal-modal[hidden]{display:none}
+.gal-card{background:var(--panel);color:var(--fg);border-radius:12px;width:min(460px,100%);max-height:calc(100vh - 32px);overflow:auto;padding:18px;display:grid;gap:10px;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.gal-card h3{margin:0;font-size:16px}
+.gal-card img{width:100%;max-height:34vh;object-fit:contain;background:#f1f5f9;border-radius:8px;border:1px solid var(--line)}
+.gal-f{display:grid;gap:4px;font-size:12.5px;font-weight:700}
+.gal-f input{font:inherit;font-weight:400;font-size:14px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--fg)}
+.gal-note{margin:0;font-size:11.5px;color:var(--muted);line-height:1.6}
+.gal-msg{margin:0;font-size:12.5px;font-weight:700;color:var(--ai);min-height:1em;word-break:break-all}
+.gal-msg.err{color:#b91c1c}
+.gal-msg a{color:var(--ai)}
+.gal-btns{display:flex;gap:8px;justify-content:flex-end}
+.gal-btns .btn{min-width:96px;min-height:40px}
+.gal-vbar{position:fixed;left:0;right:0;top:0;z-index:9000;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:8px 14px;background:var(--panel);border-bottom:1px solid var(--line);box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.gal-vbar[hidden]{display:none}
+.gal-vt{display:flex;flex-direction:column;min-width:0}
+.gal-vt b{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gal-vt span{font-size:11.5px;color:var(--muted)}
+.gal-vb{display:flex;gap:6px}
+.gal-vb .btn{text-decoration:none;display:inline-flex;align-items:center;min-height:36px;font-size:12.5px}
+html.gal-viewer .wrap{grid-template-columns:minmax(0,1fr);padding-top:64px}
+html.gal-viewer .panel,html.gal-viewer #stage3dShareBtn{display:none !important}
+@media (max-width:820px){ html.gal-viewer .wrap{padding-top:96px} }
 @media (max-width:820px){
   .desk-only{display:none !important}
   .mob-only{display:inline-flex !important}
@@ -985,6 +1009,8 @@ details.u-adv-drawer h2{border-left:3px solid var(--ai);font-size:12px;color:#0f
         <div class="e-save" style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
           <button type="button" class="btn" id="eSavePng" style="grid-column:span 2">手ぬぐい画像を保存 (300dpi PNG)</button>
           <button type="button" class="btn" id="eSave3dPng" style="grid-column:span 2" title="現在の3D立体プレビュー（ダボ上だけ・ダボ上下・両方・手ぬぐい3D）を高解像度PNG画像で保存します">3D立体プレビューを保存 (PNG)</button>
+          <button type="button" class="btn" id="eShareGalleryBtn" style="grid-column:span 2" title="いまの3D着装図を共有サイトに載せます。URLを知っている人なら誰でも見られます">3D着装図を共有サイトに載せる</button>
+          <button type="button" class="btn ghost" data-gal-open style="grid-column:span 2">共有サイトを見る ↗</button>
           <button type="button" class="btn ghost" id="eSaveDaboOnlyPng" title="ダボシャツ（上）＋ダボパンツ（下）の完成図をPNG画像でダウンロードします">ダボ完成図 (上下・PNG)</button>
           <button type="button" class="btn ghost" id="eSaveDaboPng" title="生地の取り方（裁断図）＋ダボ上下完成図をセットでPNG保存します">裁断図＋完成図 (PNG)</button>
           <button type="button" class="btn ghost" id="eSaveDaboPantsPng">パンツ完成図 (PNG)</button>
@@ -2444,6 +2470,8 @@ details.u-adv-drawer h2{border-left:3px solid var(--ai);font-size:12px;color:#0f
           <button type="button" class="btn ghost" id="saveOutDaboPantsPngBtn" style="font-weight:700;padding:7px 8px;font-size:11.5px" title="下のダボパンツ（前面・背面）を大きく拡大した完成図PNGをダウンロードします">ダボパンツ完成図のみ（PNG）</button>
           <button type="button" class="btn ghost" id="saveOutDaboTopPngBtn" style="font-weight:700;padding:7px 8px;font-size:11.5px" title="上のダボシャツ・鯉口シャツ（前面・背面）を大きく拡大した完成図PNGをダウンロードします">ダボシャツ完成図のみ（PNG）</button>
           <button type="button" class="btn" id="saveOut3dPngBtn" style="grid-column:span 2;font-weight:800;padding:8px 8px;font-size:12px" title="現在の3D立体プレビュー（上だけ・上下セット・両方・手ぬぐい3D）を高解像度PNGで保存します">3D立体プレビューを高画質PNG保存</button>
+          <button type="button" class="btn" id="saveOutShareGalleryBtn" style="grid-column:span 2;font-weight:800;padding:8px 8px;font-size:12px">3D着装図を共有サイトに載せる</button>
+          <button type="button" class="btn ghost" data-gal-open style="grid-column:span 2;padding:7px 8px;font-size:11.5px">共有サイトを見る ↗</button>
           <button type="button" class="btn ghost" id="saveOutDaboSvgBtn" style="grid-column:span 2;font-weight:700;padding:7px 8px;font-size:11.5px" title="ダボ完成図と手ぬぐいベクターパスをセットにしたIllustrator用SVGファイルを保存します">完成図＆裁断図をイラレSVGで保存（.svg）</button>
         </div>
       </div>
@@ -2493,6 +2521,7 @@ details.u-adv-drawer h2{border-left:3px solid var(--ai);font-size:12px;color:#0f
           <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap">
             <button type="button" class="mini-btn" id="stage3dBackTwinBtn" aria-pressed="true" title="3Dの前面アングルと背面（背紋）アングルを並べて同時表示します">前面＋背面 同時表示: ON</button>
             <button type="button" class="mini-btn" id="stage3dSavePngBtn">3D画面をPNG保存</button>
+            <button type="button" class="mini-btn" id="stage3dShareBtn" title="いまの3D着装図を共有サイトに載せます">共有サイトに載せる</button>
           </div>
         </div>
         <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;border-top:1px solid #e2e8f0;padding-top:6px">
@@ -2680,6 +2709,29 @@ details.u-adv-drawer h2{border-left:3px solid var(--ai);font-size:12px;color:#0f
   <iframe id="koboEmbeddedFrame" src="about:blank" style="flex:1;width:100%;border:1px solid #334155;border-radius:0 0 10px 10px;background:#ffffff"></iframe>
 </div>
 
+<!-- 3D着装図 共有サイト：載せるダイアログ -->
+<div id="galModal" class="gal-modal" hidden>
+  <div class="gal-card" role="dialog" aria-modal="true" aria-labelledby="galTitleH">
+    <h3 id="galTitleH">3D着装図を共有サイトに載せる</h3>
+    <img id="galPreview" alt="載せる3D着装図" />
+    <label class="gal-f"><span>作品名（必須）</span><input type="text" id="galTitle" maxlength="60" placeholder="例：仲羽田青年会 2027年 ダボ案A"></label>
+    <label class="gal-f"><span>名前（任意）</span><input type="text" id="galAuthor" maxlength="30" placeholder="例：丸山"></label>
+    <p class="gal-note">載せた図と設定は、共有サイトのURLを知っている人なら誰でも見られ、手ぬぐい工房で開いて編集できます。あとから自分では消せないので、消したいときは管理者に伝えてください。</p>
+    <p class="gal-msg" id="galMsg" role="status"></p>
+    <div class="gal-btns">
+      <button type="button" class="btn ghost" id="galCancel">やめる</button>
+      <button type="button" class="btn" id="galSubmit">載せる</button>
+    </div>
+  </div>
+</div>
+<!-- 共有サイトの作品を見ているときの上部バー -->
+<div id="galViewerBar" class="gal-vbar" hidden>
+  <div class="gal-vt"><b id="galVTitle"></b><span id="galVMeta"></span></div>
+  <div class="gal-vb">
+    <a class="btn ghost" id="galVList" href="#">一覧へ戻る</a>
+    <a class="btn" id="galVEdit" href="#">この柄で開いて編集</a>
+  </div>
+</div>
 <div id="ftModalOverlay" style="position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,0.82);backdrop-filter:blur(4px);display:none;flex-direction:column;padding:12px;box-sizing:border-box">
   <div style="background:#083344;color:#f8fafc;padding:8px 14px;border-radius:10px 10px 0 0;border:1px solid #155e75;border-bottom:none;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
     <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -3672,7 +3724,7 @@ try{
     localStorage.setItem('haneda-arare-settings', JSON.stringify(S));
   }
 }catch(e){}
-function persist(){try{localStorage.setItem('haneda-arare-settings',JSON.stringify(S));}catch(e){}}
+function persist(){if(window.__galViewer)return;/* 共有サイトの作品を見ているだけのときは、自分の作業中の設定を上書きしない */try{localStorage.setItem('haneda-arare-settings',JSON.stringify(S));}catch(e){}}
 
 /* ---- 1. 大小あられ形状ライブラリ (16点スプライン) ---- */
 const SHAPES=LIB.map(a=>{const p=[];for(let i=0;i<a.length;i+=2)p.push([a[i]/100,a[i+1]/100]);
@@ -19153,6 +19205,134 @@ function easyRenderImpl(){
   EASY_READY = true;
   easySetMode(easyIsOn() ? 'easy' : 'full', false);
 })();
+
+
+/* ==== 3D着装図 共有サイト（Supabase: tenugui-gallery。誰でも見られ、アプリから誰でも載せられる） ==== */
+var GAL = {
+  url: 'https://qcxwmxfnukjytzmewrfi.supabase.co',
+  key: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFjeHdteGZudWtqeXR6bWV3cmZpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyODYxNjgsImV4cCI6MjExMTg2MjE2OH0.il0VzBF7mPLHAhEUubD4HQFD3dbKKwFR0TI5j-1dJuc', // 公開キー（anon。誰でも見られる前提） gitleaks:allow
+  base: (location.pathname.indexOf('/daishou_arare_kit/') >= 0) ? '../gallery/' : 'gallery/'
+};
+var GAL_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+var galBlob = null, galBusy = false;
+function galHeaders(extra){ return Object.assign({ apikey: GAL.key, Authorization: 'Bearer ' + GAL.key }, extra || {}); }
+function galFileUrl(id, f){ return GAL.url + '/storage/v1/object/public/gallery/g/' + id + '/' + f; }
+function galAppVersion(){ var b = $('forceCacheReloadBtn'); var m = b && /v\d+(\.\d+)+/.exec(b.textContent); return m ? m[0] : ''; }
+function galNewId(){
+  if(window.crypto && crypto.randomUUID) return crypto.randomUUID();
+  var b = crypto.getRandomValues(new Uint8Array(16)); b[6] = (b[6] & 15) | 64; b[8] = (b[8] & 63) | 128;
+  var h = Array.from(b, function(x){ return x.toString(16).padStart(2, '0'); }).join('');
+  return h.slice(0, 8) + '-' + h.slice(8, 12) + '-' + h.slice(12, 16) + '-' + h.slice(16, 20) + '-' + h.slice(20);
+}
+function galCanvasBlob(cv, type, q){ return new Promise(function(res){ cv.toBlob(function(b){ res(b); }, type, q); }); }
+function galMsg(t, err){ var m = $('galMsg'); m.className = 'gal-msg' + (err ? ' err' : ''); m.textContent = t; }
+async function galOpenModal(){
+  if(galBusy) return;
+  // いまの3D着装図を高解像度で描いて、プレビューに出す
+  var cv = document.createElement('canvas');
+  try { draw3dScene(cv, true); } catch(e){ say('3D着装図を描けませんでした：' + e.message); return; }
+  galBlob = { full: cv };
+  var prevUrl = cv.toDataURL('image/jpeg', 0.8);
+  $('galPreview').src = prevUrl;
+  if(!$('galTitle').value){ var nm = (typeof getTypedPresetName === 'function' && getTypedPresetName()) || ''; $('galTitle').value = nm; }
+  try { var au = localStorage.getItem('tenugui-gallery-author'); if(au && !$('galAuthor').value) $('galAuthor').value = au; } catch(e){}
+  galMsg('');
+  $('galSubmit').disabled = false; $('galSubmit').textContent = '載せる';
+  $('galModal').hidden = false;
+  setTimeout(function(){ $('galTitle').focus(); }, 30);
+}
+function galCloseModal(){ if(galBusy) return; $('galModal').hidden = true; galBlob = null; }
+async function galUpload(path, body, type){
+  var r = await fetch(GAL.url + '/storage/v1/object/gallery/' + path, { method: 'POST', headers: galHeaders({ 'Content-Type': type, 'x-upsert': 'false', 'cache-control': '31536000' }), body: body });
+  if(!r.ok){ var t = ''; try { t = await r.text(); } catch(e){} throw new Error('ファイルを送れませんでした（' + r.status + '）' + t.slice(0, 120)); }
+}
+async function galSubmit(){
+  if(galBusy || !galBlob) return;
+  var title = $('galTitle').value.trim(), author = $('galAuthor').value.trim();
+  if(!title){ galMsg('作品名を入れてください。', true); $('galTitle').focus(); return; }
+  galBusy = true; $('galSubmit').disabled = true; $('galSubmit').textContent = '送っています…';
+  try {
+    var id = galNewId();
+    var full = galBlob.full;
+    // 見る人のスマホでも重くならないよう、大きい画像は高画質の JPEG にする
+    var big = document.createElement('canvas'); big.width = full.width; big.height = full.height;
+    var bx = big.getContext('2d'); bx.fillStyle = '#ffffff'; bx.fillRect(0, 0, big.width, big.height); bx.drawImage(full, 0, 0);
+    var jpg = await galCanvasBlob(big, 'image/jpeg', 0.92);
+    var tw = Math.min(720, full.width), th = Math.round(full.height * tw / full.width);
+    var tc = document.createElement('canvas'); tc.width = tw; tc.height = th;
+    var tx = tc.getContext('2d'); tx.fillStyle = '#ffffff'; tx.fillRect(0, 0, tw, th); tx.drawImage(full, 0, 0, tw, th);
+    var thumb = await galCanvasBlob(tc, 'image/jpeg', 0.86);
+    var settings = new Blob([JSON.stringify({ app: 'haneda-arare-studio', kind: 'gallery', version: galAppVersion(), title: title, savedAt: new Date().toISOString(), settings: S })], { type: 'application/json' });
+    galMsg('画像を送っています…（1/3）'); await galUpload('g/' + id + '/full.jpg', jpg, 'image/jpeg');
+    galMsg('一覧用の小さい画像を送っています…（2/3）'); await galUpload('g/' + id + '/thumb.jpg', thumb, 'image/jpeg');
+    galMsg('設定を送っています…（3/3）'); await galUpload('g/' + id + '/settings.json', settings, 'application/json');
+    var r = await fetch(GAL.url + '/rest/v1/gallery', { method: 'POST', headers: galHeaders({ 'Content-Type': 'application/json', Prefer: 'return=minimal' }),
+      body: JSON.stringify({ id: id, title: title, author: author, model3d: String(S.model3d || 'dabo_both').slice(0, 30), size_w: Math.round(S.W) || null, size_h: Math.round(S.H) || null, app_version: galAppVersion() }) });
+    if(!r.ok){ var t = ''; try { t = await r.text(); } catch(e){} throw new Error('一覧に登録できませんでした（' + r.status + '）' + t.slice(0, 120)); }
+    try { localStorage.setItem('tenugui-gallery-author', author); } catch(e){}
+    var link = new URL(GAL.base + '?id=' + id, location.href).href;
+    var m = $('galMsg'); m.className = 'gal-msg'; m.textContent = '載せました。 ';
+    var a = document.createElement('a'); a.href = link; a.target = '_blank'; a.rel = 'noopener'; a.textContent = '共有サイトで見る ↗'; m.appendChild(a);
+    $('galSubmit').textContent = '載せました'; galBlob = null;
+    saySave('3D着装図「' + title + '」を共有サイトに載せました。');
+  } catch(e){
+    galMsg(e.message + '　通信できる状態か確かめて、もう一度押してください。', true);
+    $('galSubmit').disabled = false; $('galSubmit').textContent = 'もう一度送る';
+  } finally { galBusy = false; }
+}
+['eShareGalleryBtn', 'saveOutShareGalleryBtn', 'stage3dShareBtn'].forEach(function(id){ if($(id)) $(id).addEventListener('click', galOpenModal); });
+document.querySelectorAll('[data-gal-open]').forEach(function(b){ b.addEventListener('click', function(){ window.open(GAL.base, '_blank', 'noopener'); }); });
+$('galCancel').addEventListener('click', galCloseModal);
+$('galSubmit').addEventListener('click', galSubmit);
+$('galModal').addEventListener('click', function(e){ if(e.target === $('galModal')) galCloseModal(); });
+document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && !$('galModal').hidden) galCloseModal(); });
+$('galTitle').addEventListener('keydown', function(e){ if(e.key === 'Enter'){ e.preventDefault(); galSubmit(); } });
+
+// URL に ?gallery=<id> があれば共有サイトの作品を開く。&viewer=1 なら見るだけ（左の操作盤を隠し、自分の設定は上書きしない）
+async function galInitFromUrl(){
+  var q = new URLSearchParams(location.search), id = (q.get('gallery') || '').toLowerCase();
+  if(!GAL_UUID.test(id)) return;
+  var viewer = q.get('viewer') === '1';
+  if(viewer){ window.__galViewer = true; document.documentElement.classList.add('gal-viewer'); }
+  try {
+    var rr = await fetch(GAL.url + '/rest/v1/gallery?id=eq.' + id + '&select=id,title,author,created_at', { headers: galHeaders() });
+    var rows = rr.ok ? await rr.json() : [];
+    if(!rows.length) throw new Error('この作品は見つかりませんでした（消されたか、URLが違います）。');
+    var row = rows[0];
+    var sr = await fetch(galFileUrl(id, 'settings.json'));
+    if(!sr.ok) throw new Error('作品の設定を読み込めませんでした（' + sr.status + '）。');
+    var pack = await sr.json();
+    var st = pack && pack.settings;
+    if(!st || typeof st !== 'object') throw new Error('作品の設定が読み取れませんでした。');
+    if(!viewer){
+      // 編集で開くときは、いまの作業をアプリ内に残してから置き換える
+      var d = new Date(), z = function(n){ return String(n).padStart(2, '0'); };
+      saveCurrentSettingsToAppWithName('共有サイトを開く前の作業 ' + (d.getMonth() + 1) + '/' + d.getDate() + ' ' + z(d.getHours()) + ':' + z(d.getMinutes()));
+    }
+    S = Object.assign({}, DEF, JSON.parse(JSON.stringify(st)));
+    S.viewMode = 'view3d';
+    if(S.logoDataUrl) ensureLogoLoaded(S.logoDataUrl);
+    update(true);
+    if(viewer){
+      $('galVTitle').textContent = row.title;
+      var dt = new Date(row.created_at);
+      $('galVMeta').textContent = (row.author ? row.author + '・' : '') + dt.getFullYear() + '/' + (dt.getMonth() + 1) + '/' + dt.getDate() + '　ドラッグで回して見られます';
+      $('galVList').href = GAL.base + '?id=' + id;
+      $('galVEdit').href = location.pathname + '?gallery=' + id;
+      $('galViewerBar').hidden = false;
+      document.title = row.title + '｜手ぬぐい工房 3D着装図';
+      requestAnimationFrame(function(){ draw(); });
+    } else {
+      // 再読み込みでもう一度置き換わらないよう、URL から取り除く
+      try { history.replaceState(null, '', location.pathname); } catch(e){}
+      saySave('共有サイトの「' + row.title + '」を開きました。開く前の作業は「共有サイトを開く前の作業」として保存してあります。');
+    }
+  } catch(e){
+    if(viewer){ $('galVTitle').textContent = '開けませんでした'; $('galVMeta').textContent = e.message; $('galVList').href = GAL.base; $('galVEdit').hidden = true; $('galViewerBar').hidden = false; }
+    else say(e.message);
+  }
+}
+galInitFromUrl();
 
 window.addEventListener('resize',()=>draw());
 preloadBuiltInLogos();

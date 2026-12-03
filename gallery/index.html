@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>3D着装図ギャラリー｜手ぬぐい工房</title>
+<meta name="description" content="手ぬぐい工房で作ったダボ・手ぬぐいの3D着装図の共有ページ。指で回して見たり、その柄で手ぬぐい工房を開いたりできます。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f4f5f7; --panel:#ffffff; --fg:#1b2133; --muted:#5d6577; --line:#d9dde5;
+  --ai:#046e7e; --ai-ink:#ffffff; --ai-soft:#e3f1f3; --err:#b91c1c;
+  --f-disp:"Shippori Mincho B1","Hiragino Mincho ProN","Yu Mincho",serif;
+  --f-body:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){ --bg:#14171d; --panel:#1d2129; --fg:#e8ebf1; --muted:#9aa3b5; --line:#323846; --ai:#2aa3b4; --ai-ink:#061a1d; --ai-soft:#16323a; --err:#f87171; }
+}
+:root[data-theme="dark"]{ --bg:#14171d; --panel:#1d2129; --fg:#e8ebf1; --muted:#9aa3b5; --line:#323846; --ai:#2aa3b4; --ai-ink:#061a1d; --ai-soft:#16323a; --err:#f87171; }
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);line-height:1.6;-webkit-text-size-adjust:100%}
+a{color:inherit}
+.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top-in{max-width:1180px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{display:flex;flex-direction:column;min-width:0;margin-right:auto}
+.brand h1{margin:0;font-family:var(--f-disp);font-size:21px;letter-spacing:.04em;line-height:1.3}
+.brand p{margin:0;font-size:12px;color:var(--muted)}
+.search{display:flex;align-items:center;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:0 12px;height:38px;min-width:0;flex:0 1 260px}
+.search svg{flex:none;color:var(--muted)}
+.search input{border:0;outline:0;background:transparent;color:var(--fg);font:inherit;font-size:14px;width:100%;min-width:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:38px;padding:0 14px;border-radius:9px;border:1px solid var(--ai);background:var(--ai);color:var(--ai-ink);font:inherit;font-size:13.5px;font-weight:700;text-decoration:none;cursor:pointer;white-space:nowrap}
+.btn.ghost{background:var(--panel);color:var(--fg);border-color:var(--line)}
+.btn:focus-visible,.card:focus-visible,.search:focus-within{outline:2px solid var(--ai);outline-offset:2px}
+main{max-width:1180px;margin:0 auto;padding:16px 16px 48px}
+.count{font-size:12.5px;color:var(--muted);margin:0 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.card{display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;cursor:pointer;text-align:left;padding:0;font:inherit;color:inherit;transition:transform .15s ease,box-shadow .15s ease}
+.card:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(0,0,0,.08)}
+.card .ph{aspect-ratio:4/3;background:#eef0f3;display:block;width:100%;object-fit:cover}
+.card .tx{padding:10px 12px 12px;display:grid;gap:2px}
+.card b{font-size:14.5px;line-height:1.4;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.card span{font-size:12px;color:var(--muted)}
+.more{display:flex;justify-content:center;margin-top:18px}
+.state{padding:56px 16px;text-align:center;color:var(--muted);font-size:14px}
+.state b{display:block;color:var(--fg);font-size:16px;margin-bottom:6px}
+.state.err b{color:var(--err)}
+.skel{aspect-ratio:4/3;border-radius:12px;background:linear-gradient(90deg,var(--panel),var(--line),var(--panel));background-size:200% 100%;animation:sk 1.4s linear infinite}
+@keyframes sk{to{background-position:-200% 0}}
+/* 詳細 */
+.dlg{position:fixed;inset:0;z-index:20;background:rgba(10,14,20,.72);display:flex;align-items:center;justify-content:center;padding:16px}
+.dlg[hidden]{display:none}
+.dlg-card{background:var(--panel);border-radius:14px;width:min(980px,100%);max-height:calc(100vh - 32px);overflow:auto;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(260px,1fr)}
+.dlg-img{background:#eef0f3;display:flex;align-items:center;justify-content:center;min-height:280px}
+.dlg-img img{display:block;width:100%;height:100%;max-height:calc(100vh - 32px);object-fit:contain}
+.dlg-side{padding:20px;display:flex;flex-direction:column;gap:12px}
+.dlg-side h2{margin:0;font-family:var(--f-disp);font-size:20px;line-height:1.4;word-break:break-word}
+.meta{margin:0;font-size:12.5px;color:var(--muted);display:grid;gap:2px}
+.acts{display:grid;gap:8px;margin-top:auto}
+.acts .row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.close{position:absolute;top:10px;right:12px;width:40px;height:40px;border-radius:50%;border:0;background:rgba(0,0,0,.5);color:#fff;font-size:22px;line-height:1;cursor:pointer}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:8px 16px;border-radius:999px;font-size:13px;font-weight:700;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+.how{margin:28px 0 0;padding:14px 16px;border:1px dashed var(--line);border-radius:12px;font-size:12.5px;color:var(--muted)}
+.how b{color:var(--fg)}
+@media (max-width:720px){
+  .top-in{padding:10px 16px}
+  .brand h1{font-size:18px}
+  .search{flex:1 1 100%;order:3}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .card b{font-size:13px}
+  .dlg{padding:0;align-items:stretch}
+  .dlg-card{grid-template-columns:1fr;max-height:100vh;border-radius:0}
+  .dlg-img img{max-height:55vh}
+}
+@media (prefers-reduced-motion: reduce){.card,.skel{transition:none;animation:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <div class="brand">
+      <h1>3D着装図ギャラリー</h1>
+      <p>手ぬぐい工房で作ったダボ・手ぬぐいの着装図。押すと大きく見られ、指で回して見ることもできます。</p>
+    </div>
+    <label class="search" aria-label="作品名・名前でさがす">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input type="search" id="q" placeholder="作品名・名前でさがす" autocomplete="off">
+    </label>
+    <a class="btn ghost" href="../arare_app.html">手ぬぐい工房を開く</a>
+  </div>
+</header>
+
+<main>
+  <p class="count" id="count" aria-live="polite"></p>
+  <div class="grid" id="grid"></div>
+  <div class="state" id="state" hidden></div>
+  <div class="more"><button type="button" class="btn ghost" id="more" hidden>もっと見る</button></div>
+  <p class="how"><b>載せ方：</b>手ぬぐい工房で 3D着装図を表示し、「共有サイトに載せる」を押して作品名を入れるだけです。載せた作品は、このページのURLを知っている人なら誰でも見られます。消したいときは管理者に伝えてください。</p>
+</main>
+
+<div class="dlg" id="dlg" hidden>
+  <div class="dlg-card" role="dialog" aria-modal="true" aria-labelledby="dTitle" style="position:relative">
+    <div class="dlg-img"><img id="dImg" alt=""></div>
+    <div class="dlg-side">
+      <h2 id="dTitle"></h2>
+      <p class="meta" id="dMeta"></p>
+      <div class="acts">
+        <a class="btn" id="dView" href="#">3Dで回して見る</a>
+        <a class="btn ghost" id="dEdit" href="#">この柄で手ぬぐい工房を開く</a>
+        <div class="row">
+          <a class="btn ghost" id="dSave" href="#" download>画像を保存</a>
+          <button type="button" class="btn ghost" id="dCopy">リンクをコピー</button>
+        </div>
+      </div>
+    </div>
+    <button type="button" class="close" id="dClose" aria-label="閉じる">×</button>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+  'use strict';
+  var API = 'https://qcxwmxfnukjytzmewrfi.supabase.co';
+  var KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFjeHdteGZudWtqeXR6bWV3cmZpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyODYxNjgsImV4cCI6MjExMTg2MjE2OH0.il0VzBF7mPLHAhEUubD4HQFD3dbKKwFR0TI5j-1dJuc'; // 公開キー（anon） gitleaks:allow
+  var APP = '../arare_app.html';
+  var PAGE = 48;
+  var UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+  var MODEL = { dabo_top: 'ダボ上', dabo_both: 'ダボ上下', dabo_compare: '上だけ＆上下', dabo_pants: 'ダボ下', tenugui: '手ぬぐい3D', relief: 'ロゴ立体' };
+  var $ = function(id){ return document.getElementById(id); };
+  var rows = [], shown = 0, query = '', lastFocus = null;
+
+  function file(id, f){ return API + '/storage/v1/object/public/gallery/g/' + id + '/' + f; }
+  function hdr(){ return { apikey: KEY, Authorization: 'Bearer ' + KEY }; }
+  function fmtDate(s){ var d = new Date(s); return d.getFullYear() + '/' + (d.getMonth() + 1) + '/' + d.getDate(); }
+  function sizeTxt(r){ return (r.size_w && r.size_h) ? (r.size_w / 10) + '×' + (r.size_h / 10) + 'cm' : ''; }
+  function toast(t){ var e = $('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast._t); toast._t = setTimeout(function(){ e.classList.remove('on'); }, 1800); }
+
+  function setState(title, text, err){
+    var s = $('state'); s.textContent = ''; s.className = 'state' + (err ? ' err' : '');
+    var b = document.createElement('b'); b.textContent = title; s.appendChild(b);
+    if(text) s.appendChild(document.createTextNode(text));
+    s.hidden = false;
+  }
+  function filtered(){
+    if(!query) return rows;
+    var q = query.toLowerCase();
+    return rows.filter(function(r){ return (r.title + ' ' + r.author).toLowerCase().indexOf(q) >= 0; });
+  }
+  function card(r){
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'card';
+    var im = document.createElement('img'); im.className = 'ph'; im.loading = 'lazy'; im.alt = ''; im.src = file(r.id, 'thumb.jpg');
+    var tx = document.createElement('div'); tx.className = 'tx';
+    var t = document.createElement('b'); t.textContent = r.title;
+    var m = document.createElement('span'); m.textContent = [r.author, fmtDate(r.created_at)].filter(Boolean).join('・');
+    tx.appendChild(t); tx.appendChild(m); b.appendChild(im); b.appendChild(tx);
+    b.addEventListener('click', function(){ openDetail(r, true); });
+    return b;
+  }
+  function render(reset){
+    var list = filtered(), g = $('grid');
+    if(reset){ g.textContent = ''; shown = 0; }
+    var next = list.slice(shown, shown + PAGE);
+    next.forEach(function(r){ g.appendChild(card(r)); });
+    shown += next.length;
+    $('more').hidden = shown >= list.length;
+    $('count').textContent = rows.length ? (query ? list.length + '件見つかりました（全' + rows.length + '件）' : '全' + rows.length + '件・新しい順') : '';
+    if(!rows.length) setState('まだ作品がありません', '手ぬぐい工房の3D着装図で「共有サイトに載せる」を押すと、ここに並びます。');
+    else if(!list.length) setState('見つかりませんでした', '別の言葉でさがしてみてください。');
+    else $('state').hidden = true;
+  }
+  function openDetail(r, push){
+    lastFocus = document.activeElement;
+    $('dImg').src = file(r.id, 'full.jpg'); $('dImg').alt = r.title + ' の3D着装図';
+    $('dTitle').textContent = r.title;
+    var meta = $('dMeta'); meta.textContent = '';
+    [r.author ? '作った人：' + r.author : '', '載せた日：' + fmtDate(r.created_at), [MODEL[r.model3d] || '', sizeTxt(r)].filter(Boolean).join('・')].filter(Boolean)
+      .forEach(function(t){ var s = document.createElement('span'); s.textContent = t; meta.appendChild(s); });
+    $('dView').href = APP + '?gallery=' + r.id + '&viewer=1';
+    $('dEdit').href = APP + '?gallery=' + r.id;
+    $('dSave').href = file(r.id, 'full.jpg') + '?download=' + encodeURIComponent((r.title || 'tenugui_3d').replace(/[\\\/:*?"<>|\s]+/g, '_') + '.jpg');
+    $('dCopy').onclick = function(){
+      var u = location.origin + location.pathname + '?id=' + r.id;
+      (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(function(){ toast('リンクをコピーしました'); }, function(){ prompt('このリンクをコピーしてください', u); });
+    };
+    $('dlg').hidden = false; document.body.style.overflow = 'hidden';
+    if(push){ try { history.pushState({ id: r.id }, '', '?id=' + r.id); } catch(e){} }
+    $('dClose').focus();
+  }
+  function closeDetail(pop){
+    if($('dlg').hidden) return;
+    $('dlg').hidden = true; document.body.style.overflow = '';
+    if(!pop){ try { history.pushState({}, '', location.pathname); } catch(e){} }
+    if(lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+  function openFromUrl(){
+    var id = (new URLSearchParams(location.search).get('id') || '').toLowerCase();
+    if(!UUID.test(id)){ closeDetail(true); return; }
+    var r = rows.filter(function(x){ return x.id === id; })[0];
+    if(r) openDetail(r, false);
+    else toast('この作品は見つかりませんでした');
+  }
+
+  $('dClose').addEventListener('click', function(){ closeDetail(false); });
+  $('dlg').addEventListener('click', function(e){ if(e.target === $('dlg')) closeDetail(false); });
+  document.addEventListener('keydown', function(e){ if(e.key === 'Escape') closeDetail(false); });
+  window.addEventListener('popstate', openFromUrl);
+  $('more').addEventListener('click', function(){ render(false); });
+  var qt; $('q').addEventListener('input', function(e){ clearTimeout(qt); qt = setTimeout(function(){ query = e.target.value.trim(); render(true); }, 150); });
+
+  // 読み込み中の仮表示
+  (function(){ var g = $('grid'); for(var i = 0; i < 8; i++){ var d = document.createElement('div'); d.className = 'skel'; g.appendChild(d); } })();
+  var ctl = new AbortController(); var tm = setTimeout(function(){ ctl.abort(); }, 15000);
+  fetch(API + '/rest/v1/gallery?select=id,title,author,created_at,model3d,size_w,size_h&order=created_at.desc&limit=1000', { headers: hdr(), signal: ctl.signal })
+    .then(function(r){ if(!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .then(function(data){ clearTimeout(tm); rows = Array.isArray(data) ? data : []; render(true); openFromUrl(); })
+    .catch(function(e){
+      clearTimeout(tm); $('grid').textContent = '';
+      setState('一覧を読み込めませんでした', '通信できる状態か確かめて、ページを読み込み直してください。（' + (e.name === 'AbortError' ? '時間切れ' : e.message) + '）', true);
+    });
+})();
+</script>
+</body>
+</html>
