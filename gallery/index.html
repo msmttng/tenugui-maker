@@ -179,8 +179,10 @@ main{max-width:1180px;margin:0 auto;padding:16px 16px 48px}
     var meta = $('dMeta'); meta.textContent = '';
     [r.author ? '作った人：' + r.author : '', '載せた日：' + fmtDate(r.created_at), [MODEL[r.model3d] || '', sizeTxt(r)].filter(Boolean).join('・')].filter(Boolean)
       .forEach(function(t){ var s = document.createElement('span'); s.textContent = t; meta.appendChild(s); });
-    $('dView').href = APP + '?gallery=' + r.id + '&viewer=1';
-    $('dEdit').href = APP + '?gallery=' + r.id;
+    // 古いアプリがブラウザに残っていても最新版で開くよう、毎回ちがう印（t）を付ける
+    var t = '&t=' + Date.now();
+    $('dView').href = APP + '?gallery=' + r.id + '&viewer=1' + t;
+    $('dEdit').href = APP + '?gallery=' + r.id + t;
     $('dSave').href = file(r.id, 'full.jpg') + '?download=' + encodeURIComponent((r.title || 'tenugui_3d').replace(/[\\\/:*?"<>|\s]+/g, '_') + '.jpg');
     $('dCopy').onclick = function(){
       var u = location.origin + location.pathname + '?id=' + r.id;
