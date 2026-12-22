@@ -19824,8 +19824,22 @@ function easyRenderImpl(){
       if(savedT === 'fabric' || savedT === 'logo' || savedT === 'dabo' || savedT === 'export') activeTab = savedT;
     }catch(e){}
 
+    // 札・ロゴの色（#eLogoPadBox）は、「🎨 色」から開いたときは生地・柄の配色の下へ移し、
+    // タブ2「ロゴ・札」を開いたときは元の場所へ戻す（ID・イベントはそのまま）
+    var padHome = null;
+    function movePadBox(toColor){
+      var pad = $('eLogoPadBox'), c3 = $('eStep3');
+      if(!pad || !c3) return;
+      if(!padHome){ padHome = document.createComment('eLogoPadBox-home'); pad.parentNode.insertBefore(padHome, pad); }
+      if(toColor){ if(pad.parentNode !== c3){ c3.appendChild(pad); } pad.classList.add('u-in-color'); }
+      else if(padHome.parentNode && pad.previousSibling !== padHome){ padHome.parentNode.insertBefore(pad, padHome.nextSibling); pad.classList.remove('u-in-color'); }
+      var note = $('eColorFudaNote');
+      if(!note && toColor){ note = document.createElement('p'); note.id = 'eColorFudaNote'; note.style.cssText = 'margin:8px 0 0;font-size:11.5px;color:#64748b'; note.textContent = '札・ロゴを入れると、ここで札・ロゴの色（本体・文字・背景）も変えられます。'; c3.appendChild(note); }
+      if(note) note.hidden = !toColor || !pad.hidden;
+    }
     function switchUnifiedTab(tabName, saveIt){
       activeTab = tabName || 'fabric';
+      if(activeTab === 'logo') movePadBox(false);
       nav.querySelectorAll('button[data-utab]').forEach(function(b){
         b.setAttribute('aria-selected', String(b.dataset.utab === activeTab));
       });
@@ -19856,6 +19870,7 @@ function easyRenderImpl(){
     nav.querySelectorAll('button[data-ujump="color"]').forEach(function(btn){
       btn.addEventListener('click', function(){
         switchUnifiedTab('fabric', true);
+        movePadBox(true);
         var tgt = $('eStep3'); if(!tgt) return;
         var go = function(smooth){
           var mob = window.matchMedia('(max-width:820px)').matches;
