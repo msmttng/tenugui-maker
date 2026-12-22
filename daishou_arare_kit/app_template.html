@@ -11278,106 +11278,100 @@ let _3D_TEX_CACHE_KEY = '';
 let _3D_TEX_CACHE = null;
 let _GL3D_STATE = null;
 let _GL3D_UPLOADED_KEY = '';
-
-// 透明境界でのバイリニア補間による黒フリンジ（輪郭のにじみ）を防ぐ高速2パスRGBエッジ拡張
-function dilateCanvasEdgeRgb(cv){
-  const w = cv.width, h = cv.height;
-  const cx = cv.getContext('2d');
-  const img = cx.getImageData(0, 0, w, h);
-  const d = img.data;
-  for(let pass = 0; pass < 2; pass++){
-    const src = new Uint8ClampedArray(d);
-    for(let y = 1; y < h - 1; y++){
-      const row = y * w;
-      for(let x = 1; x < w - 1; x++){
-        const i = (row + x) * 4;
-        if(src[i + 3] > 24) continue;
-        let r = 0, g = 0, b = 0, cnt = 0;
-        const nb = [i - 4, i + 4, i - w * 4, i + w * 4];
-        for(let k = 0; k < 4; k++){
-          const ni = nb[k];
-          if(src[ni + 3] > 96){
-            r += src[ni]; g += src[ni + 1]; b += src[ni + 2]; cnt++;
-          }
-        }
-        if(cnt > 0){
-          d[i] = (r / cnt) | 0;
-          d[i + 1] = (g / cnt) | 0;
-          d[i + 2] = (b / cnt) | 0;
-        }
-      }
-    }
-  }
-  cx.putImageData(img, 0, 0);
-}
+// 3D描画の品質（'export' 保存用 / 'full' 静止画面 / 'fast' 回転中）と回転中判定
+let _3D_RENDER_MODE = 'full';
+let _3D_LAST_VIEW = '', _3D_LAST_END = 0, _3D_SETTLE_TIMER = 0;
 
 // 縫合線からのユークリッド距離場を構築（開口部は除外し、縫合線のみで表裏Z厚みを0に収束させる）
 function buildClosedSeamDistanceField(maskCv, gw, gh, gxMin, gxSpan, gyMin, gySpan, isApertureFn){
   const tmp = document.createElement('canvas');
   tmp.width = gw; tmp.height = gh;
   const tx = tmp.getContext('2d');
+  tx.imageSmoothingQuality = 'high';
   tx.drawImage(maskCv, 0, 0, gw, gh);
   const data = tx.getImageData(0, 0, gw, gh).data;
-  const INF = 1e6;
-  const dist = new Float32Array(gw * gh);
+  const INF = 1e12;
+  const dX = gxSpan / gw, dY = gySpan / gh;
+  const sq = new Float64Array(gw * gh);
   for(let y = 0; y < gh; y++){
     const gy = gyMin + ((y + 0.5) / gh) * gySpan;
     for(let x = 0; x < gw; x++){
       const gx = gxMin + ((x + 0.5) / gw) * gxSpan;
       const a = data[(y * gw + x) * 4 + 3];
-      if(a < 110){
-        dist[y * gw + x] = isApertureFn(gx, gy) ? INF : 0;
-      }else{
-        dist[y * gw + x] = INF;
+      sq[y * gw + x] = (a < 110 && !isApertureFn(gx, gy)) ? 0 : INF;
+    }
+  }
+  // 厳密ユークリッド距離変換（列→行の放物線下包絡）。8近傍近似で出る角ばった稜線を避ける
+  const nMax = Math.max(gw, gh);
+  const f = new Float64Array(nMax), hullV = new Int32Array(nMax), hullZ = new Float64Array(nMax + 1);
+  const edt1d = (n, off, stride, step) => {
+    for(let i = 0; i < n; i++) f[i] = sq[off + i * stride];
+    let k = 0;
+    hullV[0] = 0; hullZ[0] = -Infinity; hullZ[1] = Infinity;
+    const s2 = step * step;
+    for(let q = 1; q < n; q++){
+      let cut;
+      for(;;){
+        const v = hullV[k];
+        cut = ((f[q] + s2 * q * q) - (f[v] + s2 * v * v)) / (2 * s2 * (q - v));
+        if(cut > hullZ[k]) break;
+        k--;
+      }
+      k++;
+      hullV[k] = q; hullZ[k] = cut; hullZ[k + 1] = Infinity;
+    }
+    k = 0;
+    for(let q = 0; q < n; q++){
+      while(hullZ[k + 1] < q) k++;
+      const v = hullV[k];
+      sq[off + q * stride] = s2 * (q - v) * (q - v) + f[v];
+    }
+  };
+  for(let x = 0; x < gw; x++) edt1d(gh, x, gw, dY);
+  for(let y = 0; y < gh; y++) edt1d(gw, y * gw, 1, dX);
+  const dist = new Float32Array(gw * gh);
+  for(let i = 0; i < dist.length; i++) dist[i] = Math.sqrt(sq[i]);
+
+  // 中心線の折れ目だけを丸める（ぼかした値との小さい方を採るので、縫合線の0値と裾の丸みは保持）
+  const rad = Math.max(1, Math.round(5 / dX));
+  const blur = new Float32Array(dist), tmpRow = new Float32Array(gw * gh);
+  for(let pass = 0; pass < 2; pass++){
+    for(const [src, dst, horiz] of [[blur, tmpRow, true], [tmpRow, blur, false]]){
+      const n = horiz ? gw : gh, m = horiz ? gh : gw;
+      const stride = horiz ? 1 : gw, lineStep = horiz ? gw : 1;
+      for(let l = 0; l < m; l++){
+        const off = l * lineStep;
+        let sum = 0;
+        for(let i = -rad; i <= rad; i++) sum += src[off + Math.max(0, Math.min(n - 1, i)) * stride];
+        for(let i = 0; i < n; i++){
+          dst[off + i * stride] = sum / (rad * 2 + 1);
+          sum += src[off + Math.min(n - 1, i + rad + 1) * stride] - src[off + Math.max(0, i - rad) * stride];
+        }
       }
     }
   }
-  const dX = gxSpan / gw, dY = gySpan / gh, dDiag = Math.hypot(dX, dY);
-  for(let y = 0; y < gh; y++){
-    for(let x = 0; x < gw; x++){
-      const idx = y * gw + x;
-      let v = dist[idx];
-      if(x > 0) v = Math.min(v, dist[idx - 1] + dX);
-      if(y > 0) v = Math.min(v, dist[idx - gw] + dY);
-      if(x > 0 && y > 0) v = Math.min(v, dist[idx - gw - 1] + dDiag);
-      if(x < gw - 1 && y > 0) v = Math.min(v, dist[idx - gw + 1] + dDiag);
-      dist[idx] = v;
-    }
-  }
-  for(let y = gh - 1; y >= 0; y--){
-    for(let x = gw - 1; x >= 0; x--){
-      const idx = y * gw + x;
-      let v = dist[idx];
-      if(x < gw - 1) v = Math.min(v, dist[idx + 1] + dX);
-      if(y < gh - 1) v = Math.min(v, dist[idx + gw] + dY);
-      if(x < gw - 1 && y < gh - 1) v = Math.min(v, dist[idx + gw + 1] + dDiag);
-      if(x > 0 && y < gh - 1) v = Math.min(v, dist[idx + gw - 1] + dDiag);
-      dist[idx] = v;
-    }
-  }
-  // C2連続な丸み断面にするための軽量ガウシアンスムージング（縫合線の0値は保持）
-  const out = new Float32Array(dist);
-  for(let pass = 0; pass < 2; pass++){
-    const src = new Float32Array(out);
+  for(let i = 0; i < dist.length; i++) dist[i] = Math.min(dist[i], blur[i] + 0.6);
+  for(let i = 0; i < dist.length; i++) if(sq[i] === 0) dist[i] = 0;
+  // 画素の階段がそのまま厚みの波打ち（輪郭のギザつき）にならないよう、仕上げに軽くならす
+  const prev = new Float32Array(gw * gh);
+  for(let pass = 0; pass < 6; pass++){
+    prev.set(dist);
     for(let y = 1; y < gh - 1; y++){
       for(let x = 1; x < gw - 1; x++){
-        const idx = y * gw + x;
-        if(dist[idx] <= 0.01){ out[idx] = 0; continue; }
-        out[idx] = (
-          src[idx] * 4 +
-          (src[idx - 1] + src[idx + 1] + src[idx - gw] + src[idx + gw]) * 2 +
-          (src[idx - gw - 1] + src[idx - gw + 1] + src[idx + gw - 1] + src[idx + gw + 1])
-        ) / 16;
+        const i = y * gw + x;
+        dist[i] = (prev[i] * 4 + (prev[i - 1] + prev[i + 1] + prev[i - gw] + prev[i + gw]) * 2 +
+          prev[i - gw - 1] + prev[i - gw + 1] + prev[i + gw - 1] + prev[i + gw + 1]) / 16;
       }
     }
   }
-  return { grid: out, gw, gh };
+  return { grid: dist, gw, gh };
 }
 
 function sampleDistanceField(fieldObj, u, v){
   const { grid, gw, gh } = fieldObj;
-  const fx = Math.max(0, Math.min(gw - 1.001, u * (gw - 1)));
-  const fy = Math.max(0, Math.min(gh - 1.001, v * (gh - 1)));
+  // 格子の値は画素の中心にある
+  const fx = Math.max(0, Math.min(gw - 1.001, u * gw - 0.5));
+  const fy = Math.max(0, Math.min(gh - 1.001, v * gh - 0.5));
   const x0 = fx | 0, y0 = fy | 0;
   const tx = fx - x0, ty = fy - y0;
   const i00 = y0 * gw + x0;
@@ -11426,9 +11420,6 @@ function build3dGarmentTextures(partMap, bodyCfg, bodyVec){
     for3d: true, worn3d: true, cleanAlbedo3d: true, scaleUnit: sScale
   });
 
-  dilateCanvasEdgeRgb(shirtFrontCv);
-  dilateCanvasEdgeRgb(shirtBackCv);
-
   // シャツの開口部判定（Vネック/関東襟・七分広袖口・両脇スリット・裾は3D中空に開き、肩・袖山・袖下・脇縫い目は閉合）
   const neckW = isKoi ? 22 : 24;
   const shldrW = isKoi ? 54 : 60;
@@ -11443,7 +11434,7 @@ function build3dGarmentTextures(partMap, bodyCfg, bodyVec){
   const ex1 = ex0 - cuffInward, ey1 = ey0 + cuffSpanY;
   const cdx = ex1 - ex0, cdy = ey1 - ey0, cLenSq = cdx * cdx + cdy * cdy;
 
-  const shirtSeamField = buildClosedSeamDistanceField(shirtBackCv, 166, 109, -166, 332, -98, 218, (gx, gy) => {
+  const shirtSeamField = buildClosedSeamDistanceField(shirtBackCv, 332, 218, -166, 332, -98, 218, (gx, gy) => {
     const ax = Math.abs(gx);
     if(ax <= neckW - 1.5 && gy <= -70) return true; // 首ぐり（Vネック・関東襟）の中空開口
     if(gy >= 114 - slitH + 1.5 && ax <= hemW + 6) return true; // 裾および両脇スリット開口
@@ -11477,15 +11468,11 @@ function build3dGarmentTextures(partMap, bodyCfg, bodyVec){
     for3d: true, worn3d: true, cleanAlbedo3d: true, scaleUnit: pScaleUnit, hideWaistCord: true
   });
 
-  dilateCanvasEdgeRgb(pantsFrontCv);
-  dilateCanvasEdgeRgb(pantsFrontUnderShirtCv);
-  dilateCanvasEdgeRgb(pantsBackCv);
-
   // パンツの開口部判定（ウエスト上端開口・左右の七分〜八分丈ストレート裾開口のみ開き、外脇・内股・股ぐりは完全閉合）
   const pWaistW = isKoi ? 42 : 49;
   const pAnkleOutX = isKoi ? 38 : 54;
   const pAnkleInX = isKoi ? 10 : 13.5;
-  const pantsSeamField = buildClosedSeamDistanceField(pantsBackCv, 144, 184, -72, 144, -84, 184, (gx, gy) => {
+  const pantsSeamField = buildClosedSeamDistanceField(pantsBackCv, 216, 276, -72, 144, -84, 184, (gx, gy) => {
     const ax = Math.abs(gx);
     if(gy <= -78 && ax <= pWaistW - 1.5) return true; // ウエストゴム開口
     if(gy >= 84 && ax >= pAnkleInX + 1.2 && ax <= pAnkleOutX - 1.2) return true; // 左右の裾開口
@@ -11509,7 +11496,9 @@ function build3dGarmentTextures(partMap, bodyCfg, bodyVec){
     key,
     shirtFrontCv, shirtBackCv, shirtSeamField,
     pantsFrontCv, pantsFrontUnderShirtCv, pantsBackCv, pantsSeamField,
-    tenuguiFullCv
+    tenuguiFullCv,
+    edgeRgb: hexToRgb01(bodyCfg.bgColor || '#046e7e').map(v => Math.round(v * 255)),
+    meshCache: {}
   };
   return _3D_TEX_CACHE;
 }
@@ -11519,8 +11508,9 @@ function getClo3dGlState(reqW, reqH){
   if(!_GL3D_STATE){
     const cv = document.createElement('canvas');
     const gl = cv.getContext('webgl', {
-      alpha: true, antialias: true, depth: true, stencil: false,
-      premultipliedAlpha: false, preserveDrawingBuffer: true
+      // 輪郭はテクスチャの切り抜きで決まりMSAAが効かないため、大きく描いて縮小する（clo3dRenderScale）
+      alpha: true, antialias: false, depth: true, stencil: false,
+      premultipliedAlpha: true, preserveDrawingBuffer: true
     });
     if(!gl) return null;
 
@@ -11557,14 +11547,14 @@ function getClo3dGlState(reqW, reqH){
       uniform float uGoldMode;
       void main(){
         vec4 tex = texture2D(uTex, vUv);
-        if(tex.a < 0.22) discard;
+        if(tex.a < 0.45) discard;
 
         bool isOuter = gl_FrontFacing;
         vec3 N = normalize(isOuter ? vNorm : -vNorm);
         vec3 V = normalize(vViewDir);
 
         // 岡生地・特岡木綿の微細な平織りマイクロバンプ＋3Dロゴ・柄レリーフ法線変調
-        float weave = sin(vUv.x * 1100.0) * cos(vUv.y * 1100.0) * 0.018;
+        float weave = sin(vUv.x * 700.0) * cos(vUv.y * 700.0) * 0.010;
         float hC = dot(tex.rgb, vec3(0.299, 0.587, 0.114));
         float hR = dot(texture2D(uTex, vUv + vec2(uTexStep.x, 0.0)).rgb, vec3(0.299, 0.587, 0.114));
         float hU = dot(texture2D(uTex, vUv + vec2(0.0, uTexStep.y)).rgb, vec3(0.299, 0.587, 0.114));
@@ -11578,7 +11568,7 @@ function getClo3dGlState(reqW, reqH){
         vec3 Lrim  = normalize(vec3( 0.18, 0.62, -0.76));
 
         // 綿布の自然な明暗ロールオフ (Wrapped Diffuse w = 0.20)
-        float wrap = 0.20;
+        float wrap = 0.28;
         float diffKey  = clamp((dot(N, Lkey)  + wrap) / (1.0 + wrap), 0.0, 1.0);
         float diffFill = clamp((dot(N, Lfill) + wrap) / (1.0 + wrap), 0.0, 1.0);
         float diffRim  = clamp(dot(N, Lrim), 0.0, 1.0);
@@ -11592,15 +11582,15 @@ function getClo3dGlState(reqW, reqH){
         float ao = vAo;
         if(!isOuter){
           // 襟ぐり・袖口・裾から覗く手ぬぐい裏地（注染・反応染めの裏抜け風合い＋奥行きキャビティAO）
-          albedo = mix(albedo, uBgCol, 0.36) * 0.50;
-          ao *= 0.66;
+          albedo = mix(albedo, uBgCol, 0.50) * 0.62;
+          ao *= 0.76;
         }
 
         vec3 irradiance =
-            vec3(1.00, 0.99, 0.97) * (diffKey * 0.75) +
-            vec3(0.90, 0.94, 1.00) * (diffFill * 0.26) +
+            vec3(1.00, 0.99, 0.97) * (diffKey * 0.84) +
+            vec3(0.90, 0.94, 1.00) * (diffFill * 0.20) +
             vec3(0.95, 0.97, 1.00) * (diffRim * 0.14) +
-            mix(vec3(0.70, 0.75, 0.83), vec3(0.97, 0.98, 1.00), hemi) * 0.24;
+            mix(vec3(0.66, 0.71, 0.82), vec3(0.98, 0.99, 1.00), hemi) * 0.23;
 
         vec3 col = albedo * irradiance * ao + vec3(0.94, 0.96, 1.0) * sheen * ao;
 
@@ -11639,6 +11629,7 @@ function getClo3dGlState(reqW, reqH){
       aoBuf: gl.createBuffer(),
       idxBuf: gl.createBuffer(),
       textures: {},
+      meshBuffers: [],
       locs: {
         aPos: gl.getAttribLocation(prog, 'aPos'),
         aNorm: gl.getAttribLocation(prog, 'aNorm'),
@@ -11665,27 +11656,55 @@ function getClo3dGlState(reqW, reqH){
 function ensureClo3dGlTextures(st, texCache){
   if(_GL3D_UPLOADED_KEY === texCache.key) return;
   const { gl, anisoExt, maxAniso, textures } = st;
-  const upload = (name, srcCv) => {
+  // 衣類を作り直したので、前の形状バッファは破棄する
+  st.meshBuffers.forEach(b => gl.deleteBuffer(b));
+  st.meshBuffers = [];
+  const maxTex = gl.getParameter(gl.MAX_TEXTURE_SIZE) || 2048;
+  // WebGL1でミップマップを使うには2のべき乗が必要（UVは0..1なので柄の位置・大きさは変わらない）
+  const pot = n => Math.min(maxTex, 2048, Math.pow(2, Math.round(Math.log2(Math.max(64, n)))));
+  const upload = (name, srcCv, edgeRgb) => {
     if(!textures[name]) textures[name] = gl.createTexture();
+    const cv = document.createElement('canvas');
+    cv.width = pot(srcCv.width * 1.15); cv.height = pot(srcCv.height);
+    const cx = cv.getContext('2d', { willReadFrequently: true });
+    cx.imageSmoothingQuality = 'high';
+    cx.drawImage(srcCv, 0, 0, cv.width, cv.height);
+    const img = cx.getImageData(0, 0, cv.width, cv.height);
+    // 透明部分のRGBを地色で埋め、縮小表示で輪郭が黒ずまないようにする（ImageDataのまま渡すので値が保たれる）
+    const d = img.data;
+    for(let i = 0; i < d.length; i += 4){
+      if(d[i + 3] < 8){ d[i] = edgeRgb[0]; d[i + 1] = edgeRgb[1]; d[i + 2] = edgeRgb[2]; }
+    }
     gl.bindTexture(gl.TEXTURE_2D, textures[name]);
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, srcCv);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+    gl.generateMipmap(gl.TEXTURE_2D);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     if(anisoExt && maxAniso > 1){
       gl.texParameterf(gl.TEXTURE_2D, anisoExt.TEXTURE_MAX_ANISOTROPY_EXT, maxAniso);
     }
   };
-  upload('shirtFront', texCache.shirtFrontCv);
-  upload('shirtBack', texCache.shirtBackCv);
-  upload('pantsFront', texCache.pantsFrontCv);
-  upload('pantsFrontUnder', texCache.pantsFrontUnderShirtCv);
-  upload('pantsBack', texCache.pantsBackCv);
-  upload('tenugui', texCache.tenuguiFullCv);
+  const e = texCache.edgeRgb;
+  upload('shirtFront', texCache.shirtFrontCv, e);
+  upload('shirtBack', texCache.shirtBackCv, e);
+  upload('pantsFront', texCache.pantsFrontCv, e);
+  upload('pantsFrontUnder', texCache.pantsFrontUnderShirtCv, e);
+  upload('pantsBack', texCache.pantsBackCv, e);
+  upload('tenugui', texCache.tenuguiFullCv, e);
   _GL3D_UPLOADED_KEY = texCache.key;
+}
+
+// WebGLの描画解像度（論理座標1あたりの画素数）。画面の実画素の1.5倍（保存は2倍）で描いて縮小し、輪郭を滑らかにする
+function clo3dRenderScale(x, vpW, vpH){
+  const t = x.getTransform();
+  const dev = Math.hypot(t.a, t.b) || 1;
+  const maxPx = _3D_RENDER_MODE === 'export' ? 9e6 : (_3D_RENDER_MODE === 'fast' ? 1.2e6 : 2.8e6);
+  const want = dev * (_3D_RENDER_MODE === 'export' ? 2.0 : (_3D_RENDER_MODE === 'fast' ? 1.0 : 1.5));
+  return Math.min(want, Math.sqrt(maxPx / (vpW * vpH)), 4096 / vpW, 4096 / vpH);
 }
 
 // CLO 3D 標準の明るいニュートラル・スタジオ背景＋3Dパース床グリッド
@@ -11808,7 +11827,7 @@ function hexToRgb01(hex){
 }
 
 // 表裏1枚のグリッドシェルから滑らかな頂点法線つきWebGLバッファ配列を生成
-function buildClo3dShellBuffers(NX, NY, isFront, evalGridPt){
+function buildClo3dShellBuffers(NX, NY, isFront, evalGridPt, smooth){
   const cols = NX + 1, rows = NY + 1;
   const vCount = cols * rows;
   const pos = new Float32Array(vCount * 3);
@@ -11855,6 +11874,36 @@ function buildClo3dShellBuffers(NX, NY, isFront, evalGridPt){
     }
   }
 
+  // 法線をならし、縫合線の外側（切り抜き境界にかかる頂点）へ内側の法線を引き延ばして輪郭の陰影を途切れさせない
+  if(smooth){
+    const src = new Float32Array(vCount * 3);
+    for(let pass = 0; pass < 4; pass++){
+      src.set(norm);
+      for(let iy = 0; iy <= NY; iy++){
+        for(let ix = 0; ix <= NX; ix++){
+          const idx = iy * cols + ix;
+          const outside = seamS[idx] <= 0;
+          if(pass >= 2 && outside) continue;
+          let nx = 0, ny = 0, nz = 0;
+          for(let dy = -1; dy <= 1; dy++){
+            for(let dx = -1; dx <= 1; dx++){
+              const jx = ix + dx, jy = iy + dy;
+              if(jx < 0 || jy < 0 || jx > NX || jy > NY) continue;
+              const j = jy * cols + jx;
+              // 外側の頂点は内側の頂点だけから法線をもらう
+              if(outside && seamS[j] <= 0) continue;
+              if(!outside && seamS[j] <= 0 && (dx || dy)) continue;
+              const w = (dx ? 1 : 2) * (dy ? 1 : 2);
+              nx += src[j * 3] * w; ny += src[j * 3 + 1] * w; nz += src[j * 3 + 2] * w;
+            }
+          }
+          const len = Math.hypot(nx, ny, nz);
+          if(len > 1e-6){ norm[idx * 3] = nx / len; norm[idx * 3 + 1] = ny / len; norm[idx * 3 + 2] = nz / len; }
+        }
+      }
+    }
+  }
+
   const indices = new Uint16Array(NX * NY * 6);
   let ptr = 0;
   for(let iy = 0; iy < NY; iy++){
@@ -11882,28 +11931,30 @@ function drawClo3dShellMesh(st, mesh, texObj, texW, texH){
   gl.uniform1i(locs.uTex, 0);
   gl.uniform2f(locs.uTexStep, 1.5 / Math.max(1, texW), 1.5 / Math.max(1, texH));
 
-  gl.bindBuffer(gl.ARRAY_BUFFER, posBuf);
-  gl.bufferData(gl.ARRAY_BUFFER, mesh.pos, gl.STREAM_DRAW);
-  gl.enableVertexAttribArray(locs.aPos);
-  gl.vertexAttribPointer(locs.aPos, 3, gl.FLOAT, false, 0, 0);
-
-  gl.bindBuffer(gl.ARRAY_BUFFER, normBuf);
-  gl.bufferData(gl.ARRAY_BUFFER, mesh.norm, gl.STREAM_DRAW);
-  gl.enableVertexAttribArray(locs.aNorm);
-  gl.vertexAttribPointer(locs.aNorm, 3, gl.FLOAT, false, 0, 0);
-
-  gl.bindBuffer(gl.ARRAY_BUFFER, uvBuf);
-  gl.bufferData(gl.ARRAY_BUFFER, mesh.uv, gl.STREAM_DRAW);
-  gl.enableVertexAttribArray(locs.aUv);
-  gl.vertexAttribPointer(locs.aUv, 2, gl.FLOAT, false, 0, 0);
-
-  gl.bindBuffer(gl.ARRAY_BUFFER, aoBuf);
-  gl.bufferData(gl.ARRAY_BUFFER, mesh.ao, gl.STREAM_DRAW);
-  gl.enableVertexAttribArray(locs.aAo);
-  gl.vertexAttribPointer(locs.aAo, 1, gl.FLOAT, false, 0, 0);
-
-  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, idxBuf);
-  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, mesh.indices, gl.STREAM_DRAW);
+  // キャッシュする衣類は初回だけGPUへ送る（回転のたびに作り直さない）
+  let buf = mesh.gpu;
+  if(!buf){
+    buf = mesh.isStatic
+      ? { pos: gl.createBuffer(), norm: gl.createBuffer(), uv: gl.createBuffer(), ao: gl.createBuffer(), idx: gl.createBuffer() }
+      : { pos: posBuf, norm: normBuf, uv: uvBuf, ao: aoBuf, idx: idxBuf };
+  }
+  const usage = mesh.isStatic ? gl.STATIC_DRAW : gl.STREAM_DRAW;
+  const attr = (b, data, loc, size) => {
+    gl.bindBuffer(gl.ARRAY_BUFFER, b);
+    if(!mesh.gpu) gl.bufferData(gl.ARRAY_BUFFER, data, usage);
+    gl.enableVertexAttribArray(loc);
+    gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 0, 0);
+  };
+  attr(buf.pos, mesh.pos, locs.aPos, 3);
+  attr(buf.norm, mesh.norm, locs.aNorm, 3);
+  attr(buf.uv, mesh.uv, locs.aUv, 2);
+  attr(buf.ao, mesh.ao, locs.aAo, 1);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, buf.idx);
+  if(!mesh.gpu) gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, mesh.indices, usage);
+  if(mesh.isStatic && !mesh.gpu){
+    mesh.gpu = buf;
+    st.meshBuffers.push(buf.pos, buf.norm, buf.uv, buf.ao, buf.idx);
+  }
   gl.drawElements(gl.TRIANGLES, mesh.indices.length, gl.UNSIGNED_SHORT, 0);
 }
 
@@ -11924,6 +11975,39 @@ function drawClo3dBiShellPair(st, frontMesh, frontTex, fW, fH, backMesh, backTex
   drawClo3dShellMesh(st, frontMesh, frontTex, fW, fH);
   gl.disable(gl.CULL_FACE);
 }
+function clo3dSmooth(a, b, v){
+  const t = Math.max(0, Math.min(1, (v - a) / (b - a)));
+  return t * t * (3 - 2 * t);
+}
+
+// 点(x,y)と線分の距離、線分上の位置(0..1)
+function clo3dSegDist(x, y, ax, ay, bx, by){
+  const dx = bx - ax, dy = by - ay;
+  const t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy)));
+  return { d: Math.hypot(x - ax - dx * t, y - ay - dy * t), t };
+}
+
+// 線分に沿う布じわ1本（中央が山で両脇が浅い谷、両端はすっと消える）
+function clo3dCrease(x, y, ax, ay, bx, by, width, amp){
+  const s = clo3dSegDist(x, y, ax, ay, bx, by);
+  const q = (s.d * s.d) / (width * width);
+  if(q > 9) return 0;
+  return amp * (1 - q * 0.8) * Math.exp(-q * 0.8) * Math.pow(Math.sin(Math.PI * (0.06 + 0.88 * s.t)), 0.7);
+}
+
+// 衣類の表裏メッシュを一度だけ作って使い回す
+function clo3dCachedShells(tex, name, NX, NY, evalPt){
+  let m = tex.meshCache[name];
+  if(!m){
+    m = tex.meshCache[name] = {
+      front: buildClo3dShellBuffers(NX, NY, true, evalPt, true),
+      back: buildClo3dShellBuffers(NX, NY, false, evalPt, true)
+    };
+    m.front.isStatic = m.back.isStatic = true;
+  }
+  return m;
+}
+
 // CLO 3D ゴーストマネキン（人物なし・完全360°閉合中空クロス）レンダリング
 function render3dMannequinFigure(x, cx, cy, scale, yawDeg, pitchDeg, includeShirt, includePants, tex, bodyCfg, badgeTitle, badgeAccent){
   const isKoi = (S.daboStyle === 'koikuchi');
@@ -11938,9 +12022,9 @@ function render3dMannequinFigure(x, cx, cy, scale, yawDeg, pitchDeg, includeShir
   // 2. オフスクリーンWebGLのスーパーサンプリング描画領域を設定
   const vpLogicalW = 360 * scale;
   const vpLogicalH = ((includeShirt && includePants) ? 450 : 340) * scale;
-  const ssaa = 2.0;
-  const glW = Math.max(128, Math.min(2400, Math.round(vpLogicalW * ssaa)));
-  const glH = Math.max(128, Math.min(2400, Math.round(vpLogicalH * ssaa)));
+  const ssaa = clo3dRenderScale(x, vpLogicalW, vpLogicalH);
+  const glW = Math.max(128, Math.round(vpLogicalW * ssaa));
+  const glH = Math.max(128, Math.round(vpLogicalH * ssaa));
   const st = getClo3dGlState(glW, glH);
   if(!st) return;
   ensureClo3dGlTextures(st, tex);
@@ -11978,21 +12062,22 @@ function render3dMannequinFigure(x, cx, cy, scale, yawDeg, pitchDeg, includeShir
     const pScaleX = includeShirt ? 0.86 : 1.00;
     const pScaleY = includeShirt ? 1.10 : 1.12;
     const pOffsetY = includeShirt ? 118 : -2;
-    const NX_P = 64, NY_P = 66;
+    const NX_P = 96, NY_P = 120;
 
     const evalPantsPt = (u, v, isFront) => {
       const gx = (u - 0.5) * 144; // -72 .. +72
       const gy = -84 + v * 184;   // -84 .. +100
       const ax = Math.abs(gx);
-      // 不透明領域の内側(3.1mm)で完全にZ厚みを0へ閉じることで、シルエット端での裏地露出・隙間をゼロ化
-      const dSeam = Math.max(0, sampleDistanceField(tex.pantsSeamField, u, v) - 3.1);
+      // 不透明領域の内側(2.2)で完全にZ厚みを0へ閉じることで、シルエット端での裏地露出・隙間をゼロ化
+      const dSeam = Math.max(0, sampleDistanceField(tex.pantsSeamField, u, v) - 2.2);
 
       // 骨盤円筒 (半幅~48) -> 左右独立のゆったりストレート脚円筒 (半幅~20) への連続断面プロファイル
       const tLeg = Math.max(0, Math.min(1, (gy - (-22)) / 24));
       const wLeg = tLeg * tLeg * (3 - 2 * tLeg);
       const spanRef = (isKoi ? 23 : 27) * (1 - wLeg) + (isKoi ? 13.5 : 18.5) * wLeg;
       const sNorm = Math.min(1, dSeam / spanRef);
-      const roundProfile = Math.sin(sNorm * Math.PI * 0.5);
+      // 楕円断面: 脇の輪郭を板状にとがらせず、丸く回り込ませる
+      const roundProfile = 0.6 * Math.sqrt(sNorm * (2 - sNorm)) + 0.4 * Math.sin(sNorm * Math.PI * 0.5);
 
       // 上下セット時はウエスト〜ヒップ上部をシャツ裾の内側径・内側幅に完全収納して脇からのはみ出しをゼロ化
       const tEmerge = Math.max(0, Math.min(1, (gy - (-76)) / 36));
@@ -12013,16 +12098,33 @@ function render3dMannequinFigure(x, cx, cy, scale, yawDeg, pitchDeg, includeShir
         Math.cos(ax * 0.36 - gy * 0.12) * 0.95
       ) * wLeg * roundProfile * (0.45 + 0.55 * legProg);
 
+      // 3) 股まわりから斜め下へ流れるしわ、膝裏のたまり、裾口のもたつき、脚の中心に落ちる縦のドレープ
+      const side = gx < 0 ? -1 : 1;
+      const legCx = (isKoi ? 17 : 23) + clo3dSmooth(0, 86, gy) * (isKoi ? 7 : 11);
+      const sh = isFront ? 0 : 5;
+      let fold =
+        clo3dCrease(ax, gy, 2, -16, 34, 4 + sh, 4.2, 2.6) +
+        clo3dCrease(ax, gy, 5, -2, 30, 22 + sh, 3.8, -2.0) +
+        clo3dCrease(ax, gy, 18, -34, 44, -6 + sh, 4.5, 1.6) +
+        clo3dCrease(ax, gy, legCx - 17, 30 + sh, legCx + 15, 37 - side * 3, 3.6, 2.0) +
+        clo3dCrease(ax, gy, legCx - 14, 45 - side * 2, legCx + 17, 41 + sh, 3.4, -1.7) +
+        clo3dCrease(ax, gy, legCx - 16, 68 + side * 3, legCx + 14, 74 - sh, 3.0, 1.9) +
+        clo3dCrease(ax, gy, legCx - 12, 78 - sh, legCx + 16, 73 + side * 2, 2.6, -1.4) +
+        clo3dCrease(gx, gy, side * (legCx - 2), 0, side * (legCx + 2 + (isFront ? 0 : 3)), 90, 5.0, 2.2) +
+        clo3dCrease(gx, gy, side * (legCx + 10), 12, side * (legCx + 14), 66, 4.0, -1.3);
+      fold *= (wLeg * 0.75 + 0.25) * 0.65;
+
       // 共有中心面 Z_core (縫合線 dSeam=0 で Front/Back が 0.000mm 誤差なく一致する)
-      const zCore = kneeBendZ + legDrape * 0.42;
-      const halfThick = Math.max(0, baseDepth * roundProfile + (shirring + legDrape * 0.58) * roundProfile);
+      const zCore = kneeBendZ + legDrape * 0.3;
+      const hemLift = 0.8 * clo3dSmooth(79.5, 82.5, gy);
+      const halfThick = Math.max(0, (baseDepth + shirring + legDrape * 0.4 + fold * (isFront ? 1 : 0.85) + hemLift) * roundProfile);
       const pz = isFront ? (zCore + halfThick) : (zCore - halfThick);
 
       // アンビエントオクルージョン（内股の奥行き影＋シャツ裾下のオーバーハング落ち影）
-      let vAo = 0.85 + 0.15 * roundProfile;
-      if(gy > -18 && ax < 18){
-        vAo *= 0.72 + 0.28 * Math.min(1, ax / 18);
-      }
+      let vAo = 0.84 + 0.16 * roundProfile;
+      vAo *= 1 - 0.26 * clo3dSmooth(-24, -6, gy) * (1 - clo3dSmooth(0, 20, ax));
+      vAo *= 1 - Math.max(0, Math.min(0.2, -fold * 0.11)) + Math.max(0, Math.min(0.05, fold * 0.02));
+      vAo *= 1 - 0.16 * Math.exp(-Math.pow((gy - 79) / 1.4, 2));
       if(includeShirt && gy < -20){
         const tSh = Math.max(0, Math.min(1, (gy - (-56)) / 32));
         vAo *= 0.48 + 0.52 * (tSh * tSh * (3 - 2 * tSh));
@@ -12039,8 +12141,8 @@ function render3dMannequinFigure(x, cx, cy, scale, yawDeg, pitchDeg, includeShir
       };
     };
 
-    const pFrontMesh = buildClo3dShellBuffers(NX_P, NY_P, true, evalPantsPt);
-    const pBackMesh  = buildClo3dShellBuffers(NX_P, NY_P, false, evalPantsPt);
+    const pShells = clo3dCachedShells(tex, includeShirt ? 'pantsUnder' : 'pants', NX_P, NY_P, evalPantsPt);
+    const pFrontMesh = pShells.front, pBackMesh = pShells.back;
     const pFrontTex  = includeShirt ? textures.pantsFrontUnder : textures.pantsFront;
     drawClo3dBiShellPair(
       st,
@@ -12061,15 +12163,16 @@ function render3dMannequinFigure(x, cx, cy, scale, yawDeg, pitchDeg, includeShir
     const shldrY = -92 + 14;
     const armPitY = shldrY + (isKoi ? 44 : 50);
     const slvSpanX = isKoi ? 38 : 44;
-    const NX_S = 84, NY_S = 72;
+    const hemW = isKoi ? 52 : 60;
+    const NX_S = 166, NY_S = 144;
 
     const evalShirtPt = (u, v, isFront) => {
       const gx = (u - 0.5) * 332; // -166 .. +166
       const gy = -98 + v * 218;   // -98 .. +120
       const ax = Math.abs(gx);
       const signX = gx < 0 ? -1 : 1;
-      // 不透明生地の内側(4.6mm)でZ厚みを完全閉合させ、360°真横アングルでも隙間・黒筋ゼロのシームを実現
-      const dSeam = Math.max(0, sampleDistanceField(tex.shirtSeamField, u, v) - 4.6);
+      // 不透明生地の内側(2.6)でZ厚みを完全閉合させ、360°真横アングルでも隙間・黒筋ゼロのシームを実現
+      const dSeam = Math.max(0, sampleDistanceField(tex.shirtSeamField, u, v) - 2.6);
       const vTorso = Math.max(0, Math.min(1, (gy - (-92)) / 206));
 
       // 身頃領域 -> 袖領域への滑らかな遷移係数
@@ -12082,7 +12185,8 @@ function render3dMannequinFigure(x, cx, cy, scale, yawDeg, pitchDeg, includeShir
       const torsoSpanRef = isKoi ? 34 : 39;
       const spanRef = torsoSpanRef * (1 - wSlv) + slvRadiusRef * wSlv;
       const sNorm = Math.min(1, dSeam / Math.max(6, spanRef));
-      const roundProfile = Math.sin(sNorm * Math.PI * 0.5);
+      // 楕円断面: 肩・脇・袖の輪郭を丸く回り込ませ、袖が板に見えないようにする
+      const roundProfile = 0.6 * Math.sqrt(sNorm * (2 - sNorm)) + 0.4 * Math.sin(sNorm * Math.PI * 0.5);
 
       // 身頃の胸郭・背中の立体厚み＋裾に向かって空気を含む自然なフレア
       const chestCurve = Math.sin(Math.min(1, vTorso * 1.35) * Math.PI) * (isFront ? 4.8 : 3.6);
@@ -12103,21 +12207,63 @@ function render3dMannequinFigure(x, cx, cy, scale, yawDeg, pitchDeg, includeShir
       // 3) 胸ロゴ・背紋の位置では歪みを抑え、腰〜裾にかけて重力で自然に揺らぐ縦落ちドレープ波
       const hemDrapeEnv = Math.pow(vTorso, 1.65) * (1 - wSlv);
       const gravityDrape = (
-        Math.cos(gx * 0.148) * 2.85 +
-        Math.sin(gx * 0.28 + 0.8) * 1.35
+        Math.cos(gx * 0.148) * 1.7 +
+        Math.sin(gx * 0.21 + (isFront ? 0.8 : 2.3)) * 0.9
       ) * hemDrapeEnv;
-      // 4) 袖の内側たわみ皺
-      const slvDrape = Math.sin(ax * 0.34 - gy * 0.25) * 1.25 * wSlv * roundProfile;
+      // 4) 胸下から裾へ落ちる縦ドレープ、脇から引かれるしわ、肩からのたるみ、肘まわりのたまりじわ
+      const side = signX;
+      const sh = isFront ? 0 : 4;
+      const axisX = ax - shldrW, axisY = gy - (shldrY + 20);
+      const slvLen = Math.hypot(slvSpanX - 8, 64);
+      const along = (axisX * (slvSpanX - 8) + axisY * 64) / slvLen;     // 袖の付け根から袖口へ
+      const across = (axisX * 64 - axisY * (slvSpanX - 8)) / slvLen;
+      const torsoFold =
+        clo3dCrease(gx, gy, -30 - sh, 6, -40 - sh, 116, 6.0, 3.0) +
+        clo3dCrease(gx, gy, -17, 34, -21, 118, 5.0, -2.0) +
+        clo3dCrease(gx, gy, 24 + sh, 20, 30 + sh, 118, 6.5, 2.8) +
+        clo3dCrease(gx, gy, 41, 30, 47, 114, 5.0, -2.2) +
+        clo3dCrease(ax, gy, shldrW - 2, armPitY - 3, 24, armPitY + 26 + sh * 2, 4.2, 2.3) +
+        clo3dCrease(ax, gy, shldrW - 5, armPitY + 5, 30, armPitY + 46, 4.0, -1.9) +
+        clo3dCrease(ax, gy, shldrW - 3, armPitY - 16, 26, armPitY - 4 + sh, 3.6, -1.3) +
+        clo3dCrease(ax, gy, shldrW - 8, shldrY + 8, 28, armPitY - 8, 4.5, 1.1) +
+        clo3dCrease(gx, gy, side * (hemW - 2), 62, side * 26, 84 + side * 5, 4.0, 1.5);
+      const slvFold =
+        clo3dCrease(along, across, 24, -17, 34, 13, 3.6, 2.0) +
+        clo3dCrease(along, across, 33, -15, 39, 16, 3.2, -1.7) +
+        clo3dCrease(along, across, 45, -16, 43 - side * 3, 15, 3.4, 1.7) +
+        clo3dCrease(along, across, 4, -4, 44, -8, 4.5, 1.2);
+      const fold = torsoFold * (1 - wSlv) + slvFold * wSlv;
+
+      // 襟ぐりの縁の段差と前立ての重なり（控えめ）
+      const neckTip = isFront ? (-92 + (isKoi ? 14 : 30)) : (-92 + 5);
+      const neckD = clo3dSegDist(ax, gy, isKoi ? 22 : 24, -92, 0, neckTip).d;
+      const collarLift = 0.9 * Math.exp(-Math.pow((neckD - 3.2) / 2.2, 2));
+      const placketLift = isFront ? 1.0 * (1 - clo3dSmooth(4.4, 7.2, ax)) * clo3dSmooth(neckTip - 4, neckTip + 6, gy) : 0.0;
+
+      // 裾と袖口は折り返し分の厚みを持たせる
+      const hemBandY = 108.5 + (ax < 50 ? 2.0 * (1 - (ax * ax) / 2500) : 0);
+      const cuffIn = isKoi ? 22 : 34;
+      const cuffLine = clo3dSegDist(ax, gy,
+        shldrW + slvSpanX, shldrY + (isKoi ? 88 : 100),
+        shldrW + slvSpanX - cuffIn, shldrY + (isKoi ? 88 : 100) + (isKoi ? 10 : 15));
+      const cuffBand = Math.exp(-Math.pow((cuffLine.d - 5.5) / 1.3, 2)) * wSlv;
+      const hemBand = Math.exp(-Math.pow((gy - hemBandY) / 1.3, 2)) * (1 - wSlv);
+      const edgeLift = 0.9 * Math.max(
+        (1 - clo3dSmooth(3.5, 6.0, cuffLine.d)) * wSlv,
+        clo3dSmooth(hemBandY - 0.5, hemBandY + 2, gy) * (1 - wSlv));
 
       // 縫合線(dSeam=0)で完全一致する中心面 zCore と、表裏シェル厚み halfThick
-      const zCore = postureZ + gravityDrape * 0.74 + armpitFolds * 0.46;
-      const placketLift = (isFront && ax < 5.8 && gy > -74) ? 0.95 : 0.0;
-      const halfThick = Math.max(0, (baseDepth + armpitFolds * 0.54 + gravityDrape * 0.26 + slvDrape) * roundProfile + placketLift * roundProfile);
+      const zCore = postureZ + gravityDrape * 0.5 + armpitFolds * 0.3;
+      const halfThick = Math.max(0, (baseDepth + armpitFolds * 0.3 + gravityDrape * 0.3
+        + fold * (isFront ? 1 : 0.85) + placketLift + collarLift + edgeLift) * roundProfile);
       const pz = isFront ? (zCore + halfThick) : (zCore - halfThick);
 
       // 脇下の自然な奥行きアンビエントオクルージョン
       const pitAo = 1.0 - 0.26 * Math.exp(-(dxPit * dxPit) / 230 - ((gy - armPitY) * (gy - armPitY)) / 270);
-      const vAo = (0.86 + 0.14 * roundProfile) * pitAo;
+      let vAo = (0.84 + 0.16 * roundProfile) * pitAo;
+      vAo *= 1 - Math.max(0, Math.min(0.2, -fold * 0.11)) + Math.max(0, Math.min(0.05, fold * 0.02));
+      vAo *= 1 - 0.17 * Math.max(cuffBand, hemBand);
+      vAo *= 1 - 0.14 * Math.exp(-Math.pow((neckD - 6.4) / 1.4, 2));
 
       const worldX = gx * sScaleX;
       const worldY = -(sOffsetY + gy * sScaleY + yCenterShift);
@@ -12130,8 +12276,8 @@ function render3dMannequinFigure(x, cx, cy, scale, yawDeg, pitchDeg, includeShir
       };
     };
 
-    const sFrontMesh = buildClo3dShellBuffers(NX_S, NY_S, true, evalShirtPt);
-    const sBackMesh  = buildClo3dShellBuffers(NX_S, NY_S, false, evalShirtPt);
+    const sShells = clo3dCachedShells(tex, includePants ? 'shirtOver' : 'shirt', NX_S, NY_S, evalShirtPt);
+    const sFrontMesh = sShells.front, sBackMesh = sShells.back;
     drawClo3dBiShellPair(
       st,
       sFrontMesh, textures.shirtFront, tex.shirtFrontCv.width, tex.shirtFrontCv.height,
@@ -12157,9 +12303,9 @@ function render3dTenuguiOrRelief(x, cx, cy, scale, yawDeg, pitchDeg, modeType, t
   );
 
   const vpLogicalW = 380 * scale, vpLogicalH = 340 * scale;
-  const ssaa = 2.0;
-  const glW = Math.max(128, Math.min(2200, Math.round(vpLogicalW * ssaa)));
-  const glH = Math.max(128, Math.min(2200, Math.round(vpLogicalH * ssaa)));
+  const ssaa = clo3dRenderScale(x, vpLogicalW, vpLogicalH);
+  const glW = Math.max(128, Math.round(vpLogicalW * ssaa));
+  const glH = Math.max(128, Math.round(vpLogicalH * ssaa));
   const st = getClo3dGlState(glW, glH);
   if(!st) return;
   ensureClo3dGlTextures(st, tex);
@@ -12253,6 +12399,19 @@ function draw3dScene(targetCv, exportMode){
   // CLO 3D スタイル ニュートラルスタジオ背景＆フロアグリッド
   const yaw = S.rot3dYaw ?? -28;
   const pitch = S.rot3dPitch ?? 10;
+  if(exportMode){
+    _3D_RENDER_MODE = 'export';
+  }else{
+    // 角度が短い間隔で変わり続けている間（ドラッグ回転中）は軽く描き、止まったら高画質で描き直す
+    const viewKey = yaw + '|' + pitch;
+    const rotating = viewKey !== _3D_LAST_VIEW && performance.now() - _3D_LAST_END < 180;
+    _3D_LAST_VIEW = viewKey;
+    _3D_RENDER_MODE = rotating ? 'fast' : 'full';
+    clearTimeout(_3D_SETTLE_TIMER);
+    if(rotating){
+      _3D_SETTLE_TIMER = setTimeout(() => { if(S.viewMode === 'view3d') draw3dScene(targetCv, false); }, 220);
+    }
+  }
   x.setTransform(dpr, 0, 0, dpr, 0, 0);
   drawClo3dStudioBackdrop(x, vW, vH, vH * 0.82, yaw, pitch);
 
@@ -12382,6 +12541,7 @@ function draw3dScene(targetCv, exportMode){
       render3dMannequinFigure(x, cw * 0.50, centerY, sc, yaw, pitch, incShirt, incPants, tex, bodyCfg, singleLbl, '#0284c7');
     }
   }
+  if(!exportMode) _3D_LAST_END = performance.now();
 }
 
 function save3dHighResPng(forceModel3d){
