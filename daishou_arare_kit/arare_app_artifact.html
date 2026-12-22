@@ -439,6 +439,10 @@ html.stage-full #hudFullBtn{background:#046e7e;color:#fff}
   .hist-ctl{position:absolute;left:8px;right:auto;bottom:6px;z-index:21}
   .hist-ctl button{min-height:44px;min-width:44px;padding:0 10px;font-size:18px}
   .hist-lbl{display:none}
+  .canvasbox{padding-bottom:62px !important}
+  #hudFullBtn{display:none}
+  html.stage-full #hudFullBtn{display:inline-flex;align-items:center;justify-content:center}
+  .float-zoom-hud #hudZoomPct{display:none}
   .u-toast{bottom:calc(124px + env(safe-area-inset-bottom,0px))}
 }
 
@@ -9327,6 +9331,8 @@ function beziers(a){const n=a.length,seg=[];for(let i=0;i<n;i++){const p0=a[(i-1
 
 /* ---- 5. キャンバス描画（手ぬぐい生地 ／ 生地の取り方裁断図 ＋ ダボ完成プレビュー） ---- */
 const cv=$('cv'),box=$('box');
+/* v1.19.0 スマホでは下の操作バー（戻す・拡大・全体表示）の分だけ描画の高さを空け、図に重ならないようにする */
+function stageAvailH(){ const h = box.clientHeight || 0; if(!h) return 0; return window.matchMedia('(max-width:820px)').matches ? Math.max(120, h - 56) : h; }
 let ZOOM=1, PAN_X=0, PAN_Y=0, LAST_RENDER_ZOOM=1, ZOOM_REDRAW_TIMER=null;
 // ステージのベクター座標逆算用メトリクス（CSS scaleによるビットマップぼやけを廃止し、Canvas 2D行列で直接ベクター拡大描画）
 let STAGE_METRICS={ mode:'fabric', stageLeft:0, stageTop:0, baseS:1, cw:350, ch:900, vW:600, vH:640 };
@@ -10075,7 +10081,7 @@ let CUT_PART_RECTS = [], CUT_RESET_RECT = null, CUT_REC = false, CUT_DRAG = null
 function drawDaboAndCutScene(targetCv, viewMode, exportMode){
   const dpr = exportMode ? 2.5 : Math.max(2, window.devicePixelRatio || 1);
   const vW = exportMode ? 1600 : Math.max(260, Math.floor((box.clientWidth || 720) - 12));
-  const vH = exportMode ? 1020 : Math.max(170, Math.floor((box.clientHeight || 680) - 12));
+  const vH = exportMode ? 1020 : Math.max(170, Math.floor((stageAvailH() || 680) - 12));
   const cw = exportMode ? 1600 : Math.max(vW, (viewMode === 'cut_dabo') ? 760 : 540);
   const ch = exportMode ? 1020 : Math.max(vH, (viewMode === 'cut_dabo') ? 520 : 480);
   const baseS = exportMode ? 1 : Math.min(1, vW / cw, vH / ch);
@@ -12737,7 +12743,7 @@ function render3dTenuguiOrRelief(x, cx, cy, scale, yawDeg, pitchDeg, modeType, t
 
 function draw3dScene(targetCv, exportMode){
   const vW = exportMode ? 1680 : Math.max(320, Math.floor((box.clientWidth || 640) - 16));
-  const vH = exportMode ? 1040 : Math.max(340, Math.floor((box.clientHeight || 640) - 16));
+  const vH = exportMode ? 1040 : Math.max(340, Math.floor((stageAvailH() || 640) - 16));
   const dpr = exportMode ? 2 : Math.max(2, window.devicePixelRatio || 1);
   const cw = exportMode ? 1680 : Math.max(vW, 740);
   const ch = exportMode ? 1040 : Math.max(vH, 500);
@@ -13496,7 +13502,7 @@ function draw(){
   updateDaboSpecBox(buildDaboCutPlan());
 
   const vW = Math.max(320, Math.floor((box.clientWidth || 640) - 16));
-  const vH = Math.max(320, Math.floor((box.clientHeight || 640) - 16));
+  const vH = Math.max(320, Math.floor((stageAvailH() || 640) - 16));
   const baseS = Math.min((vW - 16) / S.W, (vH - 16) / S.H);
   const dpr = Math.max(2, window.devicePixelRatio || 1);
   cv.style.width = vW + 'px';
@@ -15488,7 +15494,7 @@ if($('zoomInTopBtn')) $('zoomInTopBtn').addEventListener('click',()=>setStageZoo
 if($('hudZoomOutBtn')) $('hudZoomOutBtn').addEventListener('click',()=>setStageZoom(ZOOM - 0.25, false));
 if($('hudZoomInBtn')) $('hudZoomInBtn').addEventListener('click',()=>setStageZoom(ZOOM + 0.25, false));
 if($('resetPanZoomTopBtn')) $('resetPanZoomTopBtn').addEventListener('click',()=>setStageZoom(1, true));
-if($('hudResetBtn')) $('hudResetBtn').addEventListener('click',()=>setStageZoom(1, true));
+if($('hudResetBtn')) $('hudResetBtn').addEventListener('click',()=>{ if(window.matchMedia('(max-width:820px)').matches && !document.documentElement.classList.contains('stage-full')) setStageFull(true); else setStageZoom(1, true); });
 /* v1.19.0 全画面表示の切り替え。Android・PC は本物の全画面も試し、iPhone は CSS だけで画面いっぱいにする */
 function setStageFull(on){
   const root=document.documentElement;
