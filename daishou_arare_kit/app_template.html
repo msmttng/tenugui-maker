@@ -274,7 +274,7 @@ html.gal-viewer .panel,html.gal-viewer #stage3dShareBtn,html.gal-viewer #viewTab
 @media (max-width:820px){
   .desk-only{display:none !important}
   .mob-only{display:inline-flex !important}
-  html,body{height:auto;overflow-x:hidden;-webkit-text-size-adjust:100%}
+  html,body{height:auto;overflow-x:hidden;overflow-x:clip;-webkit-text-size-adjust:100%}
   .wrap{grid-template-columns:1fr;height:auto;gap:10px;padding-block:6px;padding-left:max(8px,env(safe-area-inset-left,0px));padding-right:max(8px,env(safe-area-inset-right,0px))}
   .stage{order:-1;position:sticky;top:0;z-index:40;background:var(--bg);padding-top:2px;padding-bottom:6px;box-shadow:0 6px 12px -8px rgba(0,0,0,.4);gap:4px}
   .stage.mob-unpinned{position:relative;top:auto;box-shadow:none}
@@ -385,7 +385,7 @@ html.booting .wrap{visibility:hidden}
 /* ==== 元に戻す／やり直し・通知・自動の控え ==== */
 .hist-ctl{position:absolute;right:12px;bottom:56px;z-index:20;display:flex;gap:5px}
 .hist-ctl button{background:rgba(15,23,42,.9);color:#fff;border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:6px 12px;font:inherit;font-size:11.5px;font-weight:700;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.25);white-space:nowrap}
-.hist-ctl button:disabled{opacity:.45;cursor:default}
+.hist-ctl button:disabled{color:rgba(255,255,255,.4);cursor:default}
 html.gal-viewer .hist-ctl,html.gal-viewer .u-toast{display:none !important}
 .u-toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:10001;display:flex;align-items:center;gap:12px;width:max-content;max-width:calc(100vw - 24px);box-sizing:border-box;background:#0f172a;color:#fff;border-radius:10px;padding:10px 14px;font-size:13px;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.35)}
 .u-toast[hidden]{display:none}
@@ -427,8 +427,9 @@ html.gal-viewer .hist-ctl,html.gal-viewer .u-toast{display:none !important}
   .row{grid-template-columns:92px minmax(0,1fr) 58px}
   .e-range > b,.row > output{min-height:44px;display:flex;align-items:center;justify-content:flex-end;cursor:pointer;text-decoration:underline dotted #94a3b8;text-underline-offset:4px}
   .e-range > b[hidden],.row > output[hidden]{display:none}
-  .hist-ctl{position:fixed;right:8px;bottom:calc(70px + env(safe-area-inset-bottom,0px));z-index:999}
-  .hist-ctl button{min-height:44px;padding:6px 14px;font-size:12px}
+  .hist-ctl{position:absolute;left:8px;right:auto;bottom:6px;z-index:21}
+  .hist-ctl button{min-height:44px;min-width:44px;padding:0 10px;font-size:18px}
+  .hist-lbl{display:none}
   .u-toast{bottom:calc(124px + env(safe-area-inset-bottom,0px))}
 }
 
@@ -442,7 +443,7 @@ html.gal-viewer .hist-ctl,html.gal-viewer .u-toast{display:none !important}
       <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap">
         <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
           <h1>手ぬぐい工房</h1>
-          <button type="button" id="forceCacheReloadBtn" class="mini-btn" style="font-size:10.5px;padding:2px 8px;border-radius:999px" title="ブラウザの古いキャッシュを破棄して最新版を読み込みます">v1.18.2 更新</button>
+          <button type="button" id="forceCacheReloadBtn" class="mini-btn" style="font-size:10.5px;padding:2px 8px;border-radius:999px" title="ブラウザの古いキャッシュを破棄して最新版を読み込みます">v1.19.0 更新</button>
         </div>
         <button type="button" id="uToggleAllAdvBtn" class="mini-btn" aria-pressed="false" style="font-size:11px;padding:4px 9px" title="各タブ内の詳細調整メニューを一括で開く／閉じる">詳細調整をすべて開く</button>
         <div class="uimode" hidden role="group" aria-label="表示の切り替え">
@@ -2752,8 +2753,8 @@ html.gal-viewer .hist-ctl,html.gal-viewer .u-toast{display:none !important}
         <button type="button" id="hudResetBtn" title="位置と倍率を初期位置に戻す">全体表示</button>
       </div>
       <div class="hist-ctl" id="histCtl">
-        <button type="button" id="histUndoBtn" title="元に戻す（Ctrl+Z）" disabled>↶ 戻す</button>
-        <button type="button" id="histRedoBtn" title="やり直し（Ctrl+Shift+Z / Ctrl+Y）" disabled>↷ やり直し</button>
+        <button type="button" id="histUndoBtn" title="元に戻す（Ctrl+Z）" disabled aria-label="元に戻す">↶<span class="hist-lbl"> 戻す</span></button>
+        <button type="button" id="histRedoBtn" title="やり直し（Ctrl+Shift+Z / Ctrl+Y）" disabled aria-label="やり直し">↷<span class="hist-lbl"> やり直し</span></button>
       </div>
     </div>
   </main>
@@ -16951,7 +16952,7 @@ function handleStagePointerUp(){
 }
 
 box.addEventListener('mousedown', e=>{
-  if(e.target && e.target.closest && (e.target.closest('.float-zoom-hud') || e.target.closest('.stage-direct-text-bar'))) return;
+  if(e.target && e.target.closest && (e.target.closest('.float-zoom-hud') || e.target.closest('.hist-ctl') || e.target.closest('.stage-direct-text-bar'))) return;
   if(e.button !== 0) return;
   if(handleStagePointerDown(e.clientX, e.clientY, false, !!(e.spaceKey || e.shiftKey))){
     e.preventDefault();
@@ -16978,7 +16979,7 @@ let pinchOriginPanX = 0, pinchOriginPanY = 0;
 let lastTapTime = 0, lastTapX = 0, lastTapY = 0;
 
 box.addEventListener('touchstart', e=>{
-  if(e.target && e.target.closest && (e.target.closest('.float-zoom-hud') || e.target.closest('.stage-direct-text-bar'))) return;
+  if(e.target && e.target.closest && (e.target.closest('.float-zoom-hud') || e.target.closest('.hist-ctl') || e.target.closest('.stage-direct-text-bar'))) return;
   if(e.touches.length === 2){
     handleStagePointerUp();
     isPinchingStage = true;
@@ -17049,7 +17050,7 @@ box.addEventListener('touchcancel', ()=>{
 
 // マウスホイールでのスムーズ拡大・縮小（カーソル位置を中心にズーム）
 box.addEventListener('wheel', e=>{
-  if(e.target && e.target.closest && (e.target.closest('.float-zoom-hud') || e.target.closest('.stage-direct-text-bar'))) return;
+  if(e.target && e.target.closest && (e.target.closest('.float-zoom-hud') || e.target.closest('.hist-ctl') || e.target.closest('.stage-direct-text-bar'))) return;
   e.preventDefault();
   const factor = e.deltaY < 0 ? 1.15 : (1 / 1.15);
   setStageZoom(ZOOM * factor, false, e.clientX, e.clientY);
@@ -17057,7 +17058,7 @@ box.addEventListener('wheel', e=>{
 
 // ステージのダブルクリック：ダボシャツ上ならその位置に直接文字入力を起動＆手ぬぐいへ逆算反映、余白なら100%にリセット
 box.addEventListener('dblclick', e=>{
-  if(e.target && e.target.closest && (e.target.closest('.float-zoom-hud') || e.target.closest('.stage-direct-text-bar'))) return;
+  if(e.target && e.target.closest && (e.target.closest('.float-zoom-hud') || e.target.closest('.hist-ctl') || e.target.closest('.stage-direct-text-bar'))) return;
   if(S.viewMode === 'cut_dabo' || S.viewMode === 'dabo'){
     const { stageX, stageY } = clientToDaboStageXY(e.clientX, e.clientY);
     S.showText = true;
@@ -17084,14 +17085,11 @@ window.addEventListener('keydown', e=>{
 });
 $('histUndoBtn').addEventListener('click', histUndo);
 $('histRedoBtn').addEventListener('click', histRedo);
-// ボタン上の操作は図のドラッグ・拡大に渡さない。スマホでは画面に固定する
+// ボタン上の操作は図のドラッグ・拡大に渡さない。プレビューの枠内（スマホは左下）に置く
 (function(){
   const ctl = $('histCtl');
   ['mousedown','touchstart','dblclick','wheel'].forEach(type => ctl.addEventListener(type, e => e.stopPropagation(), { passive: true }));
-  const mq = window.matchMedia('(max-width:820px)');
-  const place = () => { (mq.matches ? document.body : $('box')).appendChild(ctl); };
-  if(mq.addEventListener) mq.addEventListener('change', place);
-  place();
+  if($('box') && ctl.parentElement !== $('box')) $('box').appendChild(ctl);
 })();
 // スマホ：スライダー右端の数値をタップすると、その場で数値を打てる
 document.addEventListener('click', e=>{
