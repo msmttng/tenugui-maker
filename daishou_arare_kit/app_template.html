@@ -103,10 +103,10 @@ html.ui-easy body[data-view-mode="view3d"] .stats{display:none !important}
 .canvasbox{position:relative;min-height:0;display:flex;justify-content:center;align-items:center;overflow:hidden;padding:12px;background:rgba(0,0,0,.04);border-radius:10px;border:1px solid var(--line);user-select:none;cursor:grab;touch-action:none}
 .canvasbox.dragging{cursor:grabbing}
 canvas{display:block;box-shadow:0 1px 3px rgba(0,0,0,.2),0 10px 30px rgba(10,20,40,.18);transform-origin:center center;will-change:transform}
-.float-zoom-hud{position:absolute;bottom:12px;right:12px;display:flex;align-items:center;gap:5px;background:rgba(15,23,42,.9);backdrop-filter:blur(6px);color:#fff;padding:5px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.18);box-shadow:0 4px 16px rgba(0,0,0,.35);z-index:20;font-size:11.5px}
-.float-zoom-hud button{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:3px 8px;font:inherit;font-size:11px;font-weight:700;cursor:pointer;transition:background .12s}
-.float-zoom-hud button:hover{background:var(--ai);border-color:var(--ai)}
-.float-zoom-hud input[type=range]{width:95px;accent-color:#38bdf8}
+.float-zoom-hud{position:absolute;bottom:12px;right:12px;display:flex;align-items:center;gap:5px;background:rgba(255,255,255,.92);color:#334155;padding:5px 10px;border-radius:999px;border:1px solid #cbd5e1;box-shadow:0 2px 10px rgba(15,23,42,.12);z-index:20;font-size:11.5px}
+.float-zoom-hud button{background:#fff;color:#334155;border:1px solid #cbd5e1;border-radius:999px;padding:3px 8px;font:inherit;font-size:11px;font-weight:700;cursor:pointer;transition:background .12s}
+.float-zoom-hud button:hover{background:#e6f1f3;border-color:#046e7e;color:#046e7e}
+.float-zoom-hud input[type=range]{width:95px;accent-color:#046e7e}
 .float-help-pill{position:absolute;bottom:12px;left:12px;max-width:calc(100% - 330px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:rgba(15,23,42,.82);color:#e2e8f0;padding:4px 10px;border-radius:999px;font-size:11px;pointer-events:none;z-index:15;border:1px solid rgba(255,255,255,.14)}
 .stage-direct-text-bar{position:absolute;top:10px;left:10px;right:10px;z-index:25;display:flex;flex-direction:column;gap:6px;pointer-events:none}
 .stage-direct-text-bar>*{pointer-events:auto}
@@ -384,18 +384,20 @@ details.u-adv-drawer h2{border-left:3px solid var(--ai);font-size:12px;color:#0f
 html.booting .wrap{visibility:hidden}
 /* ==== 元に戻す／やり直し・通知・自動の控え ==== */
 .hist-ctl{position:absolute;right:12px;bottom:56px;z-index:20;display:flex;gap:5px}
-.hist-ctl button{background:rgba(15,23,42,.9);color:#fff;border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:6px 12px;font:inherit;font-size:11.5px;font-weight:700;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.25);white-space:nowrap}
-.hist-ctl button:disabled{color:rgba(255,255,255,.4);cursor:default}
+.hist-ctl button{background:rgba(255,255,255,.92);color:#334155;border:1px solid #cbd5e1;border-radius:999px;padding:6px 12px;font:inherit;font-size:11.5px;font-weight:700;cursor:pointer;box-shadow:0 2px 10px rgba(15,23,42,.12);white-space:nowrap}
+.hist-ctl button:disabled{color:#cbd5e1;cursor:default}
 html.gal-viewer .hist-ctl,html.gal-viewer .u-toast{display:none !important}
 /* v1.19.0 プレビューの全画面表示（iPhone は Fullscreen API が無いので CSS で画面いっぱいに広げる） */
 #hudFullBtn{font-size:15px;line-height:1}
 html.stage-full,html.stage-full body{overflow:hidden !important;height:100% !important}
 html.stage-full .stage{z-index:5000 !important}
 html.stage-full .canvasbox{position:fixed !important;left:0;top:0;right:0;bottom:0;width:auto !important;height:auto !important;max-height:none !important;min-height:0 !important;z-index:5000;margin:0 !important;border-radius:0 !important;border:0 !important;background:var(--bg) !important;padding:max(6px,env(safe-area-inset-top,0px)) max(6px,env(safe-area-inset-right,0px)) max(6px,env(safe-area-inset-bottom,0px)) max(6px,env(safe-area-inset-left,0px)) !important}
-html.stage-full .float-zoom-hud{bottom:max(10px,env(safe-area-inset-bottom,0px));right:max(10px,env(safe-area-inset-right,0px))}
-html.stage-full .hist-ctl{bottom:max(10px,env(safe-area-inset-bottom,0px))}
+html.stage-full .float-zoom-hud{bottom:calc(24px + env(safe-area-inset-bottom,0px));right:max(10px,env(safe-area-inset-right,0px))}
+#stageFullClose{display:none}
+html.stage-full #stageFullClose{display:flex;align-items:center;justify-content:center;position:absolute;top:calc(10px + env(safe-area-inset-top,0px));right:calc(10px + env(safe-area-inset-right,0px));z-index:30;width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.95);color:#334155;border:1px solid #cbd5e1;box-shadow:0 2px 10px rgba(15,23,42,.15);font-size:22px;font-weight:700;cursor:pointer;padding:0}
+html.stage-full .hist-ctl{bottom:calc(24px + env(safe-area-inset-bottom,0px))}
 html.stage-full .nav-cat-tabs,html.stage-full #stageHelpPill{display:none !important}
-html.stage-full #hudFullBtn{background:#046e7e;color:#fff}
+html.stage-full #hudFullBtn{display:none !important}
 .u-toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:10001;display:flex;align-items:center;gap:12px;width:max-content;max-width:calc(100vw - 24px);box-sizing:border-box;background:#0f172a;color:#fff;border-radius:10px;padding:10px 14px;font-size:13px;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.35)}
 .u-toast[hidden]{display:none}
 .u-toast.warn{background:#9a3412}
@@ -440,8 +442,8 @@ html.stage-full #hudFullBtn{background:#046e7e;color:#fff}
   .hist-ctl button{min-height:40px;min-width:40px;padding:0 10px;font-size:18px}
   .hist-lbl{display:none}
   .canvasbox{padding-bottom:52px !important}
+  html.stage-full .canvasbox{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px)) !important;padding-top:calc(64px + env(safe-area-inset-top,0px)) !important}
   #hudFullBtn{display:none}
-  html.stage-full #hudFullBtn{display:inline-flex;align-items:center;justify-content:center}
   .float-zoom-hud #hudZoomPct{display:none}
   /* 設定欄までスクロールしたら、上に残るプレビューを小さくして設定を広く使えるようにする */
   .stage.mob-compact .canvasbox{height:20vh;height:20dvh}
@@ -2767,6 +2769,7 @@ html.stage-full #hudFullBtn{background:#046e7e;color:#fff}
 
       <div class="float-help-pill" id="stageHelpPill">ドラッグで画面移動 ／ ホイールで拡大縮小(最大1200%) ／ ダボ上ダブルクリックでその位置に直接文字打ち</div>
       <canvas id="cv" aria-label="手ぬぐいデザインとダボ仕立てのプレビュー"></canvas>
+      <button type="button" id="stageFullClose" aria-label="全画面を閉じる" title="全画面を閉じる（Esc）">✕</button>
       <div class="float-zoom-hud">
         <button type="button" id="hudZoomOutBtn" title="縮小">－</button>
         <input type="range" id="hudZoomRange" min="40" max="1200" step="10" value="100" aria-label="表示倍率スライダー">
@@ -9341,7 +9344,7 @@ function beziers(a){const n=a.length,seg=[];for(let i=0;i<n;i++){const p0=a[(i-1
 /* ---- 5. キャンバス描画（手ぬぐい生地 ／ 生地の取り方裁断図 ＋ ダボ完成プレビュー） ---- */
 const cv=$('cv'),box=$('box');
 /* v1.19.0 スマホでは下の操作バー（戻す・拡大・全体表示）の分だけ描画の高さを空け、図に重ならないようにする */
-function stageAvailH(){ const h = box.clientHeight || 0; if(!h) return 0; return window.matchMedia('(max-width:820px)').matches ? Math.max(120, h - 48) : h; }
+function stageAvailH(){ const h = box.clientHeight || 0; if(!h) return 0; if(!window.matchMedia('(max-width:820px)').matches) return h; return document.documentElement.classList.contains('stage-full') ? Math.max(120, h - 132) : Math.max(120, h - 48); }
 let ZOOM=1, PAN_X=0, PAN_Y=0, LAST_RENDER_ZOOM=1, ZOOM_REDRAW_TIMER=null;
 // ステージのベクター座標逆算用メトリクス（CSS scaleによるビットマップぼやけを廃止し、Canvas 2D行列で直接ベクター拡大描画）
 let STAGE_METRICS={ mode:'fabric', stageLeft:0, stageTop:0, baseS:1, cw:350, ch:900, vW:600, vH:640 };
@@ -15517,6 +15520,7 @@ function setStageFull(on){
   }catch(e){}
   requestAnimationFrame(()=>{ setStageZoom(1, true); window.dispatchEvent(new Event('resize')); if(!on && setStageFull._y != null) window.scrollTo(0, setStageFull._y); });
 }
+if($('stageFullClose')) $('stageFullClose').addEventListener('click',()=>setStageFull(false));
 if($('hudFullBtn')) $('hudFullBtn').addEventListener('click',()=>setStageFull(!document.documentElement.classList.contains('stage-full')));
 document.addEventListener('fullscreenchange',()=>{ if(!document.fullscreenElement && document.documentElement.classList.contains('stage-full')) setStageFull(false); });
 document.addEventListener('keydown',e=>{ if(e.key==='Escape' && document.documentElement.classList.contains('stage-full')) setStageFull(false); });
@@ -17025,7 +17029,7 @@ function handleStagePointerUp(){
 }
 
 box.addEventListener('mousedown', e=>{
-  if(e.target && e.target.closest && (e.target.closest('.float-zoom-hud') || e.target.closest('.hist-ctl') || e.target.closest('.stage-direct-text-bar'))) return;
+  if(e.target && e.target.closest && (e.target.closest('.float-zoom-hud') || e.target.closest('.hist-ctl') || e.target.closest('#stageFullClose') || e.target.closest('.stage-direct-text-bar'))) return;
   if(e.button !== 0) return;
   if(handleStagePointerDown(e.clientX, e.clientY, false, !!(e.spaceKey || e.shiftKey))){
     e.preventDefault();
@@ -17052,7 +17056,7 @@ let pinchOriginPanX = 0, pinchOriginPanY = 0;
 let lastTapTime = 0, lastTapX = 0, lastTapY = 0;
 
 box.addEventListener('touchstart', e=>{
-  if(e.target && e.target.closest && (e.target.closest('.float-zoom-hud') || e.target.closest('.hist-ctl') || e.target.closest('.stage-direct-text-bar'))) return;
+  if(e.target && e.target.closest && (e.target.closest('.float-zoom-hud') || e.target.closest('.hist-ctl') || e.target.closest('#stageFullClose') || e.target.closest('.stage-direct-text-bar'))) return;
   if(e.touches.length === 2){
     handleStagePointerUp();
     isPinchingStage = true;
@@ -17123,7 +17127,7 @@ box.addEventListener('touchcancel', ()=>{
 
 // マウスホイールでのスムーズ拡大・縮小（カーソル位置を中心にズーム）
 box.addEventListener('wheel', e=>{
-  if(e.target && e.target.closest && (e.target.closest('.float-zoom-hud') || e.target.closest('.hist-ctl') || e.target.closest('.stage-direct-text-bar'))) return;
+  if(e.target && e.target.closest && (e.target.closest('.float-zoom-hud') || e.target.closest('.hist-ctl') || e.target.closest('#stageFullClose') || e.target.closest('.stage-direct-text-bar'))) return;
   e.preventDefault();
   const factor = e.deltaY < 0 ? 1.15 : (1 / 1.15);
   setStageZoom(ZOOM * factor, false, e.clientX, e.clientY);
@@ -17131,7 +17135,7 @@ box.addEventListener('wheel', e=>{
 
 // ステージのダブルクリック：ダボシャツ上ならその位置に直接文字入力を起動＆手ぬぐいへ逆算反映、余白なら100%にリセット
 box.addEventListener('dblclick', e=>{
-  if(e.target && e.target.closest && (e.target.closest('.float-zoom-hud') || e.target.closest('.hist-ctl') || e.target.closest('.stage-direct-text-bar'))) return;
+  if(e.target && e.target.closest && (e.target.closest('.float-zoom-hud') || e.target.closest('.hist-ctl') || e.target.closest('#stageFullClose') || e.target.closest('.stage-direct-text-bar'))) return;
   if(S.viewMode === 'cut_dabo' || S.viewMode === 'dabo'){
     const { stageX, stageY } = clientToDaboStageXY(e.clientX, e.clientY);
     S.showText = true;
