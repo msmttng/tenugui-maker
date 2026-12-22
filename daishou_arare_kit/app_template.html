@@ -381,6 +381,17 @@ details.u-adv-drawer h2{border-left:3px solid var(--ai);font-size:12px;color:#0f
 .gap-attn-alert{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;padding:6px 8px;border-radius:6px;background:#ffffff;border:1px solid #94a3b8;font-size:11px;line-height:1.45;color:#0f172a}
 .gap-attn-alert b{font-weight:800}
 
+/* ==== 色数・版の確認（4. 保存・入稿） ==== */
+.ink-count{font-size:14px;font-weight:800;color:#0f172a}
+.ink-list{display:grid;gap:5px}
+.ink-it{display:grid;grid-template-columns:28px minmax(0,1fr) minmax(0,42%);gap:8px;align-items:center}
+.ink-chip{width:28px;height:28px;border-radius:6px;border:1px solid #94a3b8;box-sizing:border-box}
+.ink-name{font-size:11.5px;line-height:1.4;color:#475569;overflow-wrap:anywhere}
+.ink-name b{display:block;font-size:12px;color:#0f172a}
+.ink-it input{width:100%;min-width:0;box-sizing:border-box;font:inherit;font-size:16px;padding:4px 6px;border:1px solid #cbd5e1;border-radius:6px;background:#ffffff;color:#0f172a}
+.ink-sub{font-size:12px;font-weight:800;color:#0f172a;margin-top:2px}
+.ink-warn{margin:0;padding:7px 9px;border:1px solid #94a3b8;border-left:3px solid #0f172a;border-radius:6px;background:#ffffff;color:#0f172a;font-size:11.5px;line-height:1.55}
+.ink-warn[hidden]{display:none}
 /* ==== 起動中（保存データの読込が終わるまで操作盤と図を隠す） ==== */
 html.booting .wrap{visibility:hidden}
 /* ==== 元に戻す／やり直し・通知・自動の控え ==== */
@@ -1123,6 +1134,13 @@ html.stage-full #hudFullBtn{display:none !important}
         </div>
         <div id="ePmList" class="pm-list"></div>
       </div>
+      <div class="e-step" id="eInkStep">
+        <div class="e-h"><span>色数・版の確認と色番号メモ</span></div>
+        <div id="inkCount" class="ink-count" role="status"></div>
+        <p class="note">注染・シルクなどの染めでは、色数が版の数の目安になります。右の欄には DIC などの色番号をメモできます（SVG と .ai の中にコメントとして残ります）。</p>
+        <div id="inkList" class="ink-list"></div>
+        <div id="inkExtra" class="ink-list"></div>
+      </div>
       <div class="e-step" id="eStep8">
         <div class="e-h"><span>マイデザイン保存・入稿データ書き出し</span></div>
         <div class="e-subbox">
@@ -1141,6 +1159,7 @@ html.stage-full #hudFullBtn{display:none !important}
           <p class="e-note">10分ごと（変更があったとき）と書き出しのときに、直近10件を端末内に残します。</p>
           <div class="snap-list" id="eSnapList"></div>
         </div>
+        <p class="ink-warn ink-kobo-note" hidden>取込生地を使っています。<b>.ai と .jsx には取込生地が入りません。</b>生地ごと渡すときは SVG か PNG を使ってください。</p>
         <div class="e-save" style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
           <button type="button" class="btn" id="eSavePng" style="grid-column:span 2">手ぬぐい画像を保存 (300dpi PNG)</button>
           <button type="button" class="btn" id="eSave3dPng" style="grid-column:span 2" title="現在の3D立体プレビュー（ダボ上だけ・ダボ上下・両方・手ぬぐい3D）を高解像度PNG画像で保存します">3D立体プレビューを保存 (PNG)</button>
@@ -2584,6 +2603,7 @@ html.stage-full #hudFullBtn{display:none !important}
           <button type="button" class="chip" data-aimode="cmyk" aria-pressed="false" style="font-size:11px;padding:5px 6px;font-weight:700">CMYK出力（Japan Color 2001 印刷補正）</button>
         </div>
       </div>
+      <p class="ink-warn ink-kobo-note" hidden>取込生地を使っています。<b>.ai と .jsx には取込生地が入りません。</b>生地ごと渡すときは SVG か PNG を使ってください。</p>
       <div class="actions">
         <button class="btn ghost" id="reroll">位置を並べ直す</button>
         <button class="btn ghost" id="reset">初期設定に戻す</button>
@@ -3797,7 +3817,8 @@ const DEF={
   arareOuterMode:'none', arareOuterFrame:'none', // 'none' | 'single' | 'double' | 'roundRect' | 'corner'
   arareOuterMarginMm:16, arareOuterWidthMm:4, arareOuterPadMm:5, arareOuterCornerMm:14, arareOuterColor:'#ffffff', arareOuterClip:true,
   // 共通
-  edge:'bleed', margin:10, seed:1
+  edge:'bleed', margin:10, seed:1,
+  inkNotes:{} // 色番号メモ {'#046e7e':'DIC-xxx'}（書き換えるときは新しいオブジェクトにする）
 };
 /* ---- 保存（IndexedDB優先。localStorage には目印だけ。IndexedDB が使えないときは従来どおり localStorage） ---- */
 const ST_DB = 'haneda-arare-store-v1';
@@ -8447,6 +8468,7 @@ function buildAllOverlayVectorPrimitivesMm(cfg){
           }
         }
 
+        const bodyStart = logoVectorItems.length; // ここから後がロゴ本体（ロゴの不透明度がかかる部分）
         if(isBuiltinFuda && effTextCol){
           pushFudaTextHolesPolys(effTextCol);
         }
@@ -8462,6 +8484,9 @@ function buildAllOverlayVectorPrimitivesMm(cfg){
           const { primaryCol, secondaryCol } = resolveFudaShakeColors(effSlot, st.bgColor, effPadColor, effTextCol);
           pushFudaShakeInvertPolys(shakeMode, primaryCol, secondaryCol);
         }
+        // screenAlpha は色の集計用。画面・PNG は半透明になるが、ベクター書き出しには使わない
+        const screenAlpha = Math.max(0.05, Math.min(1, (effSlot.logoOpacity ?? 100) / 100));
+        for(let i = bodyStart; i < logoVectorItems.length; i++) logoVectorItems[i].screenAlpha = screenAlpha;
         logoSvgImages.push({ x: pt.x, y: pt.y, w: lw, h: lh, deg, dataUrl });
       }
     });
@@ -13526,6 +13551,7 @@ function drawDaboZoneGuideOverlayMm(x){
 }
 
 function draw(){
+  inkSchedule();
   // 統計・ステータス更新（どの表示モードでも常に最新化）
   $('s-size').textContent=(S.W/10)+'×'+(S.H/10);
   $('stat-kaku-wrap').hidden = (S.mode === 'arare');
@@ -13816,6 +13842,7 @@ function svgText(){
   const W=S.W, H=S.H;
   const ko=(S.mode==='both' && S.knockoutMm>0) ? S.knockoutMm : 0;
   let s='<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="'+W+'mm" height="'+H+'mm" viewBox="0 0 '+W+' '+H+'">\n';
+  s=s.replace('?>\n', ()=>'?>\n'+inkSvgComment());
   if(S.showBg){
     s+='<g id="Background_Navy"><rect width="'+W+'" height="'+H+'" fill="'+S.bgColor+'"/></g>\n';
   }
@@ -14056,7 +14083,7 @@ function aiText(){
     '%AI3_TileBox: 0 0 '+Wp.toFixed(3)+' '+Hp.toFixed(3),'%AI3_DocumentPreview: None','%AI5_ArtSize: '+Wp.toFixed(4)+' '+Hp.toFixed(4),
     '%AI5_RulerUnits: 1','%AI5_ArtFlags: 0 0 0 1 0 0 1 0 0','%AI5_TargetResolution: 800','%AI5_NumLayers: '+Math.max(1,numLayers),
     '%AI5_OpenViewLayers: 77','%%PageOrigin:0 0','%%AI3_PaperRect:0 '+Hp.toFixed(3)+' '+Wp.toFixed(3)+' 0','%%AI3_Margin:0 '+Hp.toFixed(3)+' '+Wp.toFixed(3)+' 0',
-    '%%EndComments','%%BeginProlog','%%EndProlog','%%BeginSetup','%%EndSetup');
+    '%%EndComments', ...inkAiComments(), '%%BeginProlog','%%EndProlog','%%BeginSetup','%%EndSetup');
 
   // Layer 1: Background
   if(S.showBg){
@@ -18097,10 +18124,10 @@ async function save(filename,data,label){
     else say('この画面では保存できません。「SVGをコピー」を使ってください。',true);}
 }
 $('saveSvg').addEventListener('click',()=>save(baseName()+'.svg',new Blob([svgText()],{type:'image/svg+xml'}),baseName()+'.svg'));
-$('saveAi').addEventListener('click',()=>{const ai=new TextEncoder().encode(aiText());
+$('saveAi').addEventListener('click',()=>{if(!inkConfirmKobo('.ai'))return;const ai=new TextEncoder().encode(aiText());
   if(downloads) save(baseName()+'_ai.zip',zip(baseName()+'.ai',ai),baseName()+'.ai（zip）');
   else save(baseName()+'.ai',new Blob([ai],{type:'application/postscript'}),baseName()+'.ai');});
-$('saveJsx').addEventListener('click',()=>save(baseName()+'.jsx',new Blob(['\uFEFF'+jsxText()],{type:'text/javascript;charset=utf-8'}),baseName()+'.jsx'));
+$('saveJsx').addEventListener('click',()=>{if(!inkConfirmKobo('.jsx'))return;save(baseName()+'.jsx',new Blob(['\uFEFF'+jsxText()],{type:'text/javascript;charset=utf-8'}),baseName()+'.jsx');});
 $('savePng').addEventListener('click',()=>saveHighResPng());
 if(!inClaude){$('saveAi').textContent='.ai を保存';}
 /* ==== プリント方法ごとの下限 ＆ 札タオル図案との統合（v1.10.0） ==== */
@@ -18256,6 +18283,146 @@ function pmApplyA(){
     });
   }
 })();
+
+/* ==== 色数・版の見える化と書き出しの抜けの警告 ==== */
+// いまの図案で実際に書き出される色を集める（条件は svgText() に合わせる）
+function collectInkColors(){
+  const solid = new Map(), semi = new Map(), screen = new Map(); // 色 → 使っている所
+  const bg = S.bgColor || '#046e7e';
+  const add = (map, col, role) => {
+    if(!col || col === 'none') return;
+    const hex = normHex(col) || String(col).toLowerCase();
+    if(!map.has(hex)) map.set(hex, new Set());
+    map.get(hex).add(role);
+  };
+  if(S.showBg) add(solid, bg, '地色');
+  const ap = getArarePadMetrics(S);
+  const ko = (S.mode === 'both' && S.knockoutMm > 0) ? S.knockoutMm : 0;
+  const arareFront = S.layerOrder === 'arareFront' || ap.active;
+  if(DOTS.length > 0){
+    const effPad = Math.max(ap.padMm, (arareFront && ko > 0) ? ko : 0);
+    if(ap.stkMm > 0) add(solid, ap.stkColor, 'あられの周り枠');
+    if(effPad > 0) add(solid, ap.active ? ap.padColor : bg, 'あられの抜き');
+    add(solid, S.dotColor, 'あられ');
+  }
+  if(KAKU_POLYS.length > 0 || KAKU_SPOT_POLYS.length > 0){
+    if(!arareFront && ko > 0) add(solid, bg, '文字のフチ抜き');
+    if(KAKU_POLYS.length > 0) add(solid, S.kakuColor, '仲羽田');
+    if(KAKU_SPOT_POLYS.length > 0) add(solid, (S.seinenSpotMode && S.seinenSpotMode !== 'same') ? (S.seinenSpotColor || '#fbbf24') : S.kakuColor, '青年会');
+  }
+  if(getCrestBeziersMm()){
+    add(solid, S.crestBg, '丸紋の地');
+    add(solid, S.crestFg, '丸紋');
+  }
+  const ov = buildAllOverlayVectorPrimitivesMm(S);
+  [[ov.logoVectorItems, 'ロゴ'], [ov.fudaFrameItems, '札・枠線'], [ov.fudaTextItems, '文字']].forEach(([items, role]) => {
+    for(const it of items){
+      const a = it.opacity === undefined ? 1 : it.opacity;
+      if(a <= 0.001) continue;
+      for(const col of [it.fill, it.stroke]){
+        if(!col) continue;
+        if(a < 0.995) add(semi, blendHexWithBg(col, bg, a), role);
+        else{
+          add(solid, col, role);
+          if(it.screenAlpha < 0.995) add(screen, blendHexWithBg(col, bg, it.screenAlpha), role);
+        }
+      }
+    }
+  });
+  const list = (map, skip) => Array.from(map).filter(([hex]) => !skip.some(m => m.has(hex))).map(([hex, roles]) => ({ hex, roles: Array.from(roles).join('・') }));
+  return { solid: list(solid, []), semi: list(semi, [solid]), screen: list(screen, [solid, semi]) };
+}
+function inkNote(hex){
+  return String((S.inkNotes && S.inkNotes[hex]) || '').replace(/[\u0000-\u001f\u007f]+/g, ' ').trim().slice(0, 40);
+}
+// SVG の先頭に入れる「色一覧と色番号メモ」
+function inkSvgComment(){
+  const c = collectInkColors();
+  const line = (e, tag) => '  ' + e.hex + '  ' + e.roles + tag + (inkNote(e.hex) ? '  色番号: ' + inkNote(e.hex) : '');
+  const rows = c.solid.map(e => line(e, '')).concat(c.semi.map(e => line(e, '（半透明）')));
+  const body = ['色一覧と色番号メモ（' + rows.length + '色）'].concat(rows);
+  if(S.useKoboBase && S.koboBaseDataUrl) body.push('  ※取込生地の中の色は数えていません');
+  // XML のコメントには "--" を書けない
+  return '<!--\n' + body.join('\n').replace(/-{2,}/g, '-').replace(/[<>]/g, ' ') + '\n-->\n';
+}
+// .ai 側は PostScript のコメント行。文字化けを避けるため英数字だけにする
+function inkAiComments(){
+  const c = collectInkColors();
+  return c.solid.concat(c.semi).map((e, i) => '% Ink ' + (i + 1) + ': ' + e.hex + (inkNote(e.hex) ? ' / ' + inkNote(e.hex).replace(/[^\x20-\x7e]/g, '?') : ''));
+}
+var INK_TIMER = 0, INK_KEY = '', INK_LIST_KEY = '', INK_ASKED_AT = 0, INK_READY = false;
+function inkSchedule(){
+  if(INK_TIMER) return;
+  INK_TIMER = setTimeout(() => { INK_TIMER = 0; inkRender(); }, 250);
+}
+function inkRow(e){
+  const row = document.createElement('div'); row.className = 'ink-it';
+  const chip = document.createElement('div'); chip.className = 'ink-chip'; chip.style.background = e.hex;
+  const name = document.createElement('div'); name.className = 'ink-name';
+  const b = document.createElement('b'); b.textContent = e.hex.toUpperCase();
+  name.appendChild(b); name.appendChild(document.createTextNode(e.roles));
+  const inp = document.createElement('input');
+  inp.type = 'text'; inp.maxLength = 40; inp.placeholder = '色番号'; inp.dataset.ink = e.hex;
+  inp.setAttribute('aria-label', e.hex + ' の色番号メモ');
+  inp.addEventListener('input', () => {
+    S.inkNotes = Object.assign({}, S.inkNotes, { [e.hex]: inp.value });
+    persist(); histPush();
+  });
+  row.appendChild(chip); row.appendChild(name); row.appendChild(inp);
+  return row;
+}
+function inkRender(){
+  const card = $('eInkStep');
+  if(!INK_READY || !card) return;
+  const kobo = !!(S.useKoboBase && S.koboBaseDataUrl);
+  document.querySelectorAll('.ink-kobo-note').forEach(n => { n.hidden = !kobo; });
+  if(!card.offsetParent) return; // 「保存・入稿」を開いていないときは集計しない
+  const key = JSON.stringify(S, (k, v) => k === 'inkNotes' ? undefined : (typeof v === 'string' && v.length > 256) ? v.length + v.slice(-32) : v) + ':' + LAYOUT_SEQ + ':' + RAW_LOGO_MAP.size;
+  if(key !== INK_KEY){
+    INK_KEY = key;
+    const c = collectInkColors();
+    const listKey = JSON.stringify([c, kobo, S.showBg, S.showLogo && S.logo3dMode, !!S.towelPile]);
+    if(listKey !== INK_LIST_KEY){
+      INK_LIST_KEY = listKey;
+      const focused = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.ink : null;
+      $('inkCount').textContent = '色数 ' + c.solid.length + ' 色（' + (S.showBg ? '地色を含む' : '地色は出力しない設定') + '）' + (c.semi.length ? '＋半透明 ' + c.semi.length + ' 色' : '');
+      const list = $('inkList'), extra = $('inkExtra');
+      list.textContent = ''; extra.textContent = '';
+      c.solid.forEach(e => list.appendChild(inkRow(e)));
+      const text = (cls, t) => { const d = document.createElement('p'); d.className = cls; d.textContent = t; extra.appendChild(d); };
+      if(c.semi.length){
+        text('ink-sub', '半透明で生まれる色');
+        c.semi.forEach(e => extra.appendChild(inkRow(e)));
+        text('ink-warn', '札・文字に半透明の部分があります。.ai / .jsx では地色と混ぜた中間色になり、SVG・PNG では透けて重なります。染めるときは色（版）が増えることがあります。増やしたくない場合は不透明度を 100% に戻してください。');
+      }
+      if(c.screen.length){
+        text('ink-sub', 'ロゴの半透明で生まれる色（画面・PNG）');
+        c.screen.forEach(e => extra.appendChild(inkRow(e)));
+        text('ink-warn', 'ロゴの不透明度が 100% 未満です。画面と PNG では中間色になりますが、SVG / .ai / .jsx のロゴは 100%（元の色）で書き出されます。見た目が違ってしまうので、入稿前に確認してください。');
+      }
+      if(kobo) text('ink-warn', '取込生地の中の色は、この一覧の色数に含まれていません。また .ai と .jsx には取込生地が入りません。');
+      if(S.showLogo && S.logo3dMode && S.logo3dMode !== 'none') text('ink-warn', 'ロゴの立体加工の影の色は画面・PNG だけに出ます（この一覧と SVG / .ai / .jsx には含みません）。');
+      if(focused){ const el = card.querySelector('input[data-ink="' + CSS.escape(focused) + '"]'); if(el) el.focus(); }
+    }
+  }
+  card.querySelectorAll('input[data-ink]').forEach(inp => {
+    const v = String((S.inkNotes && S.inkNotes[inp.dataset.ink]) || '');
+    if(inp !== document.activeElement && inp.value !== v) inp.value = v;
+  });
+}
+// .ai / .jsx には取込生地が入らないので、書き出す前に確認する
+function inkConfirmKobo(kind){
+  if(!(S.useKoboBase && S.koboBaseDataUrl)) return true;
+  const msg = kind + ' には取込生地が入りません（地色・柄・ロゴ・文字だけになります）。生地ごと渡すときは SVG か PNG を使ってください。';
+  if(!inClaude) return window.confirm(msg + '\n\nこのまま ' + kind + ' を書き出しますか？');
+  // 埋め込み表示では確認窓が出せないことがあるので、10秒以内の2回押しで続行する
+  if(Date.now() - INK_ASKED_AT < 10000){ INK_ASKED_AT = 0; return true; }
+  INK_ASKED_AT = Date.now();
+  say(msg + ' このまま書き出すには、もう一度押してください。', true);
+  return false;
+}
+INK_READY = true;
+inkSchedule();
 
 /* ---- 札タオル図案（fuda_towel/）の埋め込みとブリッジ ---- */
 function ftProblems(c, key){
@@ -19808,7 +19975,7 @@ function easyRenderImpl(){
       [s2, 'fabric'], [s1, 'fabric'], [sTune, 'fabric'], [s3, 'fabric'], [advFab, 'fabric'],
       [s5, 'logo'], [advLogo, 'logo'],
       [s6, 'dabo'], [dabo3dCard, 'dabo'], [advDabo, 'dabo'],
-      [s8, 'export'], [s7, 'export'], [advExp, 'export']
+      [s8, 'export'], [s7, 'export'], [$('eInkStep'), 'export'], [advExp, 'export']
     ];
     orderedItems.forEach(function(pair){
       var el = pair[0], tab = pair[1];
@@ -19889,6 +20056,7 @@ function easyRenderImpl(){
       });
       var pn = document.querySelector('aside.panel');
       if(pn) pn.scrollTop = 0;
+      if(activeTab === 'export') inkSchedule();
       if(saveIt){
         try{ localStorage.setItem(TAB_KEY, activeTab); }catch(e){}
       }
