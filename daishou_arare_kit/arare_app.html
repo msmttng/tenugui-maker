@@ -325,7 +325,7 @@ html.ui-easy header{padding:11px 14px;background:#ffffff;border-bottom:1px solid
 html.ui-easy h1{font-size:17px;font-weight:800;color:#0f172a;letter-spacing:.02em}
 .uimode,.e-more,.e-tofull,#easyTopSaveBox,#eStep1KakuRotBox,#eFudaColorBox,#eDaboQuickLogo,#focusedDetailBar,#panelCatTabs{display:none !important}
 .easy-panel{display:flex;flex-direction:column;gap:10px;padding:10px 12px 22px;background:#f8fafc;min-width:0;flex:1}
-.u-main-tabs{position:sticky;top:0;z-index:32;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.6fr) repeat(3,minmax(0,1fr));gap:4px;margin:-10px -12px 2px;padding:8px 12px;background:rgba(255,255,255,0.97);backdrop-filter:blur(6px);border-bottom:1px solid #e2e8f0}
+.u-main-tabs{position:sticky;top:0;z-index:32;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.5fr) minmax(0,1.35fr) minmax(0,1.05fr) minmax(0,1.15fr);gap:4px;margin:-10px -12px 2px;padding:8px 12px;background:rgba(255,255,255,0.97);backdrop-filter:blur(6px);border-bottom:1px solid #e2e8f0}
 .u-main-tabs button{border:1px solid #cbd5e1;background:#f8fafc;color:#475569;border-radius:7px;padding:8px 4px;font:inherit;font-size:12px;font-weight:700;cursor:pointer;text-align:center;white-space:nowrap;transition:all .12s}
 .e-step.u-flash{animation:uFlash 1.4s ease-out 1}
 @keyframes uFlash{0%{box-shadow:0 0 0 3px rgba(4,110,126,.55)}100%{box-shadow:0 0 0 3px rgba(4,110,126,0)}}
@@ -414,6 +414,8 @@ html.ui-easy details.u-adv-drawer section > h2 > *{font-size:11px}
 .e-chips.c-ref button{flex:1 1 auto;white-space:nowrap;padding:6px 10px !important}
 .e-chips.c-ref button[hidden]{display:none}
 .c-ref button i{display:inline-block;width:12px;height:12px;border-radius:50%;border:1px solid #94a3b8;margin-right:5px;vertical-align:-1px}
+.lg-nm{font-style:normal}
+html.ui-easy #ePadCard .e-subtag,html.ui-easy #eLogo3dBox .e-subtag{display:none}
 .u-v i{display:inline-block;width:16px;height:16px;border-radius:50%;border:1px solid #94a3b8;margin-left:5px;vertical-align:middle}
 html.ui-easy #eStep3 > .c-combo,html.ui-easy #eColors,html.ui-easy #toggleMoreCombosBtn,html.ui-easy #bgSw,html.ui-easy #kakuSw,html.ui-easy #dotSw,html.ui-easy #sec3ArareStrokeGoldBtn,html.ui-easy #sec3ArarePadBlackBtn{display:none !important}
 .e-step:has(> #eLogoGapTuneBox[hidden]){display:none !important}
@@ -509,7 +511,7 @@ html.stage-full #hudFullBtn{display:none !important}
   html:not(.gal-viewer) body{padding-bottom:calc(68px + env(safe-area-inset-bottom,0px))}
   .u-main-tabs{position:fixed;top:auto;bottom:0;left:0;right:0;margin:0;z-index:1000;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));border-top:1px solid #cbd5e1;border-bottom:0;box-shadow:0 -4px 14px rgba(15,23,42,.12)}
   .u-main-tabs button{min-height:48px;font-size:12px;padding:4px 2px}
-  .u-main-tabs{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .u-main-tabs{grid-template-columns:minmax(0,1fr) minmax(0,.6fr) minmax(0,1.35fr) minmax(0,1.05fr) minmax(0,1.15fr)}
   .u-find-pop input{font-size:16px;min-height:44px}
   .u-find > .mini-btn{min-height:40px}
   html.ui-easy header{padding:6px 14px;z-index:3} /* プレビュー（固定表示）より下に置く */
@@ -644,7 +646,7 @@ html.stage-full #hudFullBtn{display:none !important}
       <nav class="u-main-tabs" id="uMainTabs" role="tablist" aria-label="デザインメニュー切替">
         <button type="button" role="tab" aria-selected="true" data-utab="fabric">生地・柄</button>
         <button type="button" role="tab" aria-selected="false" data-utab="color">色</button>
-        <button type="button" role="tab" aria-selected="false" data-utab="logo">ロゴ・札</button>
+        <button type="button" role="tab" aria-selected="false" data-utab="logo">札・紋・画像</button>
         <button type="button" role="tab" aria-selected="false" data-utab="dabo">ダボ・3D</button>
         <button type="button" role="tab" aria-selected="false" data-utab="export">保存・入稿</button>
       </nav>
@@ -711,9 +713,9 @@ html.stage-full #hudFullBtn{display:none !important}
         <div class="e-colors compact-combos" id="eColors" role="group" aria-label="2色カラーパターン（全30種）"></div>
         <button type="button" class="e-expand-btn" id="toggleMoreCombosBtn" aria-expanded="false">その他の配色を表示（全30種） ▾</button>
         <div class="c-row"><span>生地の色</span><label>自由色 <input type="color" id="eBg"></label></div>
-        <div class="e-chips small c-ref" id="eBgChips"><button type="button" data-ebgc="#ffffff">白</button><button type="button" data-ebgc="@logo">ロゴと同じ</button><button type="button" data-ebgc="@dot">あられと同じ</button></div>
+        <div class="e-chips small c-ref" id="eBgChips"><button type="button" data-ebgc="#ffffff">白</button><button type="button" data-ebgc="@logo"><em class="lg-nm">札・紋・画像</em>と同じ</button><button type="button" data-ebgc="@dot">あられと同じ</button></div>
         <div id="eFgRows"><div class="c-row"><span>柄（仲羽田）の色</span><label>自由色 <input type="color" id="eFg"></label></div>
-        <div class="e-chips small c-ref" id="eFgChips"><button type="button" data-efgc="#ffffff">白</button><button type="button" data-efgc="@logo">ロゴと同じ</button><button type="button" data-efgc="@dot">あられと同じ</button></div>
+        <div class="e-chips small c-ref" id="eFgChips"><button type="button" data-efgc="#ffffff">白</button><button type="button" data-efgc="@logo"><em class="lg-nm">札・紋・画像</em>と同じ</button><button type="button" data-efgc="@dot">あられと同じ</button></div>
         </div>
         <label style="display:none"><input type="color" id="eDotCol"></label><label hidden><input type="color" id="eFudaCol"></label>
         <div class="e-subbox" id="eArareColorBox">
@@ -724,7 +726,7 @@ html.stage-full #hudFullBtn{display:none !important}
               <span style="font-size:11px;font-weight:700;color:#334155">粒の色</span>
               <label style="display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;color:#475569;cursor:pointer">自由色 <input type="color" id="eArareDotPicker" value="#ffffff" title="あられ粒の色を自由に選ぶ" style="width:28px;height:22px;border:1px solid #cbd5e1;border-radius:4px;padding:0;background:none;cursor:pointer"></label>
             </div>
-            <div class="e-chips small c-ref" id="eDotColChips"><button type="button" data-edot="#ffffff">白</button><button type="button" data-edot="@logo">ロゴと同じ</button><button type="button" data-edot="@fg">柄と同じ</button></div>
+            <div class="e-chips small c-ref" id="eDotColChips"><button type="button" data-edot="#ffffff">白</button><button type="button" data-edot="@logo"><em class="lg-nm">札・紋・画像</em>と同じ</button><button type="button" data-edot="@fg">柄と同じ</button></div>
           </div>
           <details class="adv-details" id="eArareAdvColorDetails">
             <summary>背景抜き色・周り枠線の詳細設定</summary>
@@ -735,7 +737,7 @@ html.stage-full #hudFullBtn{display:none !important}
                   <span style="font-size:11px;font-weight:700;color:#334155">背景抜き色（粒の周り余白）:</span>
                   <label style="display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;color:#475569;cursor:pointer">自由色 <input type="color" id="eArarePadCustomCol" value="#046e7e" title="あられうしろ抜き色を自由に選ぶ" style="width:28px;height:22px;border:1px solid #cbd5e1;border-radius:4px;padding:0;background:none;cursor:pointer"></label>
                 </div>
-                <div class="e-chips small c-ref" id="eArarePadColBtns"><button type="button" data-eapc="none">抜きなし</button><button type="button" data-eapc="white">白</button><button type="button" data-eapc="bg">生地と同じ</button><button type="button" data-eapc="@logo">ロゴと同じ</button></div>
+                <div class="e-chips small c-ref" id="eArarePadColBtns"><button type="button" data-eapc="none">抜きなし</button><button type="button" data-eapc="white">白</button><button type="button" data-eapc="bg">生地と同じ</button><button type="button" data-eapc="@logo"><em class="lg-nm">札・紋・画像</em>と同じ</button></div>
               </div>
               <!-- ③ あられ周り枠線の色（1粒枠・外周枠） -->
               <div style="display:flex;flex-direction:column;gap:4px;padding-top:5px;border-top:1px dashed #cbd5e1">
@@ -743,7 +745,7 @@ html.stage-full #hudFullBtn{display:none !important}
                   <span style="font-size:11px;font-weight:700;color:#334155">周り枠線の色（粒フチ・外周枠）:</span>
                   <label style="display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;color:#475569;cursor:pointer">自由色 <input type="color" id="eArarePadStrokeCol" value="#877028" title="あられ周り枠線・外周枠の色を自由に選ぶ" style="width:28px;height:22px;border:1px solid #cbd5e1;border-radius:4px;padding:0;background:none;cursor:pointer"></label>
                 </div>
-                <div class="e-chips small c-ref" id="eArarePadStrokeBtns"><button type="button" data-eapsc="none">枠線なし</button><button type="button" data-eapsc="#ffffff">白</button><button type="button" data-eapsc="@bg">生地と同じ</button><button type="button" data-eapsc="@logo">ロゴと同じ</button></div>
+                <div class="e-chips small c-ref" id="eArarePadStrokeBtns"><button type="button" data-eapsc="none">枠線なし</button><button type="button" data-eapsc="#ffffff">白</button><button type="button" data-eapsc="@bg">生地と同じ</button><button type="button" data-eapsc="@logo"><em class="lg-nm">札・紋・画像</em>と同じ</button></div>
               </div>
             </div>
           </details>
@@ -914,7 +916,7 @@ html.stage-full #hudFullBtn{display:none !important}
         </div>
       </div>
       <div class="e-step" id="eStep5">
-        <div class="e-h"><span>ロゴ・札を選んで置く</span></div>
+        <div class="e-h"><span>札ロゴ・丸紋・画像を選んで置く</span></div>
         <div class="e-chips" id="eLogo" style="grid-template-columns:repeat(3,1fr)">
           <button type="button" data-el="white">札ロゴ<small>白抜き(標準)</small></button>
           <button type="button" data-el="teal">札ロゴ<small>浅葱(色つき)</small></button>
@@ -923,7 +925,7 @@ html.stage-full #hudFullBtn{display:none !important}
           <button type="button" data-el="img">画像読込<small>.ai / SVG / PNG</small></button>
           <button type="button" data-el="none">入れない</button>
         </div>
-        <div class="e-range" data-for="logoSize" id="eLogoSize"><span>ロゴの大きさ</span><input type="range" min="6" max="340" step="1"><b></b></div>
+        <div class="e-range" data-for="logoSize" id="eLogoSize"><span>大きさ</span><input type="range" min="6" max="340" step="1"><b></b></div>
         <!-- ロゴ内部の最小すき間2mmアテンション＆当該部分の調整ボックス -->
         <div class="e-subbox gap-attn-box" id="eLogoGapTuneBox" hidden>
           <div class="gap-attn-head">
@@ -955,7 +957,7 @@ html.stage-full #hudFullBtn{display:none !important}
             </div>
           </div>
         </div>
-        <div class="e-range" data-for="logoAngle" id="eLogoAngle"><span>ロゴの回転角度</span><input type="range" min="-180" max="180" step="1"><b></b></div>
+        <div class="e-range" data-for="logoAngle" id="eLogoAngle"><span>回転</span><input type="range" min="-180" max="180" step="1"><b></b></div>
         <div class="e-chips small" id="eLogoAnglePresets" style="grid-template-columns:repeat(6,1fr)" hidden>
           <button type="button" data-lang="-90" style="padding:4px 2px">−90°</button>
           <button type="button" data-lstep="-15" style="padding:4px 2px">−15°</button>
@@ -971,12 +973,12 @@ html.stage-full #hudFullBtn{display:none !important}
             <button type="button" class="mini-btn" id="eOpenFudaMakerBtn" style="font-size:10.5px;padding:3px 7px" title="札ロゴ編集ツールを開き、自作・調整した札ロゴをそのまま生地に入れます">札を自作して生地へ ↗</button>
           </div>
           <div style="display:grid;grid-template-columns:1.35fr 1fr;gap:5px">
-            <button type="button" class="btn" id="eDupSameLogoBtn" style="padding:7px 8px;font-size:12px;font-weight:800" title="今作っているロゴ（色・枠・背景・大きさ・角度・3D設定すべて同じ）を複製して生地にもう1個追加します">＋ 同じロゴを複製</button>
+            <button type="button" class="btn" id="eDupSameLogoBtn" style="padding:7px 8px;font-size:12px;font-weight:800" title="今作っているロゴ（色・枠・背景・大きさ・角度・3D設定すべて同じ）を複製して生地にもう1個追加します">＋ 同じ<em class="lg-nm">札・紋・画像</em>を増やす</button>
             <button type="button" class="mini-btn" id="eTwinSymmetricLogoBtn" style="padding:7px 6px;font-size:11.5px;font-weight:700" title="今作っているロゴを同じ設定のまま生地の両端（縦なら上下・横なら左右）に2個対称配置します">⇄ 両端に2個配置</button>
           </div>
           <div id="eStep5SlotsBar" style="display:flex;flex-wrap:wrap;gap:4px"></div>
           <div id="eLogoRepeatWrap" style="display:flex;flex-direction:column;gap:5px;padding-top:5px;border-top:1px solid #e2e8f0" hidden>
-            <span style="font-size:11px;font-weight:700;color:#334155">作ったロゴを生地全体に並べる（総柄モード）:</span>
+            <span style="font-size:11px;font-weight:700;color:#334155"><em class="lg-nm">札・紋・画像</em>を生地全体に並べる（総柄）</span>
             <div class="e-chips small" id="eLogoRepeatChips" style="grid-template-columns:repeat(5,1fr)">
               <button type="button" data-elrep="none" style="padding:4px 2px">1個配置</button>
               <button type="button" data-elrep="brick" style="padding:4px 2px">市松総柄</button>
@@ -987,7 +989,7 @@ html.stage-full #hudFullBtn{display:none !important}
             <div class="e-range" data-for="logoRepeatGapX"><span>横の間隔(ピッチ)</span><input type="range" min="14" max="260" step="1"><b></b></div>
             <div class="e-range" data-for="logoRepeatGapY"><span>縦の間隔(ピッチ)</span><input type="range" min="14" max="260" step="1"><b></b></div>
             <div class="gap-attn-alert" id="eLogoRepeatGapAttn" hidden>
-              <span id="eLogoRepeatGapAttnText">! 隣り合うロゴ同士のすき間が 2.0mm 未満です。</span>
+              <span id="eLogoRepeatGapAttnText">! 隣どうしのすき間が 2.0mm 未満です。</span>
               <button type="button" class="mini-btn" id="eFixLogoRepeat2mmBtn" style="font-size:10.5px;padding:3px 7px;font-weight:800">間隔を2mm確保</button>
             </div>
           </div>
@@ -998,7 +1000,7 @@ html.stage-full #hudFullBtn{display:none !important}
             <span style="font-size:11.5px;font-weight:800;color:#0f172a">ロゴの選択・追加登録 <span id="eLogoShelfCountBadge" class="badge" style="background:var(--ai-soft);color:var(--ai)">0個</span></span>
             <div style="display:flex;gap:3px;flex-wrap:wrap">
               <button type="button" class="mini-btn" id="eUploadToShelfBtn" style="font-size:10.5px;padding:2px 6px" title="パソコン・スマホ内の画像や.ai/PDF/SVGを何個でもまとめて透過登録できます">画像読込</button>
-              <button type="button" class="mini-btn" id="eSaveCurrentToShelfBtn" style="font-size:10.5px;padding:2px 6px">現在のロゴを登録</button>
+              <button type="button" class="mini-btn" id="eSaveCurrentToShelfBtn" style="font-size:10.5px;padding:2px 6px">今の<em class="lg-nm">札・紋・画像</em>を一覧に登録</button>
               <button type="button" class="mini-btn" id="eDlTransparentLogoPngBtn" style="font-size:10.5px;padding:2px 6px" title="現在選択しているロゴを背景なしの透過PNGファイルとして保存します">透過PNG保存</button>
               <a href="fuda_only/index.html" class="mini-btn" style="font-size:10.5px;padding:2px 6px;text-decoration:none" title="札だけの単体ベクターSVG（標準・揺れ線なし・札本体のみ）をダウンロードします">札単体SVG ↗</a>
               <button type="button" class="mini-btn" id="eRestoreLogoShelfBtn" style="font-size:10.5px;padding:2px 6px" title="誤って消したマイロゴや初期ロゴを元に戻します">戻す</button>
@@ -1020,7 +1022,7 @@ html.stage-full #hudFullBtn{display:none !important}
           <!-- ① 本体の色 -->
           <div style="display:flex;flex-direction:column;gap:4px">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap">
-              <span style="font-size:11px;font-weight:700;color:#334155"><span class="e-subtag">①</span>札・ロゴ本体の色</span>
+              <span style="font-size:11px;font-weight:700;color:#334155"><span class="e-subtag">①</span><em class="lg-nm">札・紋・画像</em>の色</span>
               <label style="display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;color:#475569;cursor:pointer">自由色 <input type="color" id="eStep5FudaBodyCol" value="#ffffff" style="width:26px;height:20px;border:1px solid #cbd5e1;border-radius:4px;padding:0;background:none;cursor:pointer"></label>
             </div>
             <div class="e-chips small c-ref" id="eStep5LogoColChips"><button type="button" data-efcol="white">白</button><button type="button" data-efcol="@bg">生地と同じ</button><button type="button" data-efcol="@dot">あられと同じ</button><button type="button" data-efcol="@fg">柄と同じ</button><button type="button" data-efcol="orig">元の色</button></div>
@@ -1035,13 +1037,13 @@ html.stage-full #hudFullBtn{display:none !important}
           </div>
           <!-- ③ うしろの背景（透過・余白・周りの枠線） -->
           <div style="display:flex;flex-direction:column;gap:5px;padding-top:6px;border-top:1px dashed #cbd5e1">
-            <span style="font-size:11px;font-weight:700;color:#334155"><span class="e-subtag">③</span>うしろの背景（ロゴ内の不透過・余白・枠線）</span>
+            <span style="font-size:11px;font-weight:700;color:#334155"><span class="e-subtag">③</span><em class="lg-nm">札・紋・画像</em>のうしろ（背景・余白・枠線）</span>
             <div class="e-chips" id="eLogoPadMode" style="grid-template-columns:repeat(2,1fr)">
-              <button type="button" data-epm="none">背景透過<small>ロゴの中も柄が透ける</small></button>
-              <button type="button" data-epm="silhouette">シルエット背景<small>ロゴ内も不透過（柄を隠す）</small></button>
+              <button type="button" data-epm="none">背景透過<small>うしろの柄が透ける</small></button>
+              <button type="button" data-epm="silhouette">シルエット背景<small>うしろの柄を隠す</small></button>
             </div>
             <div class="gap-attn-alert" id="eLogoPadGapAttn" hidden>
-              <span id="eLogoPadGapAttnText">! うしろの柄とロゴのすき間が 2.0mm 未満です（染め干渉注意）。</span>
+              <span id="eLogoPadGapAttnText">! うしろの柄とのすき間が 2.0mm 未満です（染め干渉注意）。</span>
               <div style="display:flex;gap:4px;flex-wrap:wrap">
                 <button type="button" class="mini-btn" id="eFixLogoPad2mmBtn" style="font-size:10.5px;padding:3px 7px;font-weight:800">抜き余白 2.5mm をつける</button>
                 <button type="button" class="mini-btn" id="eFixLogoStroke2mmBtn" style="font-size:10.5px;padding:3px 7px;font-weight:800" hidden>枠線を 2.0mm にする</button>
@@ -1050,7 +1052,7 @@ html.stage-full #hudFullBtn{display:none !important}
             <div id="eLogoPadControls" style="display:flex;flex-direction:column;gap:6px;background:#ffffff;padding:7px 8px;border-radius:6px;border:1px solid #dbe2ea" hidden>
               <div style="display:flex;flex-direction:column;gap:4px">
                 <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
-                  <span style="font-size:11px;font-weight:700;color:#334155">ロゴ内・余白の背景色:</span>
+                  <span style="font-size:11px;font-weight:700;color:#334155">うしろの色</span>
                   <label style="display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;color:#475569;cursor:pointer">自由色 <input type="color" id="eStep5FudaPadCol" value="#046e7e" style="width:26px;height:20px;border:1px solid #cbd5e1;border-radius:4px;padding:0;background:none;cursor:pointer"></label>
                 </div>
                 <div class="e-chips small c-ref" id="eStep5PadColBtns"><button type="button" data-epc="white">白</button><button type="button" data-epc="bg">生地と同じ</button><button type="button" data-epc="@dot">あられと同じ</button></div>
@@ -1073,7 +1075,7 @@ html.stage-full #hudFullBtn{display:none !important}
                   <span style="font-size:11px;font-weight:700;color:#334155">周りの枠線（外枠）:</span>
                   <label style="display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;color:#475569;cursor:pointer">枠線色 <input type="color" id="eStep5FudaStrokeCol" value="#ffffff" style="width:26px;height:20px;border:1px solid #cbd5e1;border-radius:4px;padding:0;background:none;cursor:pointer"></label>
                 </div>
-                <div class="e-chips small c-ref" id="eStep5StrokeBtns"><button type="button" data-epsc="none">枠なし</button><button type="button" data-epsc="#ffffff">白</button><button type="button" data-epsc="@bg">生地と同じ</button><button type="button" data-epsc="@logo">ロゴと同じ</button><button type="button" data-epsc="@dot">あられと同じ</button></div>
+                <div class="e-chips small c-ref" id="eStep5StrokeBtns"><button type="button" data-epsc="none">枠なし</button><button type="button" data-epsc="#ffffff">白</button><button type="button" data-epsc="@bg">生地と同じ</button><button type="button" data-epsc="@logo"><em class="lg-nm">札・紋・画像</em>と同じ</button><button type="button" data-epsc="@dot">あられと同じ</button></div>
                 <div class="e-range" data-for="logoPadStrokeMm"><span>枠線の太さ</span><input type="range" min="0" max="8" step="0.5"><b></b></div>
               </div>
             </div>
@@ -1100,7 +1102,7 @@ html.stage-full #hudFullBtn{display:none !important}
             <span class="badge" style="background:var(--ai-soft);color:var(--ai);font-size:10.5px">360°回転対応</span>
           </div>
           <div style="display:flex;flex-direction:column;gap:5px">
-            <div style="font-size:11px;font-weight:700;color:#334155"><span class="e-subtag">A</span>ロゴ・札の3D厚み加工</div>
+            <div style="font-size:11px;font-weight:700;color:#334155"><span class="e-subtag">A</span><em class="lg-nm">札・紋・画像</em>を立体にする</div>
             <div class="e-chips" id="eLogo3dModeBtns" style="grid-template-columns:repeat(2,1fr)">
               <button type="button" data-l3d="none" aria-pressed="true">平面<small>標準2D</small></button>
               <button type="button" data-l3d="extrude" aria-pressed="false">3D押し出し<small>重厚ブロック</small></button>
@@ -1123,10 +1125,10 @@ html.stage-full #hudFullBtn{display:none !important}
             </div>
           </div>
         </div>
-        <p class="e-note" id="eLogoNote">ロゴは手ぬぐい上でもダボシャツ上でもドラッグして位置調整できます。</p>
+        <p class="e-note" id="eLogoNote"><em class="lg-nm">札・紋・画像</em>は手ぬぐい上でもダボシャツ上でもドラッグして位置調整できます。</p>
       </div>
       <div class="e-step" id="eDaboFromLogoStep">
-        <div class="e-h"><span>ロゴを出す部位</span></div>
+        <div class="e-h"><span>札・紋・画像を出す部位</span></div>
         <div class="e-subbox dabo-box">
           <div class="e-chips" id="eDaboGarmentViewBtns" style="grid-template-columns:repeat(3,1fr)">
             <button type="button" data-egv="both" aria-pressed="true">上下セット<small>シャツ＋パンツ</small></button>
@@ -1277,7 +1279,7 @@ html.stage-full #hudFullBtn{display:none !important}
         <button class="chip" data-mode="haneda" aria-pressed="true">1. 江戸角字（仲羽田 / 青年会）</button>
         <button class="chip" data-mode="arare" aria-pressed="false">2. 大小あられ</button>
         <button class="chip" data-mode="both" aria-pressed="false">3. 角字＋あられ重ね</button>
-        <button class="chip" data-mode="scatter" aria-pressed="false" title="背景の角字やあられを消し、1個のロゴや1文字を多数ちりばめた総柄手ぬぐいや、手ぬぐい工房の生地をベースにします">4. 1文字/ロゴ散らし・工房生地</button>
+        <button class="chip" data-mode="scatter" aria-pressed="false" title="背景の角字やあられを消し、1個のロゴや1文字を多数ちりばめた総柄手ぬぐいや、手ぬぐい工房の生地をベースにします">4. 1文字・札などを散らす／工房生地</button>
       </div>
       <!-- 角字モチーフ切替 -->
       <div class="cgroup" id="kakuMotifBox" style="background:#f8fafc;border:1px solid #cbd5e1;padding:8px 10px">
@@ -1472,7 +1474,7 @@ html.stage-full #hudFullBtn{display:none !important}
         <div class="crow2">
           <label class="chk" style="font-weight:700;color:#0369a1"><input type="checkbox" id="towelHem">両端ヘムライン（タオル端帯）</label>
           <label class="chk" style="font-weight:700;color:#0369a1"><input type="checkbox" id="towelBorder">タオル外周ボーダー枠</label>
-          <label class="chk" style="font-weight:700;color:#0369a1"><input type="checkbox" id="towelCenterBox">中央ロゴ・文字用の抜き座布団枠</label>
+          <label class="chk" style="font-weight:700;color:#0369a1"><input type="checkbox" id="towelCenterBox">中央の札・文字用の抜き座布団枠</label>
           <label class="chk"><input type="checkbox" id="towelPile">パイル織り質感プレビュー</label>
         </div>
 
@@ -1765,14 +1767,14 @@ html.stage-full #hudFullBtn{display:none !important}
       </div>
       <div class="overlay-toggle-grid">
         <label class="chk"><input type="checkbox" id="showCrest">丸紋「仲はねだ」</label>
-        <label class="chk"><input type="checkbox" id="showLogo">ロゴ画像を表示・編集</label>
-        <label class="chk"><input type="checkbox" id="showText">札ロゴ・文字を追加</label>
+        <label class="chk"><input type="checkbox" id="showLogo">札ロゴ・半纏・画像を表示</label>
+        <label class="chk"><input type="checkbox" id="showText">自分で打つ文字・札を追加</label>
         <label class="chk"><input type="checkbox" id="showBand">下に無地の帯</label>
       </div>
       <!-- ワンクリック消去バー（何かがONのときだけ表示してスッキリ） -->
       <div class="chips" id="quickClearOverlayBar" hidden style="background:#fff1f2;padding:5px 7px;border:1px solid #fecdd3;border-radius:6px;align-items:center">
         <span style="font-size:11px;font-weight:700;color:#be123c">すぐ消す:</span>
-        <button type="button" class="mini-btn" id="quickClearLogoBtn" style="background:#ffe4e6;border-color:#fda4af;color:#9f1239;font-weight:700" title="配置したロゴ画像を消します（保管棚のロゴは残ります）">ロゴを消す</button>
+        <button type="button" class="mini-btn" id="quickClearLogoBtn" style="background:#ffe4e6;border-color:#fda4af;color:#9f1239;font-weight:700" title="配置したロゴ画像を消します（保管棚のロゴは残ります）"><em class="lg-nm">札・紋・画像</em>を消す</button>
         <button type="button" class="mini-btn" id="quickClearCrestBtn" style="background:#ffe4e6;border-color:#fda4af;color:#9f1239">丸紋を消す</button>
         <button type="button" class="mini-btn" id="quickClearTextBtn" style="background:#ffe4e6;border-color:#fda4af;color:#9f1239">札・文字を消す</button>
         <button type="button" class="mini-btn" id="clearAllOverlaysBtn" style="background:#e11d48;border-color:#be123c;color:#fff;font-weight:700;margin-left:auto" title="丸紋・ロゴ・文字をすべて一括で消します">すべて消す</button>
@@ -1970,7 +1972,7 @@ html.stage-full #hudFullBtn{display:none !important}
 
         <!-- 折りたたみ①：背景透過・輪郭補正・座布団 -->
         <details class="adv-details">
-          <summary>🛠️ ロゴ背景透過・スポイト透過・フチ取り</summary>
+          <summary><em class="lg-nm">札・紋・画像</em>の背景を抜く・フチを付ける</summary>
           <div class="adv-body">
             <!-- ロゴ元画像 ➔ 編集・透過後 リアルタイム比較プレビュー -->
             <div style="background:#0f172a;border:1px solid #334155;border-radius:6px;padding:7px;display:flex;gap:8px;align-items:center">
@@ -2011,7 +2013,7 @@ html.stage-full #hudFullBtn{display:none !important}
             <div class="row"><label for="logoSoftness">境界のなじみ</label><input type="range" id="logoSoftness" min="0" max="60" step="1" value="18"><output for="logoSoftness" id="logoSoftness-o"></output></div>
             <div class="row"><label for="logoDilate">線の太さ補正</label><input type="range" id="logoDilate" min="-5" max="8" step="1" value="0"><output for="logoDilate" id="logoDilate-o"></output></div>
             <div class="row"><label for="logoContrast">コントラスト</label><input type="range" id="logoContrast" min="-50" max="100" step="2" value="0"><output for="logoContrast" id="logoContrast-o"></output></div>
-            <div class="row"><label for="logoOpacity">ロゴの不透明度</label><input type="range" id="logoOpacity" min="10" max="100" step="2" value="100"><output for="logoOpacity" id="logoOpacity-o"></output></div>
+            <div class="row"><label for="logoOpacity"><em class="lg-nm">札・紋・画像</em>の濃さ</label><input type="range" id="logoOpacity" min="10" max="100" step="2" value="100"><output for="logoOpacity" id="logoOpacity-o"></output></div>
             <div class="pair">
               <label class="field"><span>外フチ取り（袋文字風）</span>
                 <div style="display:flex;gap:5px;align-items:center">
@@ -2033,7 +2035,7 @@ html.stage-full #hudFullBtn{display:none !important}
 
         <!-- 折りたたみ②：ロゴちりばめ総柄 -->
         <details class="adv-details">
-          <summary>このロゴを多数ちりばめて総柄手ぬぐいを作る</summary>
+          <summary><em class="lg-nm">札・紋・画像</em>を多数ちりばめて総柄にする</summary>
           <div class="adv-body">
             <div class="chips" id="logoScatterQuickBtns">
               <button type="button" class="mini-btn" data-scmode="brick" style="background:#f3e8ff;border-color:#a855f7;color:#6b21a8;font-weight:700">市松散らし</button>
@@ -2398,7 +2400,7 @@ html.stage-full #hudFullBtn{display:none !important}
           <option value="5piece">⑤ 子ども用・最小5枚取り（前2・後2・5本目を上下分割して左右両袖）</option>
         </select>
 
-        <span class="clabel" style="font-size:12px;margin-top:4px">③ ロゴ・丸紋・名入れ文字入り手ぬぐいの使い方（標準：全枚すべて同じ構図の手ぬぐい）</span>
+        <span class="clabel" style="font-size:12px;margin-top:4px">③ 札・丸紋・文字入り手ぬぐいの使い方（標準：全枚すべて同じ構図の手ぬぐい）</span>
         <select id="daboLogoTarget" style="font-size:12px">
           <option value="all">★標準：全枚すべて同じ構図の手ぬぐいを使う（5〜8枚すべて同一の手ぬぐい）</option>
           <option value="backOnly">【2型別注】背中（後身頃）だけロゴ入り・他は無地総柄にする</option>
@@ -2448,7 +2450,7 @@ html.stage-full #hudFullBtn{display:none !important}
 
         <div class="cgroup" style="background:#fffbeb;border:1px solid #fcd34d;border-radius:6px;padding:7px 8px;margin-top:4px">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;flex-wrap:wrap">
-            <span class="clabel" style="font-size:11.5px;color:#92400e">ダボシャツのロゴ位置から手ぬぐいを作る（全枚すべて同じ構図の手ぬぐいに反映）</span>
+            <span class="clabel" style="font-size:11.5px;color:#92400e">ダボシャツでの札・紋の位置から手ぬぐいを作る（全枚すべて同じ構図の手ぬぐいに反映）</span>
             <button type="button" class="mini-btn" id="daboSwitchToTenuguiBtn" style="background:#046e7e;color:#fff;border-color:#035360;font-weight:700">できた手ぬぐい(1枚)を見る ⇄</button>
           </div>
           <div class="chips" id="daboSmartLogoBtns" style="margin-top:4px">
@@ -2465,7 +2467,7 @@ html.stage-full #hudFullBtn{display:none !important}
             <button type="button" class="mini-btn" data-spot="pantsHipPocket" style="background:#fef3c7;border-color:#d97706;color:#78350f;font-weight:700">パンツ右尻ポケット</button>
           </div>
           <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-top:6px">
-            <button type="button" class="mini-btn" id="daboPinAddLogoBtn" style="flex:1;background:#166534;color:#fff;border-color:#14532d;font-weight:700;padding:5px 8px">今のロゴ位置を固定して、手ぬぐいの別の場所にもう1つ追加</button>
+            <button type="button" class="mini-btn" id="daboPinAddLogoBtn" style="flex:1;background:#166534;color:#fff;border-color:#14532d;font-weight:700;padding:5px 8px">今の位置を固定して、手ぬぐいの別の場所にもう1つ追加</button>
           </div>
           <div id="daboPinnedSlotsBar" style="display:flex;flex-wrap:wrap;gap:4px;margin-top:4px"></div>
         </div>
@@ -18304,7 +18306,7 @@ function pmRenderA(){
       var effStripeMm = isSolidSide ? 99 : Math.max(0, h * FUDA_K_DETAIL + gExp);
       var cls = (effTextMm < p.G - 1e-4) ? 'ng' : ((isSolidSide || effStripeMm >= Math.max(p.L, p.G) - 1e-4) ? 'ok' : 'cau');
       var body = (effTextMm < p.G - 1e-4)
-        ? ('文字のすき間 ' + effTextMm.toFixed(2) + 'mm（下限 ' + p.G + 'mm 未満。「ロゴ・札」タブの「細い所のチェック」→「内部すき間を広げる」またはサイズ調整で解消できます）')
+        ? ('文字のすき間 ' + effTextMm.toFixed(2) + 'mm（下限 ' + p.G + 'mm 未満。「札・紋・画像」タブの「細い所のチェック」→「内部すき間を広げる」またはサイズ調整で解消できます）')
         : ('文字のすき間 ' + effTextMm.toFixed(2) + 'mm' + (isSolidSide ? '・側面ベタ影（縞潰れなし）' : ('・側面縞すき間 ' + effStripeMm.toFixed(2) + 'mm' + (effStripeMm >= Math.max(p.L, p.G) ? '' : '（縞潰れ防止はベタ影切替または ' + rec + 'mm 以上）'))));
       pmItemA(box, cls, '札ロゴ' + (slots.length > 1 ? (i + 1) : '') + ' ' + Math.round(h) + 'mm' + (gExp ? ('（すき間' + (gExp > 0 ? '+' : '') + gExp.toFixed(1) + 'mm補正）') : ''), body);
     });
@@ -18369,7 +18371,7 @@ function collectInkColors(){
     add(solid, S.crestFg, '丸紋');
   }
   const ov = buildAllOverlayVectorPrimitivesMm(S);
-  [[ov.logoVectorItems, 'ロゴ'], [ov.fudaFrameItems, '札・枠線'], [ov.fudaTextItems, '文字']].forEach(([items, role]) => {
+  [[ov.logoVectorItems, (Array.isArray(S.logoSlots) && S.logoSlots.length > 1) ? '札・紋・画像' : currentLogoLabel()], [ov.fudaFrameItems, '札・枠線'], [ov.fudaTextItems, '文字']].forEach(([items, role]) => {
     for(const it of items){
       const a = it.opacity === undefined ? 1 : it.opacity;
       if(a <= 0.001) continue;
@@ -18694,6 +18696,28 @@ function applyTwoColorCombo(bgHex, fgHex){
   if(S.showLogo) syncActiveSlotFromS();
   update(false);
 }
+// いま選んでいる札ロゴ・丸紋・画像の呼び名（画面の文言に入れる）
+function currentLogoLabel(){
+  if(!S.showLogo) return '札・紋・画像';
+  var u = S.logoDataUrl || '', n = String(S.logoName || '');
+  if(u === '__BUILTIN_FUDA_TEAL__' || u === '__BUILTIN_FUDA_WHITE__') return '札ロゴ';
+  if(/^fudatowel_/.test(n)) return '作った札';
+  var fixed = { '__BUILTIN_TRACE_MARU__': '仲はねだ丸紋', '__BUILTIN_TRACE_VERT__': '仲羽田（縦）', '__BUILTIN_TRACE_HORIZ__': '仲羽田（横）', '__BUILTIN_HANTEN__': '仲羽半纏' };
+  if(!u || fixed[u]) return fixed[u] || '仲羽半纏';
+  if(u.indexOf('__BUILTIN_') === 0){
+    var it = LOGO_SHELF.concat(getDefaultLogoShelfItems()).find(function(x){ return x && x.slot && x.slot.logoDataUrl === u; });
+    n = it ? it.name.replace(/^[①-⑳]\s*/, '').replace(/（.*$/, '') : n;
+    return n || '札・紋・画像';
+  }
+  return '読み込んだ画像';
+}
+function updateLogoNames(){
+  var n = currentLogoLabel();
+  document.querySelectorAll('.lg-nm').forEach(function(e){ if(e.textContent !== n) e.textContent = n; });
+  [['ePadCard', 'の色'], ['eDupCard', 'を増やす・並べる'], ['eGapCard', 'の細い所（2mm）'], ['eDaboFromLogoStep', 'を出す部位'], ['eStep3dThickness', '・柄を立体にする（3D）']].forEach(function(x){
+    var t = document.querySelector('#' + x[0] + ' > .e-h .u-t'); if(t && t.textContent !== n + x[1]) t.textContent = n + x[1];
+  });
+}
 // ロゴに実際に出ている色（面積の広い順、3色まで）。
 // 画像のロゴは設定の logoColor と見た目の色がちがうことがあるので、画面に出している絵から読む
 var LOGO_COLOR_CACHE = new WeakMap(), LOGO_COLOR_WAIT = 0;
@@ -18909,6 +18933,7 @@ function easyRenderImpl(){
   [['eBgChips', 'ebgc', bg], ['eFgChips', 'efgc', S.kakuColor || '#ffffff']].forEach(function(x){
     $(x[0]).querySelectorAll('button').forEach(function(b){ b.setAttribute('aria-pressed', String(eLow(colorRef(b.dataset[x[1]])) === eLow(x[2]))); });
   });
+  updateLogoNames();
   // いま使っていない色の「同じ」は出さない。同じ色が重なったら先の1つだけ選択中にする
   document.querySelectorAll('.c-ref').forEach(function(box){
     var hit = false;
@@ -19097,7 +19122,7 @@ function easyRenderImpl(){
     if($('eFixLogoStroke2mmBtn')) $('eFixLogoStroke2mmBtn').hidden = !padStrokeWarn;
     if((padMarginWarn || padStrokeWarn) && $('eLogoPadGapAttnText')){
       var mArr = [];
-      if(padMarginWarn) mArr.push(!hasPad ? '背景透過のため柄とロゴが接触します' : ('外側の抜き余白が ' + curPadM + 'mm（最小 ' + reqGap + 'mm 未満）です'));
+      if(padMarginWarn) mArr.push(!hasPad ? '背景透過のため柄とくっつきます' : ('外側の抜き余白が ' + curPadM + 'mm（最小 ' + reqGap + 'mm 未満）です'));
       if(padStrokeWarn) mArr.push('外枠線の太さが ' + curStrkM + 'mm（最小 ' + reqLine + 'mm 未満）です');
       $('eLogoPadGapAttnText').textContent = '! ' + mArr.join(' ／ ');
     }
@@ -19113,7 +19138,7 @@ function easyRenderImpl(){
       var needY = (S.logoRepeatMode !== 'row') && (gapYR < reqGap - 1e-4);
       repWarn = needX || needY;
       if(repWarn && $('eLogoRepeatGapAttnText')){
-        $('eLogoRepeatGapAttnText').textContent = '! 隣り合うロゴ同士のすき間が最小 ' + reqGap + 'mm 未満です（重なり・潰れ注意）。';
+        $('eLogoRepeatGapAttnText').textContent = '! 隣どうしのすき間が最小 ' + reqGap + 'mm 未満です（重なり・潰れ注意）。';
       }
     }
     $('eLogoRepeatGapAttn').hidden = !repWarn;
@@ -20099,7 +20124,7 @@ function easyRenderImpl(){
       dabo3dCard.id = 'eStep3dThickness';
       var h3d = document.createElement('div');
       h3d.className = 'e-h';
-      h3d.innerHTML = '<span>ロゴ・柄を立体にする（3D）</span>';
+      h3d.innerHTML = '<span>札・紋・画像・柄を立体にする（3D）</span>';
       dabo3dCard.appendChild(h3d);
       dabo3dCard.appendChild(logo3dBox);
     }
@@ -20124,7 +20149,7 @@ function easyRenderImpl(){
     var outData = outCard('eOutData', '染め屋さんに渡すデータ', '', [
       ['#eSaveAi', 'Illustrator (.ai)', 0, 1], ['#eSaveSvg', '手ぬぐい (SVG)', 0, 1],
       ['#eSavePng', '手ぬぐい画像 (300dpi PNG)', 1], ['#eSaveDaboPng', '裁断図＋完成図 (PNG)', 0], ['#eSaveDaboSvg', '完成図 (SVG)', 0],
-      ['a[href^="fuda_only"]', '札だけのロゴ (SVG一覧) ↗', 0], ['#eCopySvg', 'SVGをコピー', 0]
+      ['a[href^="fuda_only"]', '札ロゴ単体 (SVG一覧) ↗', 0], ['#eCopySvg', 'SVGをコピー', 0]
     ]);
     if(koboNote) outData.insertBefore(koboNote, outData.lastChild);
     var outImg = outCard('eOutImg', '画像で保存・みんなに見せる', '', [
@@ -20142,11 +20167,11 @@ function easyRenderImpl(){
       nodes.forEach(function(n){ if(n) c.appendChild(n); });
       return c;
     }
-    var padCard = rowCard('ePadCard', '札・ロゴの色', [$('eLogoPadBox')]);
+    var padCard = rowCard('ePadCard', '札・紋・画像の色', [$('eLogoPadBox')]);
     var padNote = document.createElement('p'); padNote.id = 'eColorFudaNote'; padNote.className = 'e-note'; padNote.style.margin = '0';
-    padNote.textContent = 'ロゴか札を選ぶと、ここで色を変えられます。'; padCard.appendChild(padNote);
-    var dupCard = rowCard('eDupCard', 'ロゴを増やす・並べる', [$('eLogoDupAndPlaceBox')]);
-    var shelfCard = rowCard('eShelfCard', 'ロゴの一覧・画像を登録', [$('eLogoShelfBox')]);
+    padNote.textContent = '札ロゴ・丸紋・画像のどれかを選ぶと、ここで色を変えられます。'; padCard.appendChild(padNote);
+    var dupCard = rowCard('eDupCard', '札・紋・画像を増やす・並べる', [$('eLogoDupAndPlaceBox')]);
+    var shelfCard = rowCard('eShelfCard', '札ロゴ・半纏・大漁旗の一覧、画像の登録', [$('eLogoShelfBox')]);
     var gapCard = rowCard('eGapCard', '細い所のチェック（2mm）', [$('eLogoGapTuneBox')]);
     var viewCard = rowCard('eViewCard', '何を表示するか', [$('eDaboGarmentViewBtns'), $('eStep6Open3dBtns')]);
     var textBtn = document.createElement('button'); textBtn.type = 'button'; textBtn.className = 'btn ghost'; textBtn.id = 'eAddTextBtn'; textBtn.textContent = '文字を入れる';
@@ -20268,7 +20293,7 @@ function easyRenderImpl(){
     });
 
     // ---- どこに何があるか：このタブの中の項目と、やりたいことを探す欄 ----
-    var TAB_NAMES = { fabric: '生地・柄', color: '色', logo: 'ロゴ・札', dabo: 'ダボ・3D', export: '保存・入稿' };
+    var TAB_NAMES = { fabric: '生地・柄', color: '色', logo: '札・紋・画像', dabo: 'ダボ・3D', export: '保存・入稿' };
     function wantText(){ if($('showText') && !$('showText').checked){ $('showText').click(); uToast('札と文字を入れました。文字は下の欄で変えられます', { label:'やめる', fn:function(){ if($('showText').checked) $('showText').click(); } }); } }
     // [タブ, 名前, 移動先のid, 探すときの別の言い方, 移動前にすること]
     var FIND = [
@@ -20284,19 +20309,19 @@ function easyRenderImpl(){
       ['fabric', '別に作った生地を取り込む', 'koboBridgeDetails', '工房 PRO 連携 麻の葉 青海波 伝統柄 取込 きじ とりこむ でんとう'],
       ['fabric', 'もっと細かく調整', 'uAdv_fabric', '詳細'],
       ['color', '生地の色・柄の色', 'eStep3', '地の色 カラー 配色 背景 地色 柄色 入替 納戸 藍 白 あられの色 いろ はいしょく じいろ'],
-      ['color', '札・ロゴの色', 'ePadCard', 'カラー 文字色 背景 透過 透明 白抜き 金 揺れ線 枠線 いろ ふだ とうめい'],
+      ['color', '札・紋・画像の色', 'ePadCard', 'ロゴ カラー 文字色 背景 透過 透明 白抜き 金 揺れ線 枠線 いろ ふだ とうめい'],
       ['color', '色を細かく指定する（色マップ）', 'sec-color-main', 'カラーコード ピッカー 16進 番号 イラレ'],
-      ['logo', 'ロゴ・札を選んで置く', 'eStep5', '配置 大きさ サイズ 位置 移動 回転 追加 消す 入れない ふだ おく いち けす'],
-      ['logo', 'ロゴの一覧から選ぶ・画像を登録する', 'eLogoShelfBox', '保管棚 マイ登録 半纏 大漁旗 黄金比 画像読込 アップロード PNG いちらん がぞう とうろく'],
+      ['logo', '札ロゴ・丸紋・画像を選んで置く', 'eStep5', 'ロゴ 配置 大きさ サイズ 位置 移動 回転 追加 消す 入れない ふだ おく いち けす'],
+      ['logo', '札ロゴ・半纏・大漁旗の一覧、画像の登録', 'eLogoShelfBox', 'ロゴ 保管棚 マイ登録 半纏 大漁旗 黄金比 画像読込 アップロード PNG いちらん がぞう とうろく'],
       ['logo', '文字を入れる', 'textBox', '名入れ 名前 テキスト 文字入力 会名 書体 フォント もじ なまえ ないれ', wantText],
       ['logo', '丸紋・下の無地帯を入れる', 'sec-crest', '仲はねだ 帯 丸 まるもん おび むじ'],
-      ['logo', 'ロゴの背景を抜く', 'logoBox', '透過 スポイト 白い背景 フチ取り 切り抜き はいけい ぬく とうか'],
+      ['logo', '画像の背景を抜く', 'logoBox', 'ロゴ 透過 スポイト 白い背景 フチ取り 切り抜き はいけい ぬく とうか'],
       ['logo', 'もっと細かく調整', 'uAdv_logo', '詳細'],
       ['dabo', '何を表示するか', 'eViewCard', '上下 シャツ パンツ 3D 比較 切り替え みせる'],
-      ['logo', 'ロゴの細い所を 2mm にそろえる', 'eLogoGapTuneBox', 'すき間 線幅 揺れ線 影 つぶれ すきま ほそい'],
-      ['logo', 'ロゴを増やす・並べる', 'eDupCard', '複製 コピー 総柄 両端 ふやす ならべる'],
-      ['dabo', 'ロゴを出す部位', 'eDaboFromLogoStep', '見せる 背中 背紋 胸 ポケット 袖 パンツ 上下 位置 せなか はいもん せもん むね そで'],
-      ['dabo', 'ロゴ・柄を立体にする', 'eStep3dThickness', '3D 金 浮き彫り 厚み レリーフ りったい'],
+      ['logo', '札・紋・画像の細い所を 2mm にそろえる', 'eLogoGapTuneBox', 'ロゴ すき間 線幅 揺れ線 影 つぶれ すきま ほそい'],
+      ['logo', '札・紋・画像を増やす・並べる', 'eDupCard', 'ロゴ 複製 コピー 総柄 両端 ふやす ならべる'],
+      ['dabo', '札・紋・画像をダボのどこに出すか', 'eDaboFromLogoStep', 'ロゴ 見せる 背中 背紋 胸 ポケット 袖 パンツ 上下 位置 せなか はいもん せもん むね そで'],
+      ['dabo', '札・紋・画像・柄を立体にする', 'eStep3dThickness', 'ロゴ 3D 金 浮き彫り 厚み レリーフ りったい'],
       ['dabo', 'ダボのサイズ・枚数・裁つ位置', 'sec-dabo', 'S M L LL 3L 襟 袖 裁断 仕立て 取り位置 まいすう えり そで さいだん'],
       ['dabo', 'もっと細かく調整', 'uAdv_dabo', '詳細'],
       ['export', 'デザインを保存・呼び出す', 'eStep8', 'セーブ 名前 呼び出し 読込 json ファイル ほぞん よびだす よみこみ'],
@@ -20319,7 +20344,7 @@ function easyRenderImpl(){
       if(tgt && tgt.offsetParent === null && tgt.hidden){
         /* いまのデザインでは使わない設定：先に選ぶ場所へ案内する */
         if(f[0] === 'fabric'){ tgt = $('eStep1'); uToast('この設定は、あられの入った柄を選ぶと使えます'); }
-        else { if(f[0] === 'color') switchUnifiedTab('logo', true); tgt = $('eStep5'); uToast('この設定は、ロゴか札を選ぶと使えます'); }
+        else { if(f[0] === 'color') switchUnifiedTab('logo', true); tgt = $('eStep5'); uToast('この設定は、札ロゴ・丸紋・画像のどれかを選ぶと使えます'); }
       }
       if(!tgt) return;
       reveal(tgt);
@@ -20344,13 +20369,14 @@ function easyRenderImpl(){
       eStep2: function(){ var n = pressed('eSize'), wh = (S.W / 10) + '×' + (S.H / 10) + 'cm'; return n ? n + ' ' + wh : wh; },
       eStep1: function(){ return pressed('ePat'); },
       eStep3: function(){ var c = [S.bgColor]; if(S.mode !== 'arare') c.push(S.kakuColor); if(S.mode === 'arare' || S.mode === 'both') c.push(S.dotColor); return c; },
-      eStep5: function(){ return pressed('eLogo'); },
+      eStep5: function(){ return S.showLogo ? currentLogoLabel() : '入れない'; },
       ePadCard: function(){ return $('eLogoPadBox').hidden ? '' : logoColors(); },
-      eGapCard: function(){ var m = $('eLogoGapAttnMsg'); return m && !m.hidden ? '細い所があります' : '問題ありません'; },
+      eGapCard: function(){ var m = $('eLogoGapAttnMsg'); return m && !m.hidden ? '直した方がよい' : '問題なし'; },
       eStep3dThickness: function(){ return pressed('eLogo3dModeBtns'); },
       eStep7: function(){ var p = $('ePm'); return p && p.selectedOptions[0] ? p.selectedOptions[0].textContent.split('（')[0] : ''; }
     };
     function rowValues(){
+      updateLogoNames();
       Object.keys(ROW_VALUE).forEach(function(id){
         var v = document.querySelector('#' + id + ' > .e-h .u-v'); if(!v) return;
         var t = ''; try{ t = ROW_VALUE[id](); }catch(e){}
