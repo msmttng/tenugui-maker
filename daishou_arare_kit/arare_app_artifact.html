@@ -670,7 +670,7 @@ html.ui-easy .u-main-tabs button{border-radius:0 !important}
       <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap">
         <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
           <h1>手ぬぐい工房</h1>
-          <button type="button" id="forceCacheReloadBtn" class="mini-btn" title="ブラウザの古いキャッシュを破棄して最新版を読み込みます">v1.19.1 更新</button><span id="buildStamp" style="font-size:10px;color:#94a3b8;margin-left:4px">12/23 18:57</span>
+          <button type="button" id="forceCacheReloadBtn" class="mini-btn" title="ブラウザの古いキャッシュを破棄して最新版を読み込みます">v1.19.1 更新</button><span id="buildStamp" style="font-size:10px;color:#94a3b8;margin-left:4px">12/23 19:00</span>
         </div>
         <div class="u-find" id="uFind">
           <button type="button" class="mini-btn" id="uFindAllBtn" aria-expanded="false" aria-controls="uFindPop">探す</button>
@@ -5592,8 +5592,13 @@ function hexByte(h, i){ const v = parseInt(h.slice(i, i + 2), 16); return Number
 function isHiddenShelfItem(x){
   if(!x || SHELF_HIDDEN[x.id]) return true;
   const sl = x.slot || {};
-  if(!RAW_FUDA_NAME.test(x.name || '') || !/^__BUILTIN_FUDA_/.test(sl.logoDataUrl || '')) return false;
-  return /^lg_rec_/.test(x.id || '') || !sl.logoMono;
+  // 色を変えて登録した札ロゴも、置けば今の柄の色になるので「札ロゴ」と同じ物。一覧には出さない
+  if(/^shelf_/.test(x.id || '')) return false; // はじめから入っている「札ロゴ」は残す
+  return isFudaLogoSlotLike(sl) || RAW_FUDA_NAME.test(x.name || '');
+}
+// 札ロゴ（内蔵の絵、または古い版が絵そのものを保存した物）かどうか
+function isFudaLogoSlotLike(sl){
+  return !!sl && (/^__BUILTIN_FUDA_/.test(sl.logoDataUrl || '') || RAW_FUDA_NAME.test(sl.logoName || ''));
 }
 const RAW_FUDA_NAME = /^fuda_logo_(teal|white)/;
 function isStockLogoUrl(u){ return /^__BUILTIN_/.test(u || ''); }
@@ -5605,7 +5610,7 @@ function clothInk(){
 }
 function clothColorProps(sl){
   const ink = clothInk(), out = { logoColor: ink, logoMono: true, logoInvert: false, logoTextColorMode: 'auto' };
-  if(/^__BUILTIN_FUDA_/.test(sl.logoDataUrl || '')){
+  if(isFudaLogoSlotLike(sl)){
     out.logoDataUrl = ink === '#ffffff' ? '__BUILTIN_FUDA_WHITE__' : '__BUILTIN_FUDA_TEAL__';
     out.logoMono = ink !== '#ffffff';
   }
@@ -5613,7 +5618,7 @@ function clothColorProps(sl){
   return out;
 }
 function shelfItemProps(item, sl){
-  return (/^shelf_/.test(item.id || '') && isStockLogoUrl(sl.logoDataUrl)) ? clothColorProps(sl) : {};
+  return ((/^shelf_/.test(item.id || '') && isStockLogoUrl(sl.logoDataUrl)) || isFudaLogoSlotLike(sl)) ? clothColorProps(sl) : {};
 }
 function paintStockThumb(box, src){
   const im = document.createElement('span');
@@ -15723,7 +15728,11 @@ function syncFudaFont(){
 }
 // 札ロゴが、もとの絵の浅葱色（#00A3AF）のまま出ることがないようにする。どの入口から置いても、単色でないままなら柄の色に合わせる
 function fixRawTealFuda(sl){
-  if(!sl || sl.logoDataUrl !== '__BUILTIN_FUDA_TEAL__' || sl.logoMono) return;
+  if(!sl || /^fudatowel_/.test(sl.logoName || '') || !isFudaLogoSlotLike(sl)) return;
+  const isWhiteToken = sl.logoDataUrl === '__BUILTIN_FUDA_WHITE__';
+  const rawTeal = !isWhiteToken && (!sl.logoMono || String(sl.logoColor || '').toLowerCase() === '#00a3af');
+  const oldPicture = !/^__BUILTIN_FUDA_/.test(sl.logoDataUrl || ''); // 古い版が絵そのものを保存していた札ロゴ
+  if(!rawTeal && !oldPicture) return;
   Object.assign(sl, clothColorProps(sl));
   sl.logoName = sl.logoDataUrl === '__BUILTIN_FUDA_WHITE__' ? 'fuda_logo_white' : 'fuda_logo_teal';
 }
