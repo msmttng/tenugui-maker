@@ -910,8 +910,8 @@ html.stage-full #hudFullBtn{display:none !important}
       <div class="e-step" id="eStep5">
         <div class="e-h"><span>札ロゴ・丸紋・画像を選んで置く</span></div>
         <div class="e-chips" id="eLogo" style="grid-template-columns:repeat(3,1fr)">
-          <button type="button" data-el="white">札ロゴ<small>白抜き(標準)</small></button>
-          <button type="button" data-el="teal">札ロゴ<small>浅葱(色つき)</small></button>
+          <button type="button" data-el="fuda">札ロゴ<small>柄と同じ色</small></button>
+          <button type="button" data-el="hanten">仲羽半纏<small>柄と同じ色</small></button>
           <button type="button" data-el="trace">仲羽田トレース<small>高画質ベクター</small></button>
           <button type="button" data-el="golden">黄金比・大漁旗<small>15選から選ぶ</small></button>
           <button type="button" data-el="img">画像読込<small>.ai / SVG / PNG</small></button>
@@ -4724,7 +4724,7 @@ function getDefaultLogoShelfItems(){
     },
     {
       id: 'shelf_fuda_white',
-      name: '札ロゴ（白抜き）',
+      name: '札ロゴ',
       savedAt: Date.now() + 1000,
       slot: Object.assign(extractLogoSlotFromS(DEF), {
         logoName: 'fuda_logo_white',
@@ -4772,7 +4772,7 @@ function getDefaultLogoShelfItems(){
     },
     {
       id: 'shelf_hanten_std',
-      name: '仲羽半纏（標準）',
+      name: '仲羽半纏',
       savedAt: Date.now(),
       slot: Object.assign(extractLogoSlotFromS(DEF), {
         logoName: '仲羽半纏ロゴ',
@@ -4796,7 +4796,7 @@ function getDefaultLogoShelfItems(){
     },
     {
       id: 'shelf_hanten_gold',
-      name: '仲羽半纏（金＋白フチ）',
+      name: '仲羽半纏（フチ付き）',
       savedAt: Date.now() - 2000,
       slot: Object.assign(extractLogoSlotFromS(DEF), {
         logoName: '仲羽半纏(金)',
@@ -5135,7 +5135,7 @@ function recoverMissingAndDeletedLogosIntoShelf(){
   const tryRecoverSlot = (sl, fallbackName) => {
     if(!sl || !sl.logoDataUrl) return;
     const url = sl.logoDataUrl;
-    const exists = LOGO_SHELF.some(x => x && x.slot && x.slot.logoDataUrl === url && (x.slot.logoColor || '') === (sl.logoColor || ''));
+    const exists = LOGO_SHELF.some(x => x && x.slot && x.slot.logoDataUrl === url && (isStockLogoUrl(url) || x.slot.logoColor || '') === (sl.logoColor || ''));
     if(!exists){
       LOGO_SHELF.unshift({
         id: 'lg_rec_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
@@ -5428,14 +5428,44 @@ function matchLogoShelfCat(item, cat, isSelected){
   return true;
 }
 
+// 一覧にある札ロゴ・紋・半纏・大漁旗は、置いたときに最初から布の色（柄の色。中の文字とフチは生地の色）にする
+const SHELF_HIDDEN = { shelf_fuda_teal: 1, shelf_hanten_white: 1 }; // 色ちがいだけの重複
+// 00 を「値なし」と取りちがえない16進の読み取り（#fabe00 の青が 255 になり、山吹がピンクに出ていた）
+function hexByte(h, i){ const v = parseInt(h.slice(i, i + 2), 16); return Number.isNaN(v) ? 255 : v; }
+function isStockLogoUrl(u){ return /^__BUILTIN_/.test(u || ''); }
+function clothInk(){
+  const bg = (S.bgColor || '#046e7e').toLowerCase(), fg = eFg().toLowerCase();
+  if(hexColorDist(fg, bg) >= 60) return fg;
+  return relLuminanceHex(bg) > 0.46 ? '#046e7e' : '#ffffff'; // 柄と生地がほぼ同じ色だと見えなくなるため
+}
+function clothColorProps(sl){
+  const ink = clothInk(), out = { logoColor: ink, logoMono: true, logoInvert: false, logoTextColorMode: 'auto' };
+  if(/^__BUILTIN_FUDA_/.test(sl.logoDataUrl || '')){
+    out.logoDataUrl = ink === '#ffffff' ? '__BUILTIN_FUDA_WHITE__' : '__BUILTIN_FUDA_TEAL__';
+    out.logoMono = ink !== '#ffffff';
+  }
+  if(sl.logoOutlineMm > 0) out.logoOutlineColor = S.bgColor || '#046e7e';
+  return out;
+}
+function shelfItemProps(item, sl){
+  return (/^shelf_/.test(item.id || '') && isStockLogoUrl(sl.logoDataUrl)) ? clothColorProps(sl) : {};
+}
+function paintStockThumb(box, src){
+  const im = document.createElement('span');
+  im.style.cssText = 'display:block;width:100%;height:100%;background:var(--cl-ink,#fff);-webkit-mask-position:center;mask-position:center;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-size:contain;mask-size:contain';
+  im.style.webkitMaskImage = im.style.maskImage = 'url("' + String(src).replace(/"/g, '%22') + '")';
+  box.style.background = 'var(--cl-bg,#046e7e)';
+  box.appendChild(im);
+}
+
 function renderLogoShelf(){
   const listEl = $('logoShelfList');
   const easyListEl = $('eLogoShelfList');
   const badgeEl = $('logoShelfCountBadge');
   const easyBadgeEl = $('eLogoShelfCountBadge');
   if(!LOGO_SHELF || LOGO_SHELF.length === 0) loadLogoShelfFromStorage();
-  if(badgeEl) badgeEl.textContent = LOGO_SHELF.length + '個保持中';
-  if(easyBadgeEl) easyBadgeEl.textContent = LOGO_SHELF.length + '個';
+  if(badgeEl) badgeEl.textContent = LOGO_SHELF.filter(x => !SHELF_HIDDEN[x.id]).length + '個保持中';
+  if(easyBadgeEl) easyBadgeEl.textContent = LOGO_SHELF.filter(x => !SHELF_HIDDEN[x.id]).length + '個';
   if(listEl) listEl.innerHTML = '';
   if(easyListEl) easyListEl.innerHTML = '';
 
@@ -5457,8 +5487,10 @@ function renderLogoShelf(){
   const curActiveName = S.showLogo ? (S.logoName || '') : '';
 
   LOGO_SHELF.forEach(item => {
+    if(SHELF_HIDDEN[item.id]) return;
     const sl = item.slot || extractLogoSlotFromS(DEF);
-    const isSelected = S.showLogo && ((sl.logoDataUrl && sl.logoDataUrl === curActiveUrl && (item.name === curActiveName || sl.logoName === curActiveName)) || (sl.logoDataUrl && sl.logoDataUrl.startsWith('__BUILTIN_') && sl.logoDataUrl === curActiveUrl));
+    const isStock = /^shelf_/.test(item.id || '') && isStockLogoUrl(sl.logoDataUrl);
+    const isSelected = isStock ? (S.showLogo && (sl.logoDataUrl === curActiveUrl || (/^__BUILTIN_FUDA_/.test(sl.logoDataUrl) && /^__BUILTIN_FUDA_/.test(curActiveUrl))) && (sl.logoDataUrl !== '__BUILTIN_HANTEN__' || (sl.logoOutlineMm > 0) === (S.logoOutlineMm > 0))) : S.showLogo && ((sl.logoDataUrl && sl.logoDataUrl === curActiveUrl && (item.name === curActiveName || sl.logoName === curActiveName)) || (sl.logoDataUrl && sl.logoDataUrl.startsWith('__BUILTIN_') && sl.logoDataUrl === curActiveUrl));
     if(!matchLogoShelfCat(item, ACTIVE_LOGO_SHELF_CAT, isSelected)) return;
     const isUserCustomItem = !String(item.id || '').startsWith('shelf_');
     const applyToCurrentFn = () => {
@@ -5487,7 +5519,7 @@ function renderLogoShelf(){
         logoPadColorMode: keepPadColMode,
         logoPadColor: keepPadCol,
         logoPadStrokeColor: keepPadStrokeCol
-      }));
+      }, shelfItemProps(item, sl)));
       syncActiveSlotFromS();
       PROC_LOGO_KEY = '';
       update(false);
@@ -5497,7 +5529,7 @@ function renderLogoShelf(){
     };
     const addAnotherFn = (ev) => {
       if(ev) ev.stopPropagation();
-      addNewLogoSlot(Object.assign({}, extractLogoSlotFromS(DEF), sl, { logoName: item.name }));
+      addNewLogoSlot(Object.assign({}, extractLogoSlotFromS(DEF), sl, { logoName: item.name }, shelfItemProps(item, sl)));
       if(typeof saySave === 'function'){
         saySave(`「${item.name}」を${S.logoSlots.length}個目のロゴとして追加配置しました！`);
       }
@@ -5556,7 +5588,7 @@ function renderLogoShelf(){
       tImg.style.maxHeight = '100%';
       tImg.style.objectFit = 'contain';
       if(sl.logoDataUrl === '__BUILTIN_HANTEN__' && isWhiteFuda) tImg.style.filter = 'brightness(0) invert(1)';
-      thumbBox.appendChild(tImg);
+      if(isStock) paintStockThumb(thumbBox, imgSrc); else thumbBox.appendChild(tImg);
 
       const titleEl = document.createElement('div');
       titleEl.style.flex = '1';
@@ -5681,7 +5713,7 @@ function renderLogoShelf(){
       eIm.style.maxHeight = '100%';
       eIm.style.objectFit = 'contain';
       if(sl.logoDataUrl === '__BUILTIN_HANTEN__' && isWhiteFuda) eIm.style.filter = 'brightness(0) invert(1)';
-      eThumb.appendChild(eIm);
+      if(isStock) paintStockThumb(eThumb, imgSrc); else eThumb.appendChild(eIm);
       const eTxt = document.createElement('span');
       eTxt.style.display = 'flex';
       eTxt.style.flexDirection = 'column';
@@ -6270,10 +6302,10 @@ function getProcessedLogoCanvas(cfg){
   const cFactor = (259 * (contrast + 255)) / (255 * (259 - contrast));
 
   const kHex = (st.logoKeyColor || '#ffffff').replace('#','');
-  const kr = parseInt(kHex.slice(0,2),16)||255, kg = parseInt(kHex.slice(2,4),16)||255, kb = parseInt(kHex.slice(4,6),16)||255;
+  const kr = hexByte(kHex,0), kg = hexByte(kHex,2), kb = hexByte(kHex,4);
 
   const mHex = (st.logoColor || '#ffffff').replace('#','');
-  const tr = parseInt(mHex.slice(0,2),16)||255, tg = parseInt(mHex.slice(2,4),16)||255, tb = parseInt(mHex.slice(4,6),16)||255;
+  const tr = hexByte(mHex,0), tg = hexByte(mHex,2), tb = hexByte(mHex,4);
 
   for(let i=0;i<d.length;i+=4){
     let r=d[i], g=d[i+1], b=d[i+2], a=d[i+3];
@@ -15807,7 +15839,8 @@ function applyBuiltinFudaLogoPreset(variant){
   let effVar = variant || 'default';
   let customHex = null;
   if(effVar === 'default' || effVar === 'same'){
-    const prefHex = (S.logoColor || S.kakuColor || '#ffffff').toLowerCase();
+    const prefHex = clothInk();
+    S.logoTextColorMode = 'auto';
     if(prefHex === '#ffffff') effVar = 'white';
     else if(prefHex === '#00a3af') effVar = 'teal';
     else { effVar = 'custom'; customHex = prefHex; }
@@ -18767,6 +18800,7 @@ function easyRender(){
 function easyRenderImpl(){
   var mode = S.mode, fg = eFg(), bg = S.bgColor || '#046e7e';
   var pat = $('ePat');
+  document.documentElement.style.setProperty('--cl-bg', bg); document.documentElement.style.setProperty('--cl-ink', clothInk());
   pat.style.setProperty('--e-bg', bg); pat.style.setProperty('--e-fg', fg);
   var cur = mode === 'scatter' ? 'fuda'
     : (mode === 'arare' ? 'arare'
@@ -18931,7 +18965,7 @@ function easyRenderImpl(){
     var hit = false;
     box.querySelectorAll('button').forEach(function(b){
       var ref = b.dataset.ebgc || b.dataset.efgc || b.dataset.edot || b.dataset.eapc || b.dataset.eapsc || b.dataset.efcol || b.dataset.eftxt || b.dataset.epc || b.dataset.epsc || '';
-      b.hidden = (ref === '@dot' && !arare) || (/^@logo/.test(ref) && !S.showLogo) || (/^@logo\d/.test(ref) && (!logoColors()[+ref.slice(5) - 1] || eLow(colorRef(ref)) === '#ffffff')) || (ref === '@fg' && (!kaku || eLow(S.kakuColor || '#ffffff') === '#ffffff')) || (ref === 'orig' && isBuiltinFudaSlot(S));
+      b.hidden = (ref === '@dot' && !arare) || (/^@logo/.test(ref) && !S.showLogo) || (/^@logo\d/.test(ref) && (!logoColors()[+ref.slice(5) - 1] || eLow(colorRef(ref)) === '#ffffff')) || (ref === '@fg' && (!kaku || eLow(S.kakuColor || '#ffffff') === '#ffffff')) || (ref === 'orig' && (isBuiltinFudaSlot(S) || isStockLogoUrl(S.logoDataUrl)));
       if(!b.hidden && (ref.charAt(0) === '@' || ref === 'bg')){ /* 押すとどの色になるかを丸で見せる */
         var dt = b.querySelector('i') || b.insertBefore(document.createElement('i'), b.firstChild);
         dt.style.background = ref === 'bg' ? (S.bgColor || '#046e7e') : colorRef(ref);
@@ -19138,8 +19172,9 @@ function easyRenderImpl(){
   var lg = 'none';
   if(S.showLogo){
     var u = S.logoDataUrl || '';
-    if(u === '__BUILTIN_FUDA_TEAL__') lg = 'teal';
-    else if(u === '__BUILTIN_FUDA_WHITE__') lg = 'white';
+    if(u === '__BUILTIN_FUDA_TEAL__') lg = 'fuda';
+    else if(u === '__BUILTIN_FUDA_WHITE__') lg = 'fuda';
+    else if(u === '__BUILTIN_HANTEN__') lg = 'hanten';
     else if(/^__BUILTIN_TRACE_/.test(u) || /トレス|トレース/.test(S.logoName || '')) lg = 'trace';
     else if(/^__BUILTIN_(GOLD|WAVE|TAIRYO)_/.test(u)) lg = 'golden';
     else lg = 'img';
@@ -19581,14 +19616,25 @@ function easyRenderImpl(){
   });
   $('eLogo').querySelectorAll('button').forEach(function(b){ b.addEventListener('click', function(){
     var v = b.dataset.el;
-    if(v === 'teal' || v === 'white') applyBuiltinFudaLogoPreset(v);
+    if(v === 'fuda') applyBuiltinFudaLogoPreset('default');
+    else if(v === 'hanten'){
+      var hItem = getDefaultLogoShelfItems().find(function(x){ return x.id === 'shelf_hanten_std'; });
+      var hadLogo = !!S.showLogo;
+      S.showLogo = true;
+      applySlotToS(Object.assign({}, extractLogoSlotFromS(DEF), hItem.slot, { logoName: hItem.name }, hadLogo ? { logoX: S.logoX, logoY: S.logoY, logoSize: S.logoSize } : {}, clothColorProps(hItem.slot)));
+      syncActiveSlotFromS();
+      PROC_LOGO_KEY = '';
+      PROC_LOGO_MAP.clear();
+      update(false);
+      saySave('「仲羽半纏」を置きました。');
+    }
     else if(v === 'trace'){
       var trItem = LOGO_SHELF.find(function(x){ return x && (x.id === 'shelf_trace_maru' || (x.slot && x.slot.logoDataUrl === '__BUILTIN_TRACE_MARU__')); }) || getDefaultLogoShelfItems().find(function(x){ return x.id === 'shelf_trace_maru'; });
       if(trItem && trItem.slot){
         S.showLogo = true;
         applySlotToS(Object.assign({}, extractLogoSlotFromS(DEF), trItem.slot, {
           logoName: trItem.name,
-          logoColor: S.kakuColor || '#ffffff',
+          logoColor: clothInk(),
           logoMono: true,
           logoX: S.logoX ?? 50,
           logoY: S.logoY ?? 28,
@@ -19612,7 +19658,7 @@ function easyRenderImpl(){
         S.showLogo = true;
         applySlotToS(Object.assign({}, extractLogoSlotFromS(DEF), gItem.slot, {
           logoName: gItem.name,
-          logoColor: S.kakuColor || '#ffffff',
+          logoColor: clothInk(),
           logoMono: true,
           logoX: S.logoX ?? 50,
           logoY: S.logoY ?? 28,
