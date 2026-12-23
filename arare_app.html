@@ -5495,6 +5495,11 @@ function renderLogoShelf(){
   if(!LOGO_SHELF || LOGO_SHELF.length === 0) loadLogoShelfFromStorage();
   if(badgeEl) badgeEl.textContent = LOGO_SHELF.filter(x => !isHiddenShelfItem(x)).length + '個保持中';
   if(easyBadgeEl) easyBadgeEl.textContent = LOGO_SHELF.filter(x => !isHiddenShelfItem(x)).length + '個';
+  // 一覧の中身が同じなら作り直さない（色は CSS 変数で変わる。設定を動かすたびに21個の絵を読み直していた）
+  const shelfSig = [ACTIVE_LOGO_SHELF_CAT, S.showLogo, (S.logoDataUrl || '').length, (S.logoDataUrl || '').slice(0, 48), S.logoName, S.logoOutlineMm > 0,
+    LOGO_SHELF.map(x => x ? [x.id, x.name, ((x.slot || {}).logoDataUrl || '').length].join(':') : '').join(',')].join('|');
+  if(shelfSig === renderLogoShelf._sig && (!easyListEl || easyListEl.childElementCount)) return;
+  renderLogoShelf._sig = shelfSig;
   if(listEl) listEl.innerHTML = '';
   if(easyListEl) easyListEl.innerHTML = '';
 
@@ -11845,7 +11850,8 @@ let _GL3D_STATE = null;
 let _GL3D_UPLOADED_KEY = '';
 // 3D描画の品質（'export' 保存用 / 'full' 静止画面 / 'fast' 回転中）と回転中判定
 let _3D_RENDER_MODE = 'full';
-let _3D_LAST_VIEW = '', _3D_LAST_END = 0, _3D_SETTLE_TIMER = 0;
+let _3D_LAST_VIEW = '', _3D_LAST_END = 0, _3D_SETTLE_TIMER = 0, _3D_SETTLING = false, _3D_LAST_FULL_KEY = '';
+const _3D_MESH_CACHE = {};
 
 // 縫合線からのユークリッド距離場を構築（開口部は除外し、縫合線のみで表裏Z厚みを0に収束させる）
 function buildClosedSeamDistanceField(maskCv, gw, gh, gxMin, gxSpan, gyMin, gySpan, isApertureFn){
@@ -12219,18 +12225,18 @@ function getClo3dGlState(reqW, reqH){
 }
 
 function ensureClo3dGlTextures(st, texCache){
-  if(_GL3D_UPLOADED_KEY === texCache.key) return;
+  // 設定を動かしている間は半分の細かさで送り、止まったら元の細かさで送り直す
+  const lite = _3D_RENDER_MODE === 'fast';
+  const upKey = texCache.key + (lite ? '|lite' : '');
+  if(_GL3D_UPLOADED_KEY === upKey || (lite && _GL3D_UPLOADED_KEY === texCache.key)) return;
   const { gl, anisoExt, maxAniso, textures } = st;
-  // 衣類を作り直したので、前の形状バッファは破棄する
-  st.meshBuffers.forEach(b => gl.deleteBuffer(b));
-  st.meshBuffers = [];
   const maxTex = gl.getParameter(gl.MAX_TEXTURE_SIZE) || 2048;
   // WebGL1でミップマップを使うには2のべき乗が必要（UVは0..1なので柄の位置・大きさは変わらない）
   const pot = n => Math.min(maxTex, 2048, Math.pow(2, Math.round(Math.log2(Math.max(64, n)))));
   const upload = (name, srcCv, edgeRgb) => {
     if(!textures[name]) textures[name] = gl.createTexture();
     const cv = document.createElement('canvas');
-    cv.width = pot(srcCv.width * 1.15); cv.height = pot(srcCv.height);
+    cv.width = pot(srcCv.width * (lite ? 0.58 : 1.15)); cv.height = pot(srcCv.height * (lite ? 0.5 : 1));
     const cx = cv.getContext('2d', { willReadFrequently: true });
     cx.imageSmoothingQuality = 'high';
     cx.drawImage(srcCv, 0, 0, cv.width, cv.height);
@@ -12260,15 +12266,15 @@ function ensureClo3dGlTextures(st, texCache){
   upload('pantsFrontUnder', texCache.pantsFrontUnderShirtCv, e);
   upload('pantsBack', texCache.pantsBackCv, e);
   upload('tenugui', texCache.tenuguiFullCv, e);
-  _GL3D_UPLOADED_KEY = texCache.key;
+  _GL3D_UPLOADED_KEY = upKey;
 }
 
 // WebGLの描画解像度（論理座標1あたりの画素数）。画面の実画素の1.5倍（保存は2倍）で描いて縮小し、輪郭を滑らかにする
 function clo3dRenderScale(x, vpW, vpH){
   const t = x.getTransform();
   const dev = Math.hypot(t.a, t.b) || 1;
-  const maxPx = _3D_RENDER_MODE === 'export' ? 9e6 : (_3D_RENDER_MODE === 'fast' ? 1.2e6 : 2.8e6);
-  const want = dev * (_3D_RENDER_MODE === 'export' ? 2.0 : (_3D_RENDER_MODE === 'fast' ? 1.0 : 1.5));
+  const maxPx = _3D_RENDER_MODE === 'export' ? 9e6 : (_3D_RENDER_MODE === 'fast' ? 0.6e6 : 2.8e6);
+  const want = dev * (_3D_RENDER_MODE === 'export' ? 2.0 : (_3D_RENDER_MODE === 'fast' ? 0.8 : 1.5));
   return Math.min(want, Math.sqrt(maxPx / (vpW * vpH)), 4096 / vpW, 4096 / vpH);
 }
 
@@ -12562,9 +12568,11 @@ function clo3dCrease(x, y, ax, ay, bx, by, width, amp){
 
 // 衣類の表裏メッシュを一度だけ作って使い回す
 function clo3dCachedShells(tex, name, NX, NY, evalPt){
-  let m = tex.meshCache[name];
+  // 形は色や柄では変わらないので、テクスチャを作り直しても同じ形を使い回す
+  const gk = [name, NX, NY, S.daboStyle, S.daboSleevePreset, S.daboCollarMode, S.daboPocketMode, S.daboCutMode].join('|');
+  let m = _3D_MESH_CACHE[gk];
   if(!m){
-    m = tex.meshCache[name] = {
+    m = _3D_MESH_CACHE[gk] = {
       front: buildClo3dShellBuffers(NX, NY, true, evalPt, true),
       back: buildClo3dShellBuffers(NX, NY, false, evalPt, true)
     };
@@ -12969,12 +12977,16 @@ function draw3dScene(targetCv, exportMode){
   }else{
     // 角度が短い間隔で変わり続けている間（ドラッグ回転中）は軽く描き、止まったら高画質で描き直す
     const viewKey = yaw + '|' + pitch;
-    const rotating = viewKey !== _3D_LAST_VIEW && performance.now() - _3D_LAST_END < 180;
+    // 回転・色・大きさ・画面の伸び縮みなど、動いている間はまず軽く描き、止まったら高画質で描き直す
     _3D_LAST_VIEW = viewKey;
-    _3D_RENDER_MODE = rotating ? 'fast' : 'full';
+    _3D_RENDER_MODE = _3D_SETTLING ? 'full' : 'fast';
     clearTimeout(_3D_SETTLE_TIMER);
-    if(rotating){
-      _3D_SETTLE_TIMER = setTimeout(() => { if(S.viewMode === 'view3d') draw3dScene(targetCv, false); }, 220);
+    if(!_3D_SETTLING){
+      _3D_SETTLE_TIMER = setTimeout(() => {
+        if(S.viewMode !== 'view3d') return;
+        _3D_SETTLING = true;
+        try{ draw3dScene(targetCv, false); }finally{ _3D_SETTLING = false; }
+      }, 240);
     }
   }
   x.setTransform(dpr, 0, 0, dpr, 0, 0);
