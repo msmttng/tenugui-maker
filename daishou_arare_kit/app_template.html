@@ -278,7 +278,7 @@ html.gal-viewer .panel,html.gal-viewer #stage3dShareBtn,html.gal-viewer #viewTab
   .wrap{grid-template-columns:1fr;height:auto;gap:10px;padding-block:6px;padding-left:max(8px,env(safe-area-inset-left,0px));padding-right:max(8px,env(safe-area-inset-right,0px))}
   .stage{order:-1;position:sticky;top:0;z-index:40;background:var(--bg);padding-top:2px;padding-bottom:6px;box-shadow:0 6px 12px -8px rgba(0,0,0,.4);gap:4px}
   .stage.mob-unpinned{position:relative;top:auto;box-shadow:none}
-  .canvasbox{height:30vh;height:30dvh;padding:6px}
+  .canvasbox{height:27vh;height:27dvh;padding:6px}
   .stage.mob-sz-lg .canvasbox{height:58vh;height:58dvh}
   .stage.mob-sz-sm .canvasbox{height:18vh;height:18dvh}
   .view-bar,html.ui-easy .view-bar{grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;padding:4px;margin-bottom:4px !important}
@@ -399,8 +399,8 @@ html.ui-easy details.u-adv-drawer section > h2 > *{font-size:11px}
 #eLogoPadBox:not([hidden]) ~ #eColorFudaNote{display:none}
 /* 色：提案の色は出さず、「白」と「ほかの色と同じ」だけにする */
 .c-row{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12.5px;font-weight:700;color:#0f172a}
-.c-row label{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;color:#475569;cursor:pointer}
-.c-row input[type="color"]{width:34px;height:26px;padding:1px;border:1px solid #cbd5e1;border-radius:5px;background:#fff;cursor:pointer}
+.c-row label{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:#334155;cursor:pointer;border:1px solid #cbd5e1;border-radius:7px;padding:3px 4px 3px 9px;background:#fff}
+.c-row input[type="color"]{width:38px;height:26px;padding:1px;border:1px solid #cbd5e1;border-radius:5px;background:#fff;cursor:pointer}
 #eFgRows{display:grid;gap:9px;margin-top:5px}#eFgRows[hidden]{display:none}
 .e-chips.c-ref{display:flex;flex-wrap:wrap;gap:6px}
 .e-chips.c-ref button{flex:1 1 auto;white-space:nowrap;padding:6px 10px !important}
@@ -498,6 +498,17 @@ html.stage-full #hudFullBtn{display:none !important}
 .snap-item{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px}
 .val-edit{display:block;width:100%;min-width:0;box-sizing:border-box;min-height:44px;padding:2px 3px;font:inherit;font-size:16px;text-align:right;border:1.5px solid var(--ai);border-radius:6px;background:#fff;color:#0f172a}
 
+/* パソコン：小さすぎた説明やボタンの文字を読める大きさに */
+@media (min-width:821px){
+  html.ui-easy .e-note,html.ui-easy .gap-attn-alert{font-size:12px}
+  html.ui-easy .e-sublbl{font-size:12.5px}
+  html.ui-easy .e-chips button{font-size:13px}
+  html.ui-easy .e-chips.small button{font-size:12.5px}
+  html.ui-easy .e-chips button small{font-size:11.5px}
+  html.ui-easy .e-range{font-size:13px}
+  html.ui-easy #easyPanel .mini-btn{font-size:12px !important}
+}
+
 /* ==== スマホ（幅820px以下）：下タブ・指で押しやすい大きさ ==== */
 @media (max-width:820px){
   html:not(.gal-viewer) body{padding-bottom:calc(68px + env(safe-area-inset-bottom,0px))}
@@ -505,8 +516,10 @@ html.stage-full #hudFullBtn{display:none !important}
   .u-main-tabs button{min-height:48px;font-size:12px;padding:4px 2px}
   .u-main-tabs{grid-template-columns:minmax(0,1fr) minmax(0,.6fr) minmax(0,1.35fr) minmax(0,1.05fr) minmax(0,1.15fr)}
   .u-find-pop input{font-size:16px;min-height:44px}
-  .u-find > .mini-btn{min-height:40px}
-  html.ui-easy header{padding:6px 14px;z-index:3} /* プレビュー（固定表示）より下に置く */
+  .u-find > .mini-btn{min-height:34px;padding:3px 14px}
+  html.ui-easy header{padding:3px 12px;z-index:3}
+  html.ui-easy header h1{font-size:14px}
+  html.ui-easy #forceCacheReloadBtn{padding:2px 6px;font-size:10.5px} /* プレビュー（固定表示）より下に置く */
   .panel{min-height:84vh;min-height:84dvh}
   .u-find-list{max-height:40vh;max-height:40dvh}
   .u-find-list button{min-height:44px;align-items:center;font-size:14px}
@@ -704,9 +717,9 @@ html.stage-full #hudFullBtn{display:none !important}
         </div>
         <div class="e-colors compact-combos" id="eColors" role="group" aria-label="2色カラーパターン（全30種）"></div>
         <button type="button" class="e-expand-btn" id="toggleMoreCombosBtn" aria-expanded="false">その他の配色を表示（全30種） ▾</button>
-        <div class="c-row"><span>生地の色</span><label>自由色 <input type="color" id="eBg"></label></div>
+        <div class="c-row"><span>生地の色</span><label>ほかの色 <input type="color" id="eBg"></label></div>
         <div class="e-chips small c-ref" id="eBgChips"><button type="button" data-ebgc="#ffffff">白</button><button type="button" data-ebgc="@logo"><em class="lg-nm">札・紋・画像</em>と同じ</button><button type="button" data-ebgc="@dot">あられと同じ</button></div>
-        <div id="eFgRows"><div class="c-row"><span>柄（仲羽田）の色</span><label>自由色 <input type="color" id="eFg"></label></div>
+        <div id="eFgRows"><div class="c-row"><span>柄（仲羽田）の色</span><label>ほかの色 <input type="color" id="eFg"></label></div>
         <div class="e-chips small c-ref" id="eFgChips"><button type="button" data-efgc="#ffffff">白</button><button type="button" data-efgc="@logo"><em class="lg-nm">札・紋・画像</em>と同じ</button><button type="button" data-efgc="@dot">あられと同じ</button></div>
         </div>
         <label style="display:none"><input type="color" id="eDotCol"></label><label hidden><input type="color" id="eFudaCol"></label>
@@ -716,7 +729,7 @@ html.stage-full #hudFullBtn{display:none !important}
           <div style="display:flex;flex-direction:column;gap:4px">
             <div style="display:flex;align-items:center;justify-content:space-between;gap:6px">
               <span style="font-size:11px;font-weight:700;color:#334155">粒の色</span>
-              <label style="display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;color:#475569;cursor:pointer">自由色 <input type="color" id="eArareDotPicker" value="#ffffff" title="あられ粒の色を自由に選ぶ" style="width:28px;height:22px;border:1px solid #cbd5e1;border-radius:4px;padding:0;background:none;cursor:pointer"></label>
+              <label style="display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;color:#475569;cursor:pointer">ほかの色 <input type="color" id="eArareDotPicker" value="#ffffff" title="あられ粒の色を自由に選ぶ" style="width:28px;height:22px;border:1px solid #cbd5e1;border-radius:4px;padding:0;background:none;cursor:pointer"></label>
             </div>
             <div class="e-chips small c-ref" id="eDotColChips"><button type="button" data-edot="#ffffff">白</button><button type="button" data-edot="@logo"><em class="lg-nm">札・紋・画像</em>と同じ</button><button type="button" data-edot="@fg">柄と同じ</button></div>
           </div>
@@ -727,7 +740,7 @@ html.stage-full #hudFullBtn{display:none !important}
               <div style="display:flex;flex-direction:column;gap:4px">
                 <div style="display:flex;align-items:center;justify-content:space-between;gap:6px">
                   <span style="font-size:11px;font-weight:700;color:#334155">背景抜き色（粒の周り余白）:</span>
-                  <label style="display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;color:#475569;cursor:pointer">自由色 <input type="color" id="eArarePadCustomCol" value="#046e7e" title="あられうしろ抜き色を自由に選ぶ" style="width:28px;height:22px;border:1px solid #cbd5e1;border-radius:4px;padding:0;background:none;cursor:pointer"></label>
+                  <label style="display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;color:#475569;cursor:pointer">ほかの色 <input type="color" id="eArarePadCustomCol" value="#046e7e" title="あられうしろ抜き色を自由に選ぶ" style="width:28px;height:22px;border:1px solid #cbd5e1;border-radius:4px;padding:0;background:none;cursor:pointer"></label>
                 </div>
                 <div class="e-chips small c-ref" id="eArarePadColBtns"><button type="button" data-eapc="none">抜きなし</button><button type="button" data-eapc="white">白</button><button type="button" data-eapc="bg">生地と同じ</button><button type="button" data-eapc="@logo"><em class="lg-nm">札・紋・画像</em>と同じ</button></div>
               </div>
@@ -735,7 +748,7 @@ html.stage-full #hudFullBtn{display:none !important}
               <div style="display:flex;flex-direction:column;gap:4px;padding-top:5px;border-top:1px dashed #cbd5e1">
                 <div style="display:flex;align-items:center;justify-content:space-between;gap:6px">
                   <span style="font-size:11px;font-weight:700;color:#334155">周り枠線の色（粒フチ・外周枠）:</span>
-                  <label style="display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;color:#475569;cursor:pointer">自由色 <input type="color" id="eArarePadStrokeCol" value="#877028" title="あられ周り枠線・外周枠の色を自由に選ぶ" style="width:28px;height:22px;border:1px solid #cbd5e1;border-radius:4px;padding:0;background:none;cursor:pointer"></label>
+                  <label style="display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;color:#475569;cursor:pointer">ほかの色 <input type="color" id="eArarePadStrokeCol" value="#877028" title="あられ周り枠線・外周枠の色を自由に選ぶ" style="width:28px;height:22px;border:1px solid #cbd5e1;border-radius:4px;padding:0;background:none;cursor:pointer"></label>
                 </div>
                 <div class="e-chips small c-ref" id="eArarePadStrokeBtns"><button type="button" data-eapsc="none">枠線なし</button><button type="button" data-eapsc="#ffffff">白</button><button type="button" data-eapsc="@bg">生地と同じ</button><button type="button" data-eapsc="@logo"><em class="lg-nm">札・紋・画像</em>と同じ</button></div>
               </div>
@@ -752,7 +765,7 @@ html.stage-full #hudFullBtn{display:none !important}
           <div style="display:flex;flex-direction:column;gap:4px">
             <div style="display:flex;align-items:center;justify-content:space-between;gap:6px">
               <span style="font-size:11px;font-weight:700;color:#334155"><span class="e-subtag">①</span>札・ロゴ本体の色</span>
-              <label style="display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;color:#475569;cursor:pointer">自由色 <input type="color" id="eFudaBodyPicker" value="#ffffff" style="width:28px;height:22px;border:1px solid #cbd5e1;border-radius:4px;padding:0;background:none;cursor:pointer"></label>
+              <label style="display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;color:#475569;cursor:pointer">ほかの色 <input type="color" id="eFudaBodyPicker" value="#ffffff" style="width:28px;height:22px;border:1px solid #cbd5e1;border-radius:4px;padding:0;background:none;cursor:pointer"></label>
             </div>
             <div class="e-chips small" id="eFudaColChips">
               <button type="button" data-efcol="same">仲羽田と同じ</button>
@@ -768,7 +781,7 @@ html.stage-full #hudFullBtn{display:none !important}
           <div id="eStep3FudaTextRow" style="display:flex;flex-direction:column;gap:4px;padding-top:6px;border-top:1px dashed #cbd5e1">
             <div style="display:flex;align-items:center;justify-content:space-between;gap:6px">
               <span style="font-size:11px;font-weight:700;color:#334155"><span class="e-subtag">②</span>札の中の文字色（仲羽田・青年会）</span>
-              <label style="display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;color:#475569;cursor:pointer">自由色 <input type="color" id="eFudaTextCol" value="#ffffff" style="width:28px;height:22px;border:1px solid #cbd5e1;border-radius:4px;padding:0;background:none;cursor:pointer"></label>
+              <label style="display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;color:#475569;cursor:pointer">ほかの色 <input type="color" id="eFudaTextCol" value="#ffffff" style="width:28px;height:22px;border:1px solid #cbd5e1;border-radius:4px;padding:0;background:none;cursor:pointer"></label>
             </div>
             <div class="e-chips small" id="eFudaTextColChips" style="grid-template-columns:repeat(4,1fr)">
               <button type="button" data-eftxt="auto">自動（推奨）</button>
@@ -785,7 +798,7 @@ html.stage-full #hudFullBtn{display:none !important}
           <div style="display:flex;flex-direction:column;gap:4px;padding-top:6px;border-top:1px dashed #cbd5e1">
             <div style="display:flex;align-items:center;justify-content:space-between;gap:6px">
               <span style="font-size:11px;font-weight:700;color:#334155"><span class="e-subtag">③</span>うしろの背景（柄の透過・背景色）</span>
-              <label style="display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;color:#475569;cursor:pointer">自由色 <input type="color" id="eLogoPadCustomCol" value="#046e7e" title="シルエット背景色を自由に選ぶ" style="width:28px;height:22px;border:1px solid #cbd5e1;border-radius:4px;padding:0;background:none;cursor:pointer"></label>
+              <label style="display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;color:#475569;cursor:pointer">ほかの色 <input type="color" id="eLogoPadCustomCol" value="#046e7e" title="シルエット背景色を自由に選ぶ" style="width:28px;height:22px;border:1px solid #cbd5e1;border-radius:4px;padding:0;background:none;cursor:pointer"></label>
             </div>
             <div class="e-chips small" id="eLogoPadColBtns" style="grid-template-columns:repeat(4,1fr)">
               <button type="button" data-epc="none">背景透過</button>
@@ -801,7 +814,7 @@ html.stage-full #hudFullBtn{display:none !important}
               <div style="display:flex;flex-direction:column;gap:4px">
                 <div style="display:flex;align-items:center;justify-content:space-between;gap:6px">
                   <span style="font-size:11px;font-weight:700;color:#334155">外枠線の色（シルエット背景時）:</span>
-                  <label style="display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;color:#475569;cursor:pointer">自由色 <input type="color" id="eLogoPadStrokeCol" value="#ffffff" title="札の周り枠線の色を自由に選ぶ" style="width:28px;height:22px;border:1px solid #cbd5e1;border-radius:4px;padding:0;background:none;cursor:pointer"></label>
+                  <label style="display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;color:#475569;cursor:pointer">ほかの色 <input type="color" id="eLogoPadStrokeCol" value="#ffffff" title="札の周り枠線の色を自由に選ぶ" style="width:28px;height:22px;border:1px solid #cbd5e1;border-radius:4px;padding:0;background:none;cursor:pointer"></label>
                 </div>
                 <div class="e-chips small" id="eLogoPadStrokeBtns" style="grid-template-columns:repeat(4,1fr)">
                   <button type="button" data-epsc="none">枠線なし</button>
@@ -912,9 +925,9 @@ html.stage-full #hudFullBtn{display:none !important}
         <div class="e-chips" id="eLogo" style="grid-template-columns:repeat(3,1fr)">
           <button type="button" data-el="fuda">札ロゴ<small>柄と同じ色</small></button>
           <button type="button" data-el="hanten">仲羽半纏<small>柄と同じ色</small></button>
-          <button type="button" data-el="trace">仲羽田トレース<small>高画質ベクター</small></button>
-          <button type="button" data-el="golden">黄金比・大漁旗<small>15選から選ぶ</small></button>
-          <button type="button" data-el="img">画像読込<small>.ai / SVG / PNG</small></button>
+          <button type="button" data-el="trace">仲はねだ丸紋<small>柄と同じ色</small></button>
+          <button type="button" data-el="golden">大漁旗・波の紋<small>押すたびに替わる</small></button>
+          <button type="button" data-el="img">自分の画像<small>写真・.ai・SVG</small></button>
           <button type="button" data-el="none">入れない</button>
         </div>
         <div class="e-range" data-for="logoSize" id="eLogoSize"><span>大きさ</span><input type="range" min="6" max="340" step="1"><b></b></div>
@@ -927,11 +940,11 @@ html.stage-full #hudFullBtn{display:none !important}
           <div class="gap-attn-alert" id="eLogoGapAttnMsg" hidden>
             <span id="eLogoGapAttnText"></span>
             <div style="display:flex;gap:4px;flex-wrap:wrap">
-              <button type="button" class="mini-btn" id="eFixLogoParts2mmBtn" style="font-size:10.5px;padding:3px 7px;font-weight:800" title="現在のロゴサイズのまま、内部の文字すき間広げ・側面ベタ影・揺れ線整理を行って2mm基準に近づけます">サイズ維持で2mm調整</button>
-              <button type="button" class="mini-btn" id="eFixLogoSize154Btn" style="font-size:10.5px;padding:3px 7px" title="ロゴ全体の大きさを標準のまま2mm確保できるサイズにします">154mmにする</button>
+              <button type="button" class="mini-btn" id="eFixLogoParts2mmBtn" style="font-size:10.5px;padding:3px 7px;font-weight:800" title="現在のロゴサイズのまま、内部の文字すき間広げ・側面ベタ影・揺れ線整理を行って2mm基準に近づけます">大きさを変えずに直す</button>
+              <button type="button" class="mini-btn" id="eFixLogoSize154Btn" style="font-size:10.5px;padding:3px 7px" title="ロゴ全体の大きさを標準のまま2mm確保できるサイズにします">154mm に大きくする</button>
             </div>
           </div>
-          <div class="e-range" data-for="logoGapExpandMm" id="eLogoGapExpandRange"><span>内部すき間を広げる</span><input type="range" min="-1.0" max="2.5" step="0.1"><b></b></div>
+          <div class="e-range" data-for="logoGapExpandMm" id="eLogoGapExpandRange"><span>すき間を広げる</span><input type="range" min="-1.0" max="2.5" step="0.1"><b></b></div>
           <div id="eFudaPartSwitches" style="display:grid;grid-template-columns:1fr 1fr;gap:5px">
             <div style="display:flex;flex-direction:column;gap:3px">
               <span style="font-size:10.5px;font-weight:700;color:#475569">札側面の影（縞すき間対策）</span>
@@ -1015,7 +1028,7 @@ html.stage-full #hudFullBtn{display:none !important}
           <div style="display:flex;flex-direction:column;gap:4px">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap">
               <span style="font-size:11px;font-weight:700;color:#334155"><span class="e-subtag">①</span><em class="lg-nm">札・紋・画像</em>の色</span>
-              <label style="display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;color:#475569;cursor:pointer">自由色 <input type="color" id="eStep5FudaBodyCol" value="#ffffff" style="width:26px;height:20px;border:1px solid #cbd5e1;border-radius:4px;padding:0;background:none;cursor:pointer"></label>
+              <label style="display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;color:#475569;cursor:pointer">ほかの色 <input type="color" id="eStep5FudaBodyCol" value="#ffffff" style="width:26px;height:20px;border:1px solid #cbd5e1;border-radius:4px;padding:0;background:none;cursor:pointer"></label>
             </div>
             <div class="e-chips small c-ref" id="eStep5LogoColChips"><button type="button" data-efcol="white">白</button><button type="button" data-efcol="@bg">生地と同じ</button><button type="button" data-efcol="@dot">あられと同じ</button><button type="button" data-efcol="@fg">柄と同じ</button><button type="button" data-efcol="orig">元の色</button></div>
           </div>
@@ -1023,7 +1036,7 @@ html.stage-full #hudFullBtn{display:none !important}
           <div id="eStep5FudaTextRow" style="display:flex;flex-direction:column;gap:4px;padding-top:6px;border-top:1px dashed #cbd5e1">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap">
               <span style="font-size:11px;font-weight:700;color:#334155"><span class="e-subtag">②</span>札の中の文字色（仲羽田・青年会）</span>
-              <label style="display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;color:#475569;cursor:pointer">自由色 <input type="color" id="eStep5FudaTextCol" value="#ffffff" style="width:26px;height:20px;border:1px solid #cbd5e1;border-radius:4px;padding:0;background:none;cursor:pointer"></label>
+              <label style="display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;color:#475569;cursor:pointer">ほかの色 <input type="color" id="eStep5FudaTextCol" value="#ffffff" style="width:26px;height:20px;border:1px solid #cbd5e1;border-radius:4px;padding:0;background:none;cursor:pointer"></label>
             </div>
             <div class="e-chips small c-ref" id="eStep5FudaTextColChips"><button type="button" data-eftxt="auto">自動</button><button type="button" data-eftxt="#ffffff">白</button><button type="button" data-eftxt="@bg">生地と同じ</button><button type="button" data-eftxt="@dot">あられと同じ</button><button type="button" data-eftxt="@fg">柄と同じ</button><button type="button" data-eftxt="transparent">柄を透かす</button></div>
           </div>
@@ -1045,7 +1058,7 @@ html.stage-full #hudFullBtn{display:none !important}
               <div style="display:flex;flex-direction:column;gap:4px">
                 <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
                   <span style="font-size:11px;font-weight:700;color:#334155">うしろの色</span>
-                  <label style="display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;color:#475569;cursor:pointer">自由色 <input type="color" id="eStep5FudaPadCol" value="#046e7e" style="width:26px;height:20px;border:1px solid #cbd5e1;border-radius:4px;padding:0;background:none;cursor:pointer"></label>
+                  <label style="display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;color:#475569;cursor:pointer">ほかの色 <input type="color" id="eStep5FudaPadCol" value="#046e7e" style="width:26px;height:20px;border:1px solid #cbd5e1;border-radius:4px;padding:0;background:none;cursor:pointer"></label>
                 </div>
                 <div class="e-chips small c-ref" id="eStep5PadColBtns"><button type="button" data-epc="white">白</button><button type="button" data-epc="bg">生地と同じ</button><button type="button" data-epc="@dot">あられと同じ</button></div>
               </div>
@@ -1605,7 +1618,7 @@ html.stage-full #hudFullBtn{display:none !important}
       <div class="cgroup" id="dotColorGroup" style="border:1.5px solid #86efac;background:#f0fdf4">
         <div class="chead"><span class="clabel" style="color:#166534;font-weight:800">① あられ粒の色（うしろ・周り枠）</span>
           <button type="button" class="mini-btn open-ai-picker-btn" data-ckey="dotColor" style="background:#e0f2fe;border-color:#0284c7;color:#0369a1;font-weight:700">色マップ</button>
-          <label style="display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:700;color:#15803d;cursor:pointer">自由色 <input type="color" id="dotColor" value="#ffffff" aria-label="粒の色を選ぶ"></label>
+          <label style="display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:700;color:#15803d;cursor:pointer">ほかの色 <input type="color" id="dotColor" value="#ffffff" aria-label="粒の色を選ぶ"></label>
           <input type="text" id="dotHex" class="hex" maxlength="7" spellcheck="false" aria-label="粒のカラーコード"></div>
         <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
           <div class="sw" id="dotSw" style="flex:1"></div>
@@ -1616,7 +1629,7 @@ html.stage-full #hudFullBtn{display:none !important}
           <div class="adv-body" style="border-top-color:#86efac;font-size:11.5px">
             <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap">
               <span style="font-weight:700;color:#166534">② あられうしろ抜き色:</span>
-              <label style="display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:700;color:#15803d;cursor:pointer">自由色 <input type="color" id="sec3ArarePadColor" value="#046e7e" aria-label="あられうしろ抜き色"></label>
+              <label style="display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:700;color:#15803d;cursor:pointer">ほかの色 <input type="color" id="sec3ArarePadColor" value="#046e7e" aria-label="あられうしろ抜き色"></label>
               <button type="button" class="mini-btn" id="sec3ArarePadNoneBtn">抜きなし</button>
               <button type="button" class="mini-btn" id="sec3ArarePadBgBtn">地の色と同色</button>
               <button type="button" class="mini-btn" id="sec3ArarePadWhiteBtn">白</button>
@@ -1625,13 +1638,13 @@ html.stage-full #hudFullBtn{display:none !important}
             </div>
             <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap">
               <span style="font-weight:700;color:#166534">③ 周り枠線の色:</span>
-              <label style="display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:700;color:#15803d;cursor:pointer">自由色 <input type="color" id="sec3ArarePadStrokeColor" value="#877028" aria-label="あられ1粒周り枠線の色"></label>
+              <label style="display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:700;color:#15803d;cursor:pointer">ほかの色 <input type="color" id="sec3ArarePadStrokeColor" value="#877028" aria-label="あられ1粒周り枠線の色"></label>
               <button type="button" class="mini-btn" id="sec3ArareStrokeNoneBtn">枠線なし</button>
               <button type="button" class="mini-btn" id="sec3ArareStrokeGoldBtn">羽田金</button>
               <button type="button" class="mini-btn" id="sec3ArareStrokeWhiteBtn">白</button>
               <button type="button" class="mini-btn open-ai-picker-btn" data-ckey="ararePadStrokeColor" style="background:#e0f2fe;border-color:#0284c7;color:#0369a1;font-weight:700">色マップ</button>
               <span style="font-weight:700;color:#166534;margin-left:4px">外周枠:</span>
-              <label style="display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:700;color:#15803d;cursor:pointer">自由色 <input type="color" id="sec3ArareOuterColor" value="#ffffff" aria-label="あられ外周枠の色"></label>
+              <label style="display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:700;color:#15803d;cursor:pointer">ほかの色 <input type="color" id="sec3ArareOuterColor" value="#ffffff" aria-label="あられ外周枠の色"></label>
               <button type="button" class="mini-btn" id="sec3ArareOuterDotBtn">粒と同色</button>
               <button type="button" class="mini-btn open-ai-picker-btn" data-ckey="arareOuterColor" style="background:#e0f2fe;border-color:#0284c7;color:#0369a1;font-weight:700">色マップ</button>
             </div>
@@ -2686,10 +2699,10 @@ html.stage-full #hudFullBtn{display:none !important}
   <main class="stage" id="mainStage">
     <div>
       <div class="view-bar" id="viewTabs" style="margin-bottom:6px">
-        <button type="button" class="chip" data-view="fabric" aria-pressed="true"><span class="full-only desk-only">手ぬぐい生地（反物）</span><span class="easy-only desk-only">反物生地</span><span class="mob-only">生地</span></button>
-        <button type="button" class="chip" data-view="cut_dabo" aria-pressed="false"><span class="full-only desk-only">裁断割付図 ＋ ダボ完成図</span><span class="easy-only desk-only">裁断図・ダボ上下</span><span class="mob-only">裁断・ダボ</span></button>
-        <button type="button" class="chip" data-view="dabo" aria-pressed="false"><span class="full-only desk-only">ダボ完成プレビュー（上下）</span><span class="easy-only desk-only">ダボ完成図（上下）</span><span class="mob-only">完成図</span></button>
-        <button type="button" class="chip" data-view="view3d" aria-pressed="false"><span class="full-only desk-only">3D立体着装（上・上下・両方）</span><span class="easy-only desk-only">3D立体着装（上・上下・両方）</span><span class="mob-only">3D立体</span></button>
+        <button type="button" class="chip" data-view="fabric" aria-pressed="true"><span class="full-only desk-only">手ぬぐい生地（反物）</span><span class="easy-only desk-only">生地</span><span class="mob-only">生地</span></button>
+        <button type="button" class="chip" data-view="cut_dabo" aria-pressed="false"><span class="full-only desk-only">裁断割付図 ＋ ダボ完成図</span><span class="easy-only desk-only">裁断・ダボ</span><span class="mob-only">裁断・ダボ</span></button>
+        <button type="button" class="chip" data-view="dabo" aria-pressed="false"><span class="full-only desk-only">ダボ完成プレビュー（上下）</span><span class="easy-only desk-only">完成図</span><span class="mob-only">完成図</span></button>
+        <button type="button" class="chip" data-view="view3d" aria-pressed="false"><span class="full-only desk-only">3D立体着装（上・上下・両方）</span><span class="easy-only desk-only">3D立体</span><span class="mob-only">3D立体</span></button>
       </div>
       <div id="stageGarmentViewChips" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:6px;background:var(--panel);padding:6px 10px;border-radius:8px;border:1px solid var(--line)">
         <div style="display:flex;align-items:center;gap:4px;flex-wrap:wrap">
@@ -19121,18 +19134,18 @@ function easyRenderImpl(){
         $('eLogoGapTuneBox').classList.toggle('is-warn', anyLogoWarn);
         if($('eLogoGapBadge')){
           $('eLogoGapBadge').className = 'gap-pill' + (anyLogoWarn ? ' warn' : '');
-          $('eLogoGapBadge').textContent = (anyLogoWarn ? '! 要注意 ' : '✓ ') + '文字すき間 ' + txtGapMm.toFixed(2) + 'mm' + (isSolidS ? '・ベタ影' : (' / 縞 ' + strGapMm.toFixed(2) + 'mm'));
+          $('eLogoGapBadge').textContent = (anyLogoWarn ? '細い所あり ' : '問題なし ') + '文字すき間 ' + txtGapMm.toFixed(2) + 'mm' + (isSolidS ? '・ベタ影' : (' / 縞 ' + strGapMm.toFixed(2) + 'mm'));
         }
         if($('eLogoGapAttnMsg')){
           $('eLogoGapAttnMsg').hidden = !anyLogoWarn;
           if(anyLogoWarn && $('eLogoGapAttnText')){
             var pL = [];
-            if(txtNg) pL.push('文字・紐のすき間 ' + txtGapMm.toFixed(2) + 'mm');
-            if(strNg) pL.push('側面縞のすき間 ' + strGapMm.toFixed(2) + 'mm');
+            if(txtNg) pL.push('文字のすき間 ' + txtGapMm.toFixed(2) + 'mm');
+            if(strNg) pL.push('横のしま ' + strGapMm.toFixed(2) + 'mm');
             if(wobNg) pL.push('揺れ線 ' + wobMm.toFixed(2) + 'mm');
             var minHReq = reqGap > 0 ? fudaLogoMinA(pmInfo) : 154;
-            if($('eFixLogoSize154Btn')) $('eFixLogoSize154Btn').textContent = minHReq + 'mmにする';
-            $('eLogoGapAttnText').textContent = '! 最小 ' + reqGap + 'mm 未満（' + pL.join(' / ') + '）：サイズ維持のまま下の「内部すき間・ベタ影・揺れ線」で調整可能です。';
+            if($('eFixLogoSize154Btn')) $('eFixLogoSize154Btn').textContent = minHReq + 'mm に大きくする';
+            $('eLogoGapAttnText').textContent = '細い所が ' + reqGap + 'mm より細く、染めるとつぶれるかもしれません（' + pL.join(' / ') + '）。下のどちらかのボタンで直せます。';
           }
         }
       }else{
