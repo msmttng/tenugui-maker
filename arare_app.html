@@ -12273,8 +12273,8 @@ function ensureClo3dGlTextures(st, texCache){
 function clo3dRenderScale(x, vpW, vpH){
   const t = x.getTransform();
   const dev = Math.hypot(t.a, t.b) || 1;
-  const maxPx = _3D_RENDER_MODE === 'export' ? 9e6 : (_3D_RENDER_MODE === 'fast' ? 0.6e6 : 2.8e6);
-  const want = dev * (_3D_RENDER_MODE === 'export' ? 2.0 : (_3D_RENDER_MODE === 'fast' ? 0.8 : 1.5));
+  const maxPx = _3D_RENDER_MODE === 'export' ? 9e6 : (_3D_RENDER_MODE === 'fast' ? 1.1e6 : 2.8e6);
+  const want = dev * (_3D_RENDER_MODE === 'export' ? 2.0 : (_3D_RENDER_MODE === 'fast' ? 1.0 : 1.5));
   return Math.min(want, Math.sqrt(maxPx / (vpW * vpH)), 4096 / vpW, 4096 / vpH);
 }
 
@@ -12398,6 +12398,10 @@ function hexToRgb01(hex){
 }
 
 // 表裏1枚のグリッドシェルから滑らかな頂点法線つきWebGLバッファ配列を生成
+// 合わせ目の丸み。だ円の断面はそのままに、合わせ目のすぐ近くだけ点を外へ寄せる（真ん中の柄はゆがめない）。
+// clo3dRimShift: 合わせ目からの距離 s（0..1）を、寄せたあとの距離にする。s の小さい所では 3s² になり、壁が垂直に立たない
+function clo3dRimShift(s){ const q = 1 - s; return s * (1 - q * q * q); }
+function clo3dRimProfile(s){ const f = 1 - clo3dRimShift(s); return Math.sqrt(Math.max(0, 1 - f * f)); }
 function buildClo3dShellBuffers(NX, NY, isFront, evalGridPt, smooth){
   const cols = NX + 1, rows = NY + 1;
   const vCount = cols * rows;
@@ -12421,6 +12425,46 @@ function buildClo3dShellBuffers(NX, NY, isFront, evalGridPt, smooth){
       ao[idx]          = p.ao;
       seamS[idx]       = (p.sNorm !== undefined) ? p.sNorm : 1.0;
     }
+  }
+
+  // 前後の合わせ目を丸く回り込ませる。
+  // 合わせ目の近くの点を外側へ寄せて、だ円の弧の上にのせる（clo3dRimShift）。
+  // 合わせ目で柄が縦に引き伸ばされた筋にならず、人が着たときのように布が体の横へ回り込んで見える。
+  if(smooth){
+    const dX = new Float32Array(vCount), dY = new Float32Array(vCount), tmpX = new Float32Array(vCount), tmpY = new Float32Array(vCount);
+    for(let iy = 0; iy <= NY; iy++){
+      const iyU = Math.max(0, iy - 1), iyD = Math.min(NY, iy + 1);
+      for(let ix = 0; ix <= NX; ix++){
+        const idx = iy * cols + ix, sv = seamS[idx];
+        if(sv <= 0 || sv >= 1) continue;
+        const ixL = Math.max(0, ix - 1), ixR = Math.min(NX, ix + 1);
+        const jL = iy * cols + ixL, jR = iy * cols + ixR, jU = iyU * cols + ix, jD = iyD * cols + ix;
+        const wx = pos[jR * 3] - pos[jL * 3], wy = pos[jD * 3 + 1] - pos[jU * 3 + 1];
+        if(Math.abs(wx) < 1e-6 || Math.abs(wy) < 1e-6) continue;
+        const gx = (seamS[jR] - seamS[jL]) / wx, gy = (seamS[jD] - seamS[jU]) / wy;
+        const g2 = gx * gx + gy * gy;
+        if(g2 < 1e-8) continue;
+        // 動かす量は「幅の 0.22 倍」まで（袖や脚の真ん中の尾根で勾配が小さくなっても飛ばないように）
+        const want = clo3dRimShift(sv) - sv;
+        const len = Math.min(-want / Math.sqrt(g2), 9);
+        const inv = 1 / Math.sqrt(g2);
+        dX[idx] = -gx * inv * len; dY[idx] = -gy * inv * len;
+      }
+    }
+    // 尾根（左右の合わせ目から同じ距離の線）で向きが急に変わらないよう、ずらす量をならす
+    for(let pass = 0; pass < 3; pass++){
+      tmpX.set(dX); tmpY.set(dY);
+      for(let iy = 1; iy < NY; iy++){
+        for(let ix = 1; ix < NX; ix++){
+          const idx = iy * cols + ix;
+          if(seamS[idx] <= 0) continue;
+          let ax = 0, ay = 0;
+          for(let dy = -1; dy <= 1; dy++) for(let dx = -1; dx <= 1; dx++){ const j = idx + dy * cols + dx; ax += tmpX[j]; ay += tmpY[j]; }
+          dX[idx] = ax / 9; dY[idx] = ay / 9;
+        }
+      }
+    }
+    for(let i = 0; i < vCount; i++){ pos[i * 3] += dX[i]; pos[i * 3 + 1] += dY[i]; }
   }
 
   // 中心差分による滑らかなC1頂点法線計算（縫合線 sNorm->0 では表裏共通の水平接線法線へ連続収束させる）
@@ -12650,7 +12694,7 @@ function render3dMannequinFigure(x, cx, cy, scale, yawDeg, pitchDeg, includeShir
       const spanRef = (isKoi ? 23 : 27) * (1 - wLeg) + (isKoi ? 13.5 : 18.5) * wLeg;
       const sNorm = Math.min(1, dSeam / spanRef);
       // 楕円断面: 脇の輪郭を板状にとがらせず、丸く回り込ませる
-      const roundProfile = 0.6 * Math.sqrt(sNorm * (2 - sNorm)) + 0.4 * Math.sin(sNorm * Math.PI * 0.5);
+      const roundProfile = clo3dRimProfile(sNorm);
 
       // 上下セット時はウエスト〜ヒップ上部をシャツ裾の内側径・内側幅に完全収納して脇からのはみ出しをゼロ化
       const tEmerge = Math.max(0, Math.min(1, (gy - (-76)) / 36));
@@ -12759,7 +12803,7 @@ function render3dMannequinFigure(x, cx, cy, scale, yawDeg, pitchDeg, includeShir
       const spanRef = torsoSpanRef * (1 - wSlv) + slvRadiusRef * wSlv;
       const sNorm = Math.min(1, dSeam / Math.max(6, spanRef));
       // 楕円断面: 肩・脇・袖の輪郭を丸く回り込ませ、袖が板に見えないようにする
-      const roundProfile = 0.6 * Math.sqrt(sNorm * (2 - sNorm)) + 0.4 * Math.sin(sNorm * Math.PI * 0.5);
+      const roundProfile = clo3dRimProfile(sNorm);
 
       // 身頃の胸郭・背中の立体厚み＋裾に向かって空気を含む自然なフレア
       const chestCurve = Math.sin(Math.min(1, vTorso * 1.35) * Math.PI) * (isFront ? 4.8 : 3.6);
