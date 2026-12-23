@@ -4136,6 +4136,19 @@ try{ if(!window.__galViewer){ // 見るだけ表示では移行の目印も書�
     localStorage.setItem('haneda-fix-fudasamekaku-v1125', '1');
     persist();
   }
+  // v1.19.1: 以前の「浅葱（#00A3AF）決め打ち」で置かれたままの札ロゴを、いまの柄の色に合わせ直す（1回だけ）
+  if(!localStorage.getItem('haneda-fix-fudateal-v1191')){
+    const fixTeal = sl => {
+      if(!sl || sl.logoMono) return false;
+      if(!(sl.logoDataUrl === '__BUILTIN_FUDA_TEAL__' || (!sl.logoDataUrl && sl.logoName === 'fuda_logo_teal'))) return false;
+      Object.assign(sl, clothColorProps(sl)); return true;
+    };
+    let changed = false;
+    if(S.showLogo && fixTeal(S)) changed = true;
+    if(Array.isArray(S.logoSlots)) S.logoSlots.forEach(sl => { if(fixTeal(sl)) changed = true; });
+    localStorage.setItem('haneda-fix-fudateal-v1191', '1');
+    if(changed) persist();
+  }
 }}catch(e){}
 function persist(){
   if(window.__galViewer) return; /* 共有サイトの作品を見ているだけのときは、自分の作業中の設定を上書きしない */
@@ -4790,7 +4803,7 @@ function getDefaultLogoShelfItems(){
   return [
     {
       id: 'shelf_fuda_teal',
-      name: '札ロゴ（浅葱色）',
+      name: '札ロゴ',
       savedAt: Date.now() + 2000,
       slot: Object.assign(extractLogoSlotFromS(DEF), {
         logoName: 'fuda_logo_teal',
@@ -5580,6 +5593,7 @@ function renderLogoShelf(){
   LOGO_SHELF.forEach(item => {
     if(isHiddenShelfItem(item)) return;
     if(RAW_FUDA_NAME.test(item.name || '')) item.name = '札ロゴ（登録した色）';
+    else if(item.name) item.name = plainLogoName(item.name);
     const sl = item.slot || extractLogoSlotFromS(DEF);
     const isStock = /^shelf_/.test(item.id || '') && isStockLogoUrl(sl.logoDataUrl);
     const isSelected = isStock ? (S.showLogo && (sl.logoDataUrl === curActiveUrl || (/^__BUILTIN_FUDA_/.test(sl.logoDataUrl) && /^__BUILTIN_FUDA_/.test(curActiveUrl))) && (sl.logoDataUrl !== '__BUILTIN_HANTEN__' || (sl.logoOutlineMm > 0) === (S.logoOutlineMm > 0))) : S.showLogo && ((sl.logoDataUrl && sl.logoDataUrl === curActiveUrl && (item.name === curActiveName || sl.logoName === curActiveName)) || (sl.logoDataUrl && sl.logoDataUrl.startsWith('__BUILTIN_') && sl.logoDataUrl === curActiveUrl));
@@ -5691,7 +5705,7 @@ function renderLogoShelf(){
       titleEl.style.whiteSpace = 'normal';
       titleEl.style.overflowWrap = 'anywhere';
       titleEl.style.cursor = 'pointer';
-      const dCleanLbl = (item.name || sl.logoName || 'ロゴ').replace(/^[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\uFE0F]+\s*/u, '');
+      const dCleanLbl = plainLogoName(item.name || sl.logoName || 'ロゴ').replace(/^[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\uFE0F]+\s*/u, '');
       const dParenM = dCleanLbl.match(/^(.+?)[（(](.+)[）)]$/);
       const dDotM = !dParenM ? dCleanLbl.match(/^(.+?)・(.+)$/) : null;
       if(dParenM || dDotM){
@@ -5785,7 +5799,7 @@ function renderLogoShelf(){
       eBtn.style.fontWeight = '700';
       eBtn.style.color = isSelected ? '#046e7e' : '#0f172a';
       eBtn.style.textAlign = 'left';
-      const cleanLabel = (item.name || sl.logoName || 'ロゴ').replace(/^[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\uFE0F]+\s*/u, '');
+      const cleanLabel = plainLogoName(item.name || sl.logoName || 'ロゴ').replace(/^[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\uFE0F]+\s*/u, '');
       eBtn.title = cleanLabel + ' を今の枠に配置します';
       const eThumb = document.createElement('span');
       eThumb.style.width = '36px';
@@ -16100,7 +16114,7 @@ function downloadActiveLogoAsTransparentPng(){
     if(!blob) return;
     const safeNm = (S.logoName || 'nakahaneda_logo').replace(/[\\/:*?"<>|\s]+/g, '_');
     plainDownload(safeNm + '_transparent.png', blob);
-    if(typeof saySave === 'function') saySave(`「${S.logoName || 'ロゴ'}」を背景なしの透過PNGファイルとして保存しました！`);
+    if(typeof saySave === 'function') saySave(`「${currentLogoLabel()}」を背景なしの透過PNGファイルとして保存しました！`);
   }, 'image/png');
 }
 ['dlTransparentLogoPngBtn','eDlTransparentLogoPngBtn'].forEach(id=>{
@@ -18889,6 +18903,12 @@ function applyTwoColorCombo(bgHex, fgHex){
   update(false);
 }
 // いま選んでいる札ロゴ・丸紋・画像の呼び名（画面の文言に入れる）
+// 名前から色の呼び名（浅葱・ティール・teal など）を外す。札ロゴは今の柄の色で置くので、色の名前は付けない
+function plainLogoName(n){
+  n = String(n || '');
+  if(/fuda_logo_(teal|white)/i.test(n) || /^札ロゴ\s*[（(](?!登録)/.test(n)) return '札ロゴ';
+  return n.replace(/\s*[（(][^（()）]*(浅葱|ティール|teal|#00a3af)[^（()）]*[)）]/ig, '');
+}
 function currentLogoLabel(){
   if(!S.showLogo) return '札・紋・画像';
   var u = S.logoDataUrl || '', n = String(S.logoName || '');
@@ -19403,7 +19423,7 @@ function easyRenderImpl(){
     var rawCurNm = S.logoName || '';
     var matchedShelf = Array.isArray(LOGO_SHELF) ? LOGO_SHELF.find(function(x){ return x && x.slot && x.slot.logoDataUrl && x.slot.logoDataUrl === S.logoDataUrl && (x.name === rawCurNm || x.slot.logoName === rawCurNm || x.slot.logoDataUrl.startsWith('__BUILTIN_')); }) : null;
     var dispNm = matchedShelf ? matchedShelf.name : (rawCurNm === 'fuda_logo_teal' ? '札ロゴ' : (rawCurNm === 'fuda_logo_white' ? '札ロゴ' : (rawCurNm || 'ロゴ')));
-    $('eActiveLogoNameBadge').textContent = '選択中: ' + dispNm.replace(/^[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\uFE0F]+\s*/u, '');
+    $('eActiveLogoNameBadge').textContent = '選択中: ' + currentLogoLabel();
   }
   if($('eLogoPadControls')) $('eLogoPadControls').hidden = !hasPad;
   var isCurBuiltinFuda = !!(S.showLogo && isBuiltinFudaSlot(S));
