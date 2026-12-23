@@ -52,6 +52,13 @@ if base_svg_path.exists():
     base_d = re.sub(r"\s+", " ", bm.group(1)).strip() if bm else ""
     fuda_js += "const FUDA_BASE_PATH_D=" + json.dumps(base_d) + ";"
 
+# 札ロゴの中の文字を差し替える書体データ（fuda_fonts_build.py で作る。6文字ぶんの輪郭だけ）
+fonts_path = here / "fuda_fonts.json"
+if fonts_path.exists():
+    fuda_js += "const FUDA_FONT_DATA=" + fonts_path.read_text(encoding="utf-8").strip() + ";"
+else:
+    fuda_js += "const FUDA_FONT_DATA=null;"
+
 body = (
     tpl.replace("/*__LIB__*/", lib_js)
     .replace("/*__EMBLEM__*/", emblem_js)

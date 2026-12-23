@@ -1017,6 +1017,10 @@ html.ui-easy .u-main-tabs button[aria-selected="true"]{background:transparent !i
           <button type="button" data-lang="90" style="padding:4px 2px">+90°</button>
           <button type="button" data-lang="180" style="padding:4px 2px">180°</button>
         </div>
+        <div id="eFudaFontBox" hidden>
+          <div class="e-sublbl" style="margin-top:6px"><span>札の文字（仲羽田・青年会）の書体</span></div>
+          <div class="e-chips" id="eFudaFontBtns" style="grid-template-columns:repeat(3,1fr)"></div>
+        </div>
         <!-- 作ったロゴを生地に入れる・同じロゴを複製・複数配置＆総柄コントロール -->
         <div class="e-subbox" id="eLogoDupAndPlaceBox" style="gap:6px">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;flex-wrap:wrap">
@@ -3030,7 +3034,8 @@ html.ui-easy .u-main-tabs button[aria-selected="true"]{background:transparent !i
 // ★ 左右の横揺れ線（x = -26.52 .. 572.91）が viewBox (0..538) で見切れないよう拡張 viewBox を使用
 const FUDA_VB_X = -36, FUDA_VB_Y = 0, FUDA_VB_W = 616, FUDA_VB_H = 566.93;
 let FUDA_ACTIVE_PATH_D = (typeof FUDA_BASE_PATH_D !== 'undefined' && FUDA_BASE_PATH_D) ? FUDA_BASE_PATH_D : ((typeof FUDA_LOGO_PATH_D !== 'undefined' && FUDA_LOGO_PATH_D) ? FUDA_LOGO_PATH_D : '');
-const FUDA_PLACE_PATH_D = (typeof FUDA_LOGO_PATH_D !== 'undefined' && FUDA_LOGO_PATH_D) ? FUDA_LOGO_PATH_D : FUDA_ACTIVE_PATH_D;
+const FUDA_PLACE_PATH_D_ORIG = (typeof FUDA_LOGO_PATH_D !== 'undefined' && FUDA_LOGO_PATH_D) ? FUDA_LOGO_PATH_D : FUDA_ACTIVE_PATH_D;
+let FUDA_PLACE_PATH_D = FUDA_PLACE_PATH_D_ORIG; // 札の文字の書体を替えると、文字の部分だけ差し替えたものになる
 const FUDA_PLACE_VIEWBOX = `${FUDA_VB_X} ${FUDA_VB_Y} ${FUDA_VB_W} ${FUDA_VB_H}`;
 function buildFudaLogoSvgDataUrl(fillHex){
   if(!FUDA_PLACE_PATH_D) return '';
@@ -3719,9 +3724,11 @@ function computeClockwiseConvexHull(points){
   if(a2 < 0) hull.reverse();
   return hull;
 }
-(function buildFudaSolidSilhouetteData(){
-  if(!FUDA_PLACE_PATH_D) return;
-  const rawSubs = FUDA_PLACE_PATH_D.split(/(?=M)/).map(s => s.trim()).filter(Boolean);
+// over: 書体を替えたときの文字の形 { holes:[点の列…], islands:[点の列…] }。なければ、もとの彫り文字を札の絵から見分けて使う
+function buildFudaSolidSilhouetteData(over){
+  if(!FUDA_PLACE_PATH_D_ORIG) return;
+  const rawSubs = FUDA_PLACE_PATH_D_ORIG.split(/(?=M)/).map(s => s.trim()).filter(Boolean);
+  const keepSubs = []; // 文字以外の部品（書体を替えた札の絵を組み立てるのに使う）
   const posSubs = [];
   const posPolys = [];
   const posNoWobbleSubs = [];
@@ -3753,6 +3760,10 @@ function computeClockwiseConvexHull(points){
       if(p1[1] < minY) minY = p1[1];
       if(p1[1] > maxY) maxY = p1[1];
     }
+    const isTextIsland = area2 > 0 && minY >= 185 && area2 < 4000;
+    const isTextHole = !(area2 > 0) && !(minX < 15 || maxX < 70 || maxX > 535 || minX > 485) && minY >= 165 && area2 < -4000;
+    if(!isTextIsland && !isTextHole) keepSubs.push(sp);
+    if(over && (isTextIsland || isTextHole)) continue;
     if(area2 > 0){
       posSubs.push(sp);
       posPolys.push(pts);
@@ -3807,6 +3818,24 @@ function computeClockwiseConvexHull(points){
       wobbleHullPolys.push(hullR);
     }
   }
+  if(over){
+    const area2Of = q => { let a = 0; for(let i = 0, n = q.length; i < n; i++){ const p1 = q[i], p2 = q[(i + 1) % n]; a += p1[0] * p2[1] - p2[0] * p1[1]; } return a; };
+    const placeSubs = keepSubs.slice();
+    over.holes.forEach(q => {
+      const pos = area2Of(q) > 0 ? q : q.slice().reverse();
+      textHoleSubs.push(ptsToSvgSubpathD(pos)); textHolePolys.push(pos);
+      placeSubs.push(ptsToSvgSubpathD(pos.slice().reverse())); // 札の絵の中では逆回りにして、文字の形に抜く
+    });
+    over.islands.forEach(q => {
+      const pos = area2Of(q) > 0 ? q : q.slice().reverse();
+      const d = ptsToSvgSubpathD(pos);
+      textIslandSubs.push(d); textIslandPolys.push(pos); posSubs.push(d); posPolys.push(pos); posNoWobbleSubs.push(d); posNoWobblePolys.push(pos);
+      placeSubs.push(d);
+    });
+    FUDA_PLACE_PATH_D = placeSubs.join(' ');
+  }else{
+    FUDA_PLACE_PATH_D = FUDA_PLACE_PATH_D_ORIG;
+  }
   const toNorm = polys => polys.map(pts => pts.map(([x, y]) => [(x - FUDA_VB_X) / FUDA_VB_W, (y - FUDA_VB_Y) / FUDA_VB_H]));
   FUDA_SOLID_SIL_PATH_D = posSubs.join(' ');
   FUDA_SOLID_SIL_POLYS = posPolys;
@@ -3835,7 +3864,41 @@ function computeClockwiseConvexHull(points){
     try{ if(FUDA_SIDE_FRAME_PATH_D) FUDA_SIDE_FRAME_PATH2D = new Path2D(FUDA_SIDE_FRAME_PATH_D); }catch(e){}
     try{ if(FUDA_SIDE_STRIPES_PATH_D) FUDA_SIDE_STRIPES_PATH2D = new Path2D(FUDA_SIDE_STRIPES_PATH_D); }catch(e){}
   }
-})();
+}
+buildFudaSolidSilhouetteData(null);
+
+// 札の中の文字「仲羽田」「青年会」の書体。'orig' はもとの彫り文字。ほかは FUDA_FONT_DATA の書体の輪郭を、もとの文字の位置・大きさ・傾きに合わせて置く
+let FUDA_FONT_ACTIVE = 'orig';
+function fudaFontList(){
+  const d = (typeof FUDA_FONT_DATA !== 'undefined') ? FUDA_FONT_DATA : null;
+  return [{ id: 'orig', label: 'もとの文字' }].concat(d && Array.isArray(d.fonts) ? d.fonts.map(f => ({ id: f.id, label: f.label })) : []);
+}
+function applyFudaFont(id){
+  const d = (typeof FUDA_FONT_DATA !== 'undefined') ? FUDA_FONT_DATA : null;
+  const font = (d && id && id !== 'orig') ? d.fonts.find(f => f.id === id) : null;
+  const want = font ? font.id : 'orig';
+  if(want === FUDA_FONT_ACTIVE) return false;
+  let over = null;
+  if(font){
+    over = { holes: [], islands: [] };
+    d.layout.forEach(L => {
+      const g = font.g[L.ch];
+      if(!g) return;
+      // もとの文字が入っていた枠に、縦横の比を保ったまま収める
+      const sc = Math.min(L.w / Math.max(1, g.w), L.h / Math.max(1, g.h));
+      const r = L.rot * Math.PI / 180, co = Math.cos(r), si = Math.sin(r);
+      const place = flat => { const q = []; for(let i = 0; i + 1 < flat.length; i += 2) q.push([L.x + (flat[i] * co - flat[i + 1] * si) * sc, L.y + (flat[i] * si + flat[i + 1] * co) * sc]); return q; };
+      g.o.forEach(c => { const q = place(c); if(q.length >= 3) over.holes.push(q); });
+      g.i.forEach(c => { const q = place(c); if(q.length >= 3) over.islands.push(q); });
+    });
+  }
+  const oldUrls = [FUDA_LOGO_TEAL_URL, FUDA_LOGO_WHITE_URL];
+  buildFudaSolidSilhouetteData(over);
+  FUDA_LOGO_TEAL_URL = buildFudaLogoSvgDataUrl('#00A3AF');
+  FUDA_LOGO_WHITE_URL = buildFudaLogoSvgDataUrl('#FFFFFF');
+  FUDA_FONT_ACTIVE = want;
+  return oldUrls; // 古い書体で作った絵の控えは、呼んだ側（syncFudaFont）で捨てる
+}
 function getFudaSolidSilhouettePolys(hideWobble){
   return hideWobble && FUDA_SOLID_SIL_NOWOBBLE_NORM_POLYS.length ? FUDA_SOLID_SIL_NOWOBBLE_NORM_POLYS : FUDA_SOLID_SIL_NORM_POLYS;
 }
@@ -3896,7 +3959,7 @@ const DEF={
   logoFlipH:false, logoFlipV:false, logoAutoTrim:false,
   logoMono:false, logoColor:'#ffffff', logoTextColor:'#ffffff', logoTextColorMode:'auto',
   logoShakeColorMode:'normal', // 'normal' (標準) | 'invert_wobble' (左右揺れ線逆色) | 'invert_side' (側面斜線逆色) | 'invert_both' (両方逆色)
-  logoGapExpandMm:0, fudaSideStripeMode:'stripe', fudaHideWobble:false,
+  logoGapExpandMm:0, fudaSideStripeMode:'stripe', fudaHideWobble:false, fudaFont:'orig',
   logoOutlineMm:0, logoOutlineColor:'#ffffff', logoMaskShape:'none',
   logoPadMode:'none', logoPadColor:'#046e7e', logoPadColorMode:'bg',
   logoPadMarginMm:6, logoPadCornerMm:6, logoPadStrokeMm:0, logoPadStrokeColor:'#ffffff',
@@ -13796,6 +13859,7 @@ function drawDaboZoneGuideOverlayMm(x){
 }
 
 function draw(){
+  syncFudaFont();
   inkSchedule();
   // 統計・ステータス更新（どの表示モードでも常に最新化）
   $('s-size').textContent=(S.W/10)+'×'+(S.H/10);
@@ -15569,7 +15633,20 @@ function syncUI(){
 }
 
 let timer=null;
+// 札の文字の書体を、設定（S.fudaFont）に合わせる。元に戻す・保存の呼び出し・共有作品の表示でも、ここを通って切り替わる
+function syncFudaFont(){
+  const oldUrls = applyFudaFont(S.fudaFont || 'orig');
+  if(!oldUrls) return;
+  // 古い書体で作った絵の控えを捨てる
+  oldUrls.concat(['__BUILTIN_FUDA_TEAL__', '__BUILTIN_FUDA_WHITE__']).forEach(k => RAW_LOGO_MAP.delete(k));
+  PROC_LOGO_KEY = ''; PROC_LOGO_MAP.clear();
+  LOGO_TRACE_CACHE.clear();
+  _3D_TEX_CACHE = null; _3D_TEX_CACHE_KEY = '';
+  if(S.logoDataUrl) ensureLogoLoaded(S.logoDataUrl);
+  (S.logoSlots || []).forEach(sl => { if(sl && sl.logoDataUrl) ensureLogoLoaded(sl.logoDataUrl, true); });
+}
 function update(relayout){
+  syncFudaFont();
   if(S.showLogo) syncActiveSlotFromS();
   persist(); syncUI();
   if(typeof pmRenderA === 'function' && typeof PM_A !== 'undefined' && PM_A) pmRenderA();
@@ -19405,6 +19482,20 @@ function easyRenderImpl(){
   }
   if($('eLogoAnglePresets')){
     $('eLogoAnglePresets').hidden = !S.showLogo;
+  if($('eFudaFontBox')){
+    // 置いてある札ロゴがあるときだけ出す（今選んでいるもの、または並べたものの中に札ロゴがある）
+    var anyFuda = !!S.showLogo && (isBuiltinFudaSlot(S) || (S.logoSlots || []).some(function(sl){ return sl && isBuiltinFudaSlot(sl) && !/^fudatowel_/.test(sl.logoName || ''); }));
+    $('eFudaFontBox').hidden = !anyFuda;
+    var fb = $('eFudaFontBtns');
+    if(fb && !fb.childElementCount){
+      fudaFontList().forEach(function(f){
+        var b = document.createElement('button'); b.type = 'button'; b.dataset.eff = f.id; b.textContent = f.label;
+        b.addEventListener('click', function(){ S.fudaFont = f.id; update(false); });
+        fb.appendChild(b);
+      });
+    }
+    if(fb) fb.querySelectorAll('button').forEach(function(b){ b.setAttribute('aria-pressed', String((S.fudaFont || 'orig') === b.dataset.eff)); });
+  }
     $('eLogoAnglePresets').querySelectorAll('button').forEach(function(b){
       var hasLAng = b.dataset.lang !== undefined;
       b.setAttribute('aria-pressed', String(hasLAng && Math.abs(parseFloat(b.dataset.lang) - (S.logoAngle || 0)) < 0.5));
@@ -20662,6 +20753,7 @@ function easyRenderImpl(){
       ['fabric', 'あられの粒のフチ取り（太さ・色）', 'eArareEdgeInColor', '縁 フチ ふち へり 縁どり フチ取り 周り枠 うしろ抜き 抜き 粒 太さ 色 あられ ふちどり'],
       ['fabric', 'あられ柄のまわりを囲む枠', 'eArareFrameCard', '外周枠 外枠 枠 一重 二重 角丸 隅切り わく'],
       ['color', '柄（仲羽田）のフチ取り', 'eKakuOutlineBox', '縁 フチ ふち 袋文字 縁どり フチ取り 柄 仲羽田 太さ ふちどり'],
+      ['logo', '札の文字（仲羽田・青年会）の書体', 'eFudaFontBox', 'フォント 書体 文字 字体 ゴシック 明朝 筆 ふぉんと しょたい 札の文字'],
       ['color', '札・紋・画像のフチ取り', 'eLogoOutlineBox', '縁 フチ ふち 袋文字 縁どり フチ取り 外フチ 太さ ふちどり'],
       ['fabric', '寸法を mm で自由に決める', 'sec-size', 'サイズ ミリ 自由'],
       ['fabric', 'タオルの枠・会名の入る枠', 'sec-towel', '今治 祭りタオル マフラー 座布団 外周枠 名入れ わく'],
