@@ -750,6 +750,11 @@ html.ui-easy .u-main-tabs button[aria-selected="true"]{background:transparent !i
         <div class="e-chips small c-ref" id="eBgChips"><button type="button" data-ebgc="#ffffff">白</button><button type="button" data-ebgc="@logo"><em class="lg-nm">札・紋・画像</em>と同じ</button><button type="button" data-ebgc="@dot">あられと同じ</button></div>
         <div id="eFgRows"><div class="c-row"><span>柄（仲羽田）の色</span><label>ほかの色 <input type="color" id="eFg"></label></div>
         <div class="e-chips small c-ref" id="eFgChips"><button type="button" data-efgc="#ffffff">白</button><button type="button" data-efgc="@logo"><em class="lg-nm">札・紋・画像</em>と同じ</button><button type="button" data-efgc="@dot">あられと同じ</button></div>
+        <div id="eKakuOutlineBox" style="display:flex;flex-direction:column;gap:6px">
+          <div class="c-row"><span>柄のフチ取り</span><label>ほかの色 <input type="color" id="eKakuOutlineCol" value="#046e7e" aria-label="柄のフチ取りの色"></label></div>
+          <div class="e-chips small c-ref" id="eKakuOutlineBtns"><button type="button" data-eko="none">フチなし</button><button type="button" data-eko="#ffffff">白</button><button type="button" data-eko="@bg">生地と同じ</button><button type="button" data-eko="@logo"><em class="lg-nm">札・紋・画像</em>と同じ</button><button type="button" data-eko="@dot">あられと同じ</button></div>
+          <div class="e-range" data-for="kakuOutlineMm"><span>フチの太さ</span><input type="range" min="0" max="6" step="0.2"><b></b></div>
+        </div>
         </div>
         <label style="display:none"><input type="color" id="eDotCol"></label><label hidden><input type="color" id="eFudaCol"></label>
         <div class="e-subbox" id="eArareColorBox">
@@ -1400,6 +1405,11 @@ html.ui-easy .u-main-tabs button[aria-selected="true"]{background:transparent !i
           <label for="knockoutMm" style="font-size:11.5px">前面のフチ抜き幅</label>
           <input type="range" id="knockoutMm" min="0" max="8" step="0.2" value="0">
           <output for="knockoutMm" id="knockoutMm-o" style="font-size:11.5px">0 mm</output>
+        </div>
+        <div class="row" style="grid-template-columns:108px minmax(0,1fr) 56px" title="柄（仲羽田）のまわりに、選んだ色のフチを付けます">
+          <label for="kakuOutlineMm" style="font-size:11.5px">柄のフチ取り</label>
+          <input type="range" id="kakuOutlineMm" min="0" max="6" step="0.2" value="0">
+          <output for="kakuOutlineMm" id="kakuOutlineMm-o" style="font-size:11.5px">0 mm</output>
         </div>
       </div>
       <div class="chips" id="quickStyles" style="margin-top:2px">
@@ -3846,6 +3856,7 @@ const DEF={
   pattern3dMode:'none', // 'none' | 'extrude' | 'gold_block'
   pattern3dDepthMm:2.2,
   layerOrder:'kakuFront', // 'kakuFront' (仲羽田が前) | 'arareFront' (大小あられが前)
+  kakuOutlineMm:0, kakuOutlineColor:'#046e7e', // 柄（仲羽田）のフチ取り（袋文字風）幅 mm と色
   knockoutMm:0, // 前面レイヤーのフチ抜き（地色縁取り）幅 mm
   W:350, H:900,
   bgColor:'#046e7e', kakuColor:'#ffffff', dotColor:'#ffffff', showBg:true,
@@ -9729,8 +9740,8 @@ function renderArbitraryTenuguiCanvas(st, includeOverlays, pxPerMm, patScaleMul)
   };
   const drawKaku = (isFront) => {
     if((!polys || polys.length === 0) && (!spotPolys || spotPolys.length === 0)) return;
-    if(isFront && ko > 0){
-      x.save(); x.strokeStyle = cfg.bgColor; x.lineWidth = ko * 2; x.lineJoin = 'round'; x.lineCap = 'round';
+    for(const ks of kakuStrokes(cfg, isFront, ko)){
+      x.save(); x.strokeStyle = ks[1]; x.lineWidth = ks[0] * 2; x.lineJoin = 'round'; x.lineCap = 'round';
       x.beginPath();
       for(const poly of polys){ x.moveTo(poly[0][0],poly[0][1]); for(let i=1;i<poly.length;i++) x.lineTo(poly[i][0],poly[i][1]); x.closePath(); }
       if(spotPolys){ for(const poly of spotPolys){ x.moveTo(poly[0][0],poly[0][1]); for(let i=1;i<poly.length;i++) x.lineTo(poly[i][0],poly[i][1]); x.closePath(); } }
@@ -9969,8 +9980,8 @@ function createVectorStripDescriptor(st, patScaleMul, rotMode, solidOnly){
     };
     const drawKakuVec = (isFront) => {
       if(!kakuPath && !kakuSpotPath) return;
-      if(isFront && ko > 0){
-        x.save(); x.strokeStyle = cfg.bgColor; x.lineWidth = ko * 2; x.lineJoin = 'round'; x.lineCap = 'round';
+      for(const ks of kakuStrokes(cfg, isFront, ko)){
+        x.save(); x.strokeStyle = ks[1]; x.lineWidth = ks[0] * 2; x.lineJoin = 'round'; x.lineCap = 'round';
         if(kakuPath) x.stroke(kakuPath);
         if(kakuSpotPath) x.stroke(kakuSpotPath);
         x.restore();
@@ -11982,7 +11993,7 @@ function build3dGarmentTextures(partMap, bodyCfg, bodyVec){
   const key = [
     bodyCfg.mode, bodyCfg.W, bodyCfg.H, bodyCfg.bgColor, bodyCfg.kakuColor, bodyCfg.dotColor,
     bodyCfg.kakuMotif, bodyCfg.seinenSpotMode, bodyCfg.seinenSpotColor, bodyCfg.seinenSpotX, bodyCfg.seinenSpotY,
-    bodyCfg.kakuSize, bodyCfg.kakuScale, bodyCfg.kakuDensity, bodyCfg.kakuWeight, bodyCfg.kakuAngle,
+    bodyCfg.kakuSize, bodyCfg.kakuScale, bodyCfg.kakuDensity, bodyCfg.kakuWeight, bodyCfg.kakuAngle, bodyCfg.kakuOutlineMm, bodyCfg.kakuOutlineColor,
     bodyCfg.count, bodyCfg.scale, bodyCfg.shape, bodyCfg.ararePadMode, bodyCfg.ararePadMarginMm, bodyCfg.ararePadStrokeMm,
     bodyCfg.pattern3dMode, bodyCfg.pattern3dDepthMm,
     S.showLogo, S.logoDataUrl, S.logoName, S.logoColor, S.logoMono, S.logoTextColor, S.logoTextColorMode, S.logoShakeColorMode,
@@ -13896,10 +13907,10 @@ function draw(){
 
   const drawKakuLayer = (isFront) => {
     if(KAKU_POLYS.length === 0 && KAKU_SPOT_POLYS.length === 0) return;
-    if(isFront && ko > 0){
+    for(const ks of kakuStrokes(S, isFront, ko)){
       x.save();
-      x.strokeStyle = S.bgColor;
-      x.lineWidth = ko * 2;
+      x.strokeStyle = ks[1];
+      x.lineWidth = ks[0] * 2;
       x.lineJoin = 'round';
       x.lineCap = 'round';
       x.beginPath();
@@ -14080,8 +14091,8 @@ function svgText(){
   const buildKakuSvg=(isFront)=>{
     if(KAKU_POLYS.length===0 && KAKU_SPOT_POLYS.length===0) return '';
     let g='';
-    if(isFront && ko>0){
-      g+='<g id="HanedaNaka_Knockout" fill="none" stroke="'+S.bgColor+'" stroke-width="'+f2(ko*2)+'" stroke-linejoin="round" stroke-linecap="round">\n';
+    for(const ks of kakuStrokes(S, isFront, ko)){
+      g+='<g id="'+ks[2]+'" fill="none" stroke="'+ks[1]+'" stroke-width="'+f2(ks[0]*2)+'" stroke-linejoin="round" stroke-linecap="round">\n';
       for(const poly of KAKU_POLYS){
         let d='M'+f2(poly[0][0])+','+f2(poly[0][1]);
         for(let i=1;i<poly.length;i++) d+='L'+f2(poly[i][0])+','+f2(poly[i][1]);
@@ -14213,6 +14224,13 @@ function pushAiFillColor(L, hex, useRgb){
   L.push(hexCmyk(hex).join(' ') + ' k');
   if(useRgb) L.push(hexRgb01(hex).join(' ') + ' Xa');
 }
+// 柄（仲羽田）の下に引く線：[太さmm, 色, 名前]。前面のフチ抜き（地色）と、フチ取り（指定色）。両方あるときはフチ抜きを外側へ広げる
+function kakuStrokes(cfg, isFront, ko){
+  const ol = (cfg.kakuOutlineMm > 0) ? cfg.kakuOutlineMm : 0, out = [];
+  if(isFront && ko > 0) out.push([ko + ol, cfg.bgColor, 'HanedaNaka_Knockout']);
+  if(ol > 0) out.push([ol, cfg.kakuOutlineColor || '#046e7e', 'HanedaNaka_Outline']);
+  return out;
+}
 function pushAiStrokeColor(L, hex, useRgb){
   L.push(hexCmyk(hex).join(' ') + ' K');
   if(useRgb) L.push(hexRgb01(hex).join(' ') + ' XA');
@@ -14327,9 +14345,9 @@ function aiText(){
   const writeKakuLayer = (isFront) => {
     if(KAKU_POLYS.length === 0 && KAKU_SPOT_POLYS.length === 0) return;
     L.push('%AI5_BeginLayer','1 1 1 1 0 0 2 79 200 120 Lb','(HanedaNaka_Kakuji) Ln','0 A','0 O');
-    if(isFront && koPt > 0){
-      pushAiStrokeColor(L, S.bgColor, useRgb);
-      L.push('0 i 1 J 1 j '+koPt.toFixed(3)+' w 4 M []0 d');
+    for(const ks of kakuStrokes(S, isFront, koPt / (2 * MM))){
+      pushAiStrokeColor(L, ks[1], useRgb);
+      L.push('0 i 1 J 1 j '+(ks[0] * 2 * MM).toFixed(3)+' w 4 M []0 d');
       for(const poly of KAKU_POLYS){
         L.push(P(poly[0][0],poly[0][1])+' m');
         for(let i=1;i<poly.length;i++) L.push(P(poly[i][0],poly[i][1])+' L');
@@ -14695,8 +14713,8 @@ function saveHighResPng(){
   };
   const drawKakuPng = (isFront) => {
     if(KAKU_POLYS.length === 0 && KAKU_SPOT_POLYS.length === 0) return;
-    if(isFront && ko > 0){
-      x.save(); x.strokeStyle=S.bgColor; x.lineWidth=ko*2; x.lineJoin='round'; x.lineCap='round'; x.beginPath();
+    for(const ks of kakuStrokes(S, isFront, ko)){
+      x.save(); x.strokeStyle=ks[1]; x.lineWidth=ks[0]*2; x.lineJoin='round'; x.lineCap='round'; x.beginPath();
       for(const poly of KAKU_POLYS){x.moveTo(poly[0][0],poly[0][1]);for(let i=1;i<poly.length;i++)x.lineTo(poly[i][0],poly[i][1]);x.closePath();}
       for(const poly of KAKU_SPOT_POLYS){x.moveTo(poly[0][0],poly[0][1]);for(let i=1;i<poly.length;i++)x.lineTo(poly[i][0],poly[i][1]);x.closePath();}
       x.stroke(); x.restore();
@@ -15205,7 +15223,7 @@ renderPresetList();
 
 /* ---- UI wiring ---- */
 const ranges={
-  knockoutMm:v=>v+' mm',
+  knockoutMm:v=>v+' mm', kakuOutlineMm:v=>v+' mm',
   kakuSize:v=>v+' mm', kakuScale:v=>v+'%', kakuDensity:v=>v+'%', kakuWeight:v=>v+'%',
   kakuInnerGap:v=>v+'%', kakuColGap:v=>(v>0?'+':'')+v+'%', kakuRowGap:v=>(v>0?'+':'')+v+'%',
   kakuAngle:v=>v+'°', kakuOffX:v=>(v>0?'+':'')+v+' mm', kakuOffY:v=>(v>0?'+':'')+v+' mm',
@@ -15522,7 +15540,7 @@ function update(relayout){
 }
 
 const NO_LAYOUT_KEYS = new Set([
-  'knockoutMm','crestSize','crestAngle','crestWeight','crestX','crestY',
+  'knockoutMm','kakuOutlineMm','crestSize','crestAngle','crestWeight','crestX','crestY',
   'logoThreshold','logoSoftness','logoDilate','logoContrast','logoOpacity','logoOutlineMm',
   'logoSize','logoGapExpandMm','logoAngle','logoX','logoY','logoPadMarginMm','logoPadCornerMm','logoPadStrokeMm','logo3dDepthMm',
   'logoRepeatGapX','logoRepeatGapY','logoRepeatGridAngle','logoRepeatAngleVar','logoRepeatSizeVar',
@@ -18500,6 +18518,7 @@ function collectInkColors(){
   }
   if(KAKU_POLYS.length > 0 || KAKU_SPOT_POLYS.length > 0){
     if(!arareFront && ko > 0) add(solid, bg, '文字のフチ抜き');
+    if(S.kakuOutlineMm > 0) add(solid, S.kakuOutlineColor || '#046e7e', '柄のフチ取り');
     if(KAKU_POLYS.length > 0) add(solid, S.kakuColor, '仲羽田');
     if(KAKU_SPOT_POLYS.length > 0) add(solid, (S.seinenSpotMode && S.seinenSpotMode !== 'same') ? (S.seinenSpotColor || '#fbbf24') : S.kakuColor, '青年会');
   }
@@ -18991,6 +19010,12 @@ function easyRenderImpl(){
   if($('eStep5FudaStrokeCol') && document.activeElement !== $('eStep5FudaStrokeCol')){
     $('eStep5FudaStrokeCol').value = eLow(S.logoPadStrokeColor || '#ffffff');
   }
+  var hasKo = S.kakuOutlineMm > 0, koHex = eLow(S.kakuOutlineColor || '#046e7e');
+  if($('eKakuOutlineCol') && document.activeElement !== $('eKakuOutlineCol')) $('eKakuOutlineCol').value = koHex;
+  if($('eKakuOutlineBtns')) $('eKakuOutlineBtns').querySelectorAll('button').forEach(function(b){
+    var v = eLow(colorRef(b.dataset.eko));
+    b.setAttribute('aria-pressed', String(v === 'none' ? !hasKo : (hasKo && v === koHex)));
+  });
   var hasOl = !!(S.showLogo && S.logoOutlineMm > 0), olHex = eLow(S.logoOutlineColor || '#ffffff');
   if($('eLogoOutlineCol') && document.activeElement !== $('eLogoOutlineCol')) $('eLogoOutlineCol').value = olHex;
   if($('eLogoOutlineBtns')) $('eLogoOutlineBtns').querySelectorAll('button').forEach(function(b){
@@ -19088,7 +19113,7 @@ function easyRenderImpl(){
   document.querySelectorAll('.c-ref').forEach(function(box){
     var hit = false;
     box.querySelectorAll('button').forEach(function(b){
-      var ref = b.dataset.ebgc || b.dataset.efgc || b.dataset.edot || b.dataset.eapc || b.dataset.eapsc || b.dataset.efcol || b.dataset.eftxt || b.dataset.epc || b.dataset.epsc || b.dataset.elo || '';
+      var ref = b.dataset.ebgc || b.dataset.efgc || b.dataset.edot || b.dataset.eapc || b.dataset.eapsc || b.dataset.efcol || b.dataset.eftxt || b.dataset.epc || b.dataset.epsc || b.dataset.elo || b.dataset.eko || '';
       b.hidden = (ref === '@dot' && !arare) || (/^@logo/.test(ref) && !S.showLogo) || (/^@logo\d/.test(ref) && (!logoColors()[+ref.slice(5) - 1] || eLow(colorRef(ref)) === '#ffffff')) || (ref === '@fg' && (!kaku || eLow(S.kakuColor || '#ffffff') === '#ffffff')) || (ref === 'orig' && (isBuiltinFudaSlot(S) || isStockLogoUrl(S.logoDataUrl)));
       if(!b.hidden && (ref.charAt(0) === '@' || ref === 'bg')){ /* 押すとどの色になるかを丸で見せる */
         var dt = b.querySelector('i') || b.insertBefore(document.createElement('i'), b.firstChild);
@@ -19098,6 +19123,12 @@ function easyRenderImpl(){
       if(b.getAttribute('aria-pressed') === 'true'){ if(hit) b.setAttribute('aria-pressed', 'false'); hit = true; }
     });
   });
+  if($('eKakuOutlineBtns')){
+    var kBody = eLow(S.kakuColor || '#ffffff');
+    $('eKakuOutlineBtns').querySelectorAll('button').forEach(function(b){
+      if(b.dataset.eko !== 'none' && !b.hidden && eLow(colorRef(b.dataset.eko)) === kBody && b.getAttribute('aria-pressed') !== 'true') b.hidden = true;
+    });
+  }
   // フチ取りの色が本体と同じだと塗りつぶれて形が消えるので、その色のボタンは出さない
   if($('eLogoOutlineBtns') && S.showLogo){
     var bodyHex = eLow(logoColors()[0] || '');
@@ -19130,6 +19161,7 @@ function easyRenderImpl(){
     logoPadMarginMm: function(v){ return v + 'mm'; },
     logoPadStrokeMm: function(v){ return v + 'mm'; },
     logoOutlineMm: function(v){ return v + 'mm'; },
+    kakuOutlineMm: function(v){ return v + 'mm'; },
     logo3dDepthMm: function(v){ return v + 'mm'; }
   };
   var isLogoScattered = !!(S.showLogo && S.logoRepeatMode && S.logoRepeatMode !== 'none');
@@ -19152,6 +19184,7 @@ function easyRenderImpl(){
     logoPadMarginMm: hasPad,
     logoPadStrokeMm: hasPad,
     logoOutlineMm: !!(S.showLogo && S.logoOutlineMm > 0),
+    kakuOutlineMm: (mode !== 'arare') && S.kakuOutlineMm > 0,
     logo3dDepthMm: !!(S.showLogo && S.logo3dMode && S.logo3dMode !== 'none')
   };
   document.querySelectorAll('#easyPanel .e-range').forEach(function(r){
@@ -19616,6 +19649,16 @@ function easyRenderImpl(){
       update(false);
     });
   }
+  function setKakuOutline(mm, col){
+    if(col) S.kakuOutlineColor = col;
+    S.kakuOutlineMm = mm;
+    update(false);
+  }
+  if($('eKakuOutlineBtns')) $('eKakuOutlineBtns').querySelectorAll('button').forEach(function(b){ b.addEventListener('click', function(){
+    var v = colorRef(b.dataset.eko);
+    if(v === 'none') setKakuOutline(0); else setKakuOutline(S.kakuOutlineMm > 0 ? S.kakuOutlineMm : 1.5, v);
+  }); });
+  if($('eKakuOutlineCol')) $('eKakuOutlineCol').addEventListener('input', function(e){ setKakuOutline(S.kakuOutlineMm > 0 ? S.kakuOutlineMm : 1.5, e.target.value); });
   function setLogoOutline(mm, col){
     if(col) S.logoOutlineColor = col;
     S.logoOutlineMm = mm;
@@ -20499,6 +20542,7 @@ function easyRenderImpl(){
       ['fabric', '柄の角度・大きさ・線の太さ（あられの数・大きさ）', 'eTuneStep', '斜め 回転 向き 細い 太い 拡大 縮小 すき間 間隔 粒 あられ 数 かくど ふとさ ほそい むき せん つぶ'],
       ['fabric', 'あられの粒のフチ取り（太さ・色）', 'eArareEdgeInColor', '縁 フチ ふち へり 縁どり フチ取り 周り枠 うしろ抜き 抜き 粒 太さ 色 あられ ふちどり'],
       ['fabric', 'あられ柄のまわりを囲む枠', 'eArareFrameCard', '外周枠 外枠 枠 一重 二重 角丸 隅切り わく'],
+      ['color', '柄（仲羽田）のフチ取り', 'eKakuOutlineBox', '縁 フチ ふち 袋文字 縁どり フチ取り 柄 仲羽田 太さ ふちどり'],
       ['color', '札・紋・画像のフチ取り', 'eLogoOutlineBox', '縁 フチ ふち 袋文字 縁どり フチ取り 外フチ 太さ ふちどり'],
       ['fabric', '寸法を mm で自由に決める', 'sec-size', 'サイズ ミリ 自由'],
       ['fabric', 'タオルの枠・会名の入る枠', 'sec-towel', '今治 祭りタオル マフラー 座布団 外周枠 名入れ わく'],
