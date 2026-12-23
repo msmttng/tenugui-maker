@@ -816,7 +816,7 @@ html.ui-easy .u-main-tabs button[aria-selected="true"]{background:transparent !i
             <div class="e-chips small" id="eFudaColChips">
               <button type="button" data-efcol="same">仲羽田と同じ</button>
               <button type="button" data-efcol="white">白抜き</button>
-              <button type="button" data-efcol="teal">浅葱</button>
+              <button type="button" data-efcol="teal" hidden style="display:none">柄と同じ</button>
               <button type="button" data-efcol="#046e7e">羽田納戸</button>
               <button type="button" data-efcol="#877028">羽田金</button>
               <button type="button" data-efcol="#b7282e">茜</button>
@@ -1201,7 +1201,7 @@ html.ui-easy .u-main-tabs button[aria-selected="true"]{background:transparent !i
             <button type="button" data-dql="cur_trans">背景透過<small>うしろの柄を透かす</small></button>
             <button type="button" data-dql="cur_opaque">シルエット背景<small>ロゴに沿って柄を隠す</small></button>
             <button type="button" data-dql="white_opaque">白抜き札＋背景あり<small>白札＋シルエット余白</small></button>
-            <button type="button" data-dql="teal_opaque">浅葱札＋背景あり<small>浅葱札＋シルエット余白</small></button>
+            <button type="button" data-dql="teal_opaque" hidden style="display:none">浅葱札＋背景あり<small>浅葱札＋シルエット余白</small></button>
           </div>
           <div class="e-sublbl" style="margin-top:2px"><span>ロゴを出す部位を選ぶ（全枚共通の手ぬぐいに自動逆算）</span></div>
           <div class="e-chips compact-spots" id="eDaboSpotBtns">
@@ -1716,7 +1716,7 @@ html.ui-easy .u-main-tabs button[aria-selected="true"]{background:transparent !i
           <div class="sw" id="fudaLogoSw" style="flex:1"></div>
           <button type="button" class="mini-btn" id="sec3FudaSameKakuBtn" title="仲羽田の文字色と同じ色にします">仲羽田と同色</button>
           <button type="button" class="mini-btn" id="sec3FudaWhiteBtn">白抜き</button>
-          <button type="button" class="mini-btn" id="sec3FudaTealBtn" style="background:#e0f2fe;border-color:#00a3af;color:#007b86;font-weight:700">浅葱</button>
+          <button type="button" class="mini-btn" id="sec3FudaTealBtn" hidden style="display:none">浅葱</button>
         </div>
         <div style="display:grid;gap:6px;margin-top:4px;padding-top:6px;border-top:1px dashed #7dd3fc;font-size:11.5px">
           <!-- ② 札の文字色（仲羽田・青年会） -->
@@ -1820,8 +1820,8 @@ html.ui-easy .u-main-tabs button[aria-selected="true"]{background:transparent !i
       <!-- 📁 ワンクリック・ロゴ登録＆文字打ちクイックバー（チェックを入れる前でも一発で登録・起動可能） -->
       <div class="u-dup" style="display:flex;gap:5px;flex-wrap:wrap;background:#eff6ff;padding:6px 8px;border:1.5px solid #60a5fa;border-radius:7px;align-items:center">
         <button type="button" class="btn" id="quickUploadLogoTopBtn" style="padding:5px 10px;font-size:11.5px;background:#2563eb;border-color:#1d4ed8;color:#fff;font-weight:700" title="パソコン内のロゴ画像（.ai / PDF / PNG / JPG / SVG）を読み込んで手ぬぐい・ダボに配置し、マイ・ロゴ保管棚へ自動登録します">📁 ロゴ画像を登録・読込 (.ai/PDF/PNG/JPG/SVG)</button>
-        <button type="button" class="mini-btn" id="quickUseFudaTealTopBtn" style="background:#00a3af;border-color:#00808a;color:#fff;font-weight:700;padding:5px 8px" title="仲羽田青年会 札ロゴ (fuda_logo_teal.svg / #00A3AF) をワンクリックで配置します">札ロゴ(ティール)</button>
-        <button type="button" class="mini-btn" id="quickUseFudaWhiteTopBtn" style="background:#0f172a;border-color:#334155;color:#fff;font-weight:700;padding:5px 8px" title="仲羽田青年会 札ロゴ (fuda_logo_white.svg / #FFFFFF 白抜き) をワンクリックで配置します">札ロゴ(白抜き)</button>
+        <button type="button" class="mini-btn" id="quickUseFudaTealTopBtn" style="font-weight:700;padding:5px 8px" title="札ロゴを、今の柄の色で置きます">札ロゴ</button>
+        <button type="button" class="mini-btn" id="quickUseFudaWhiteTopBtn" hidden style="display:none" title="">札ロゴ(白抜き)</button>
         <a href="golden_logos.html" class="mini-btn" style="background:linear-gradient(135deg,#d97706,#92400e);border-color:#f59e0b;color:#fff;font-weight:700;padding:5px 8px;text-decoration:none" title="横向き大漁旗3選・波揺れ6選・黄金比6選（計15選）の一覧ページを開きます">黄金律ロゴ15選 ↗</a>
         <button type="button" class="mini-btn" id="quickOpenLogoShelfBtn" style="background:#fff;border-color:#3b82f6;color:#1d4ed8;font-weight:700;padding:5px 8px" title="登録済みのロゴ保管棚とロゴ設定パネルを開きます">登録ロゴ保管棚・設定を開く</button>
         <button type="button" class="mini-btn" id="openDirectDaboTextFromPanelBtn" style="background:#0284c7;color:#fff;border-color:#0369a1;font-weight:700;padding:5px 8px;margin-left:auto">ダボに直接文字を打つ →</button>
@@ -1876,8 +1876,8 @@ html.ui-easy .u-main-tabs button[aria-selected="true"]{background:transparent !i
         <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap">
           <b style="font-size:12px">② ロゴ画像登録・編集（.ai / PDF / PNG / JPG / SVG）</b>
           <div style="display:flex;gap:4px;flex-wrap:wrap">
-            <button type="button" class="mini-btn" id="useFudaLogoTealPresetBtn" style="background:#00a3af;border-color:#00808a;color:#ffffff;font-weight:700" title="fuda_logo_teal.svg (仲羽田青年会 札ロゴ ティール #00A3AF) を配置">札ロゴ(ティール)</button>
-            <button type="button" class="mini-btn" id="useFudaLogoWhitePresetBtn" style="background:#0f172a;border-color:#334155;color:#ffffff;font-weight:700" title="fuda_logo_white.svg (仲羽田青年会 札ロゴ 白抜き #FFFFFF) を配置">札ロゴ(白抜き)</button>
+            <button type="button" class="mini-btn" id="useFudaLogoTealPresetBtn" style="font-weight:700" title="札ロゴを、今の柄の色で置きます">札ロゴ</button>
+            <button type="button" class="mini-btn" id="useFudaLogoWhitePresetBtn" hidden style="display:none" title="">札ロゴ(白抜き)</button>
             <button type="button" class="mini-btn" id="useHantenLogoPresetBtn" style="background:#fef3c7;border-color:#f59e0b;color:#78350f;font-weight:700">仲羽半纏ロゴ</button>
             <button type="button" class="btn" id="uploadLogoBtn" style="padding:4px 9px;font-size:11.5px;background:#2563eb;border-color:#1d4ed8">📁 ロゴファイル読込・登録 (.ai/画像/SVG・複数可)</button>
             <button type="button" class="mini-btn del" id="deleteActiveLogoSlotBtn" style="font-weight:700" title="現在選択しているロゴをキャンバスから消します">消す</button>
@@ -2849,10 +2849,10 @@ html.ui-easy .u-main-tabs button[aria-selected="true"]{background:transparent !i
           <button type="button" id="stageTopUploadLogoBtn" style="background:#ffffff;color:#0f172a;border:1px solid #cbd5e1;border-radius:999px;padding:6px 13px;font:inherit;font-size:11.5px;font-weight:700;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.15);display:inline-flex;align-items:center;gap:5px" title="パソコン内のロゴ画像（.ai / PDF / PNG / JPG / SVG）を読み込んで登録・配置します">
             <span>ロゴ画像読込 (.ai/画像)</span>
           </button>
-          <button type="button" id="stageTopFudaTealBtn" style="background:#ffffff;color:#0f172a;border:1px solid #cbd5e1;border-radius:999px;padding:6px 12px;font:inherit;font-size:11.5px;font-weight:700;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.15);display:inline-flex;align-items:center;gap:4px" title="fuda_logo_teal.svg（仲羽田青年会 札ロゴ ティール #00A3AF）を配置します">
-            <span>札ロゴ(浅葱)</span>
+          <button type="button" id="stageTopFudaTealBtn" style="background:#ffffff;color:#0f172a;border:1px solid #cbd5e1;border-radius:999px;padding:6px 12px;font:inherit;font-size:11.5px;font-weight:700;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.15);display:inline-flex;align-items:center;gap:4px" title="札ロゴを、今の柄の色で置きます">
+            <span>札ロゴ</span>
           </button>
-          <button type="button" id="stageTopFudaWhiteBtn" style="background:#ffffff;color:#0f172a;border:1px solid #cbd5e1;border-radius:999px;padding:6px 12px;font:inherit;font-size:11.5px;font-weight:700;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.15);display:inline-flex;align-items:center;gap:4px" title="fuda_logo_white.svg（仲羽田青年会 札ロゴ 白抜き #FFFFFF）を配置します">
+          <button type="button" id="stageTopFudaWhiteBtn" hidden style="display:none;background:#ffffff;color:#0f172a;border:1px solid #cbd5e1;border-radius:999px;padding:6px 12px;font:inherit;font-size:11.5px;font-weight:700;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.15);display:inline-flex;align-items:center;gap:4px" title="fuda_logo_white.svg（仲羽田青年会 札ロゴ 白抜き #FFFFFF）を配置します">
             <span>札ロゴ(白抜き)</span>
           </button>
           <span id="stageDirectReflectionBadge" hidden style="background:rgba(15,23,42,.88);color:#f8fafc;border:1px solid #64748b;border-radius:999px;padding:4px 11px;font-size:11px;font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.3)"></span>
@@ -15996,18 +15996,18 @@ if($('quickOpenLogoShelfBtn')){
 function applyBuiltinFudaLogoPreset(variant){
   let effVar = variant || 'default';
   let customHex = null;
-  if(effVar === 'default' || effVar === 'same'){
+  // 「浅葱」の決め打ちはやめ、どのボタンから置いても柄の色（生地と見分けにくいときは白か納戸）で入れる
+  if(effVar === 'default' || effVar === 'same' || effVar === 'teal'){
     const prefHex = clothInk();
     S.logoTextColorMode = 'auto';
     if(prefHex === '#ffffff') effVar = 'white';
-    else if(prefHex === '#00a3af') effVar = 'teal';
     else { effVar = 'custom'; customHex = prefHex; }
   }
   const isWhite = (effVar === 'white');
   const token = isWhite ? '__BUILTIN_FUDA_WHITE__' : '__BUILTIN_FUDA_TEAL__';
   const name = isWhite ? 'fuda_logo_white' : 'fuda_logo_teal';
   const hex = customHex || (isWhite ? '#ffffff' : '#00a3af');
-  const label = customHex ? ('札ロゴ (' + customHex.toUpperCase() + ')') : (isWhite ? '札ロゴ (白抜き #FFFFFF)' : '札ロゴ (ティール #00A3AF)');
+  const label = customHex ? '札ロゴ' : (isWhite ? '札ロゴ（白）' : '札ロゴ');
   S.logoName = name;
   S.logoDataUrl = token;
   S.showLogo = true;
@@ -17629,7 +17629,7 @@ const FG_PAL=[
   ['藍','#183574'],['紺','#223a70'],['茜','#b7282e'],['墨','#262626']
 ];
 const FUDA_PAL=[
-  ['白抜き（仲羽田と同色）','#ffffff'],['浅葱','#00a3af'],['羽田納戸','#046e7e'],['羽田金','#877028'],
+  ['白抜き（仲羽田と同色）','#ffffff'],['羽田納戸','#046e7e'],['羽田金','#877028'],
   ['山吹','#f8b500'],['金茶','#c89932'],['茜','#b7282e'],['臙脂','#9e3d3f'],
   ['藍','#183574'],['紺','#223a70'],['生成り','#f3ecd8'],['墨','#262626']
 ];
@@ -17644,7 +17644,7 @@ function getCurrentFudaMainColor(){
 }
 function applyFudaMainColor(val){
   let v = String(val || '').trim().toLowerCase();
-  if(v === 'same') v = (S.kakuColor || '#ffffff').toLowerCase();
+  if(v === 'same' || v === 'teal') v = clothInk();
   if(!S.showLogo){
     const isW = (v === 'white' || v === '#ffffff');
     S.logoName = isW ? 'fuda_logo_white' : 'fuda_logo_teal';
@@ -19622,7 +19622,7 @@ function easyRenderImpl(){
   [$('eFudaColChips'), $('eStep5LogoColChips')].forEach(function(box){
     if(!box) return;
     box.querySelectorAll('button').forEach(function(b){ b.addEventListener('click', function(){
-      applyFudaMainColor(colorRef(b.dataset.efcol || 'teal'));
+      applyFudaMainColor(colorRef(b.dataset.efcol || 'same'));
     }); });
   });
   if($('eFudaTextCol')){
@@ -20022,7 +20022,7 @@ function easyRenderImpl(){
         if(!S.showLogo) applyBuiltinFudaLogoPreset('default');
         S.logoPadMode = 'none';
       }else if(v === 'teal_opaque'){
-        if(hasNonFudaLogo){ S.logoMono = true; S.logoColor = '#00a3af'; }
+        if(hasNonFudaLogo){ S.logoMono = true; S.logoColor = clothInk(); }
         else applyBuiltinFudaLogoPreset('teal');
         if(!S.logoPadMode || S.logoPadMode === 'none') S.logoPadMode = 'silhouette';
       }else if(v === 'white_opaque'){
@@ -20030,7 +20030,7 @@ function easyRenderImpl(){
         else applyBuiltinFudaLogoPreset('white');
         if(!S.logoPadMode || S.logoPadMode === 'none') S.logoPadMode = 'silhouette';
       }else if(v === 'teal_trans'){
-        if(hasNonFudaLogo){ S.logoMono = true; S.logoColor = '#00a3af'; }
+        if(hasNonFudaLogo){ S.logoMono = true; S.logoColor = clothInk(); }
         else applyBuiltinFudaLogoPreset('teal');
         S.logoPadMode = 'none';
       }else if(v === 'white_trans'){
