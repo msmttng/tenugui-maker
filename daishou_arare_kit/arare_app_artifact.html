@@ -614,6 +614,35 @@ html.stage-full #hudFullBtn{display:none !important}
   .gal-vb .btn{min-height:44px}
 }
 
+
+/* ==== v1.19.1 ボタンの見た目（案B）：選んでいないものは淡い灰色の面、選んだものは白地＋納戸色の太枠＋チェック印。実行するボタンは丸い形 ==== */
+html .panel .e-chips button,html .panel .e-pat button,html .panel .chip,html .panel .mini-btn[aria-pressed]{background:#e8edf1 !important;border:2px solid transparent !important;color:#0f172a !important;box-shadow:none !important;border-radius:10px;font-weight:700 !important}
+html .panel .e-chips button small,html .panel .e-pat button small{color:#334155 !important}
+html .panel .e-chips button:hover,html .panel .e-pat button:hover,html .panel .chip:hover,html .panel .mini-btn[aria-pressed]:hover{background:#dde4ea !important;border-color:transparent !important;color:#0f172a !important}
+html .panel .e-chips button[aria-pressed="true"],html .panel .e-pat button[aria-pressed="true"],html .panel .chip[aria-pressed="true"],html .panel .mini-btn[aria-pressed="true"]{background:#ffffff !important;border-color:var(--ai) !important;color:#035763 !important;font-weight:800 !important}
+html .panel .e-chips button[aria-pressed="true"] small,html .panel .e-pat button[aria-pressed="true"] small,html .panel .chip[aria-pressed="true"] span{color:#035763 !important}
+html .panel .e-chips button[aria-pressed="true"]::before,html .panel .mini-btn[aria-pressed="true"]::before{content:"\2713";font-weight:900;margin-right:4px}
+html .panel .e-pat button[aria-pressed="true"] i{box-shadow:0 0 0 1.5px #94a3b8}
+html .panel .e-chips.small:not(.c-ref) button[aria-pressed="true"]::before{content:none}
+/* 表示切り替え（生地・裁断・完成図・3D）も同じ見た目にそろえる */
+.view-bar .chip{background:transparent !important;border:2px solid transparent !important;color:#0f172a !important;box-shadow:none !important;font-size:13px}
+.view-bar .chip[aria-pressed="true"]{background:#ffffff !important;border-color:var(--ai) !important;color:#035763 !important}
+html .panel .mini-btn:not([aria-pressed]){background:#ffffff !important;border:1.5px solid var(--ai) !important;color:#035763 !important;border-radius:999px;padding:5px 12px}
+html .panel .mini-btn:not([aria-pressed]):hover{background:#e6f1f3 !important}
+html .panel .mini-btn.del:not([aria-pressed]){border-color:#b91c1c !important;color:#b91c1c !important}
+html .panel .btn{border-radius:999px;border-width:2px !important;min-height:40px;font-size:13px}
+html .panel .btn.ghost{background:#ffffff !important;border-color:var(--ai) !important;color:#035763 !important}
+html.ui-easy .u-main-tabs{gap:0;border-bottom:1px solid #cbd5e1}
+html.ui-easy .u-main-tabs button{border:0 !important;border-bottom:3px solid transparent !important;border-radius:0;background:transparent !important;color:#334155;font-size:13px}
+html.ui-easy .u-main-tabs button[aria-selected="true"]{background:transparent !important;color:#035763 !important;border-bottom-color:var(--ai) !important;font-weight:800;box-shadow:none}
+.float-zoom-hud button,.hist-ctl button{border:1.5px solid #64748b;color:#0f172a;font-size:13px}
+.hist-ctl button:disabled{color:#94a3b8;border-color:#cbd5e1}
+@media (max-width:820px){
+  html.ui-easy .u-main-tabs{border-bottom:0;border-top:1px solid #cbd5e1}
+  html.ui-easy .u-main-tabs button{border-bottom:0 !important;border-top:3px solid transparent !important}
+  html.ui-easy .u-main-tabs button[aria-selected="true"]{border-top-color:var(--ai) !important}
+  .hist-ctl button{font-size:18px}
+}
 </style>
 
 <div id="galLoading" class="gal-loading-ov" role="status"><img id="galLoadingImg" alt=""><p>共有サイトの作品を読み込んでいます…</p></div>
