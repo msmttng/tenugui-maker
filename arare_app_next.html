@@ -1028,6 +1028,9 @@ html.ui-easy .u-main-tabs button[aria-selected="true"]{background:transparent !i
         <div id="eFudaFontBox" hidden>
           <div class="e-sublbl" style="margin-top:6px"><span>札の文字（仲羽田・青年会）の書体</span></div>
           <div class="e-chips" id="eFudaFontBtns" style="grid-template-columns:repeat(3,1fr)"></div>
+          <div style="margin-top:6px"><button type="button" class="btn ghost" id="eFudaFontFileBtn">自分の書体ファイルを使う</button></div>
+          <input type="file" id="eFudaFontFileInput" accept=".ttf,.otf,.ttc,.woff,font/ttf,font/otf,font/woff" hidden>
+          <p class="e-note" id="eFudaFontFileMsg" style="margin-top:4px">江戸文字など、パソコンに入れてある書体（.ttf .otf .ttc）を選べます。書体ファイルはどこにも送らず、6文字の形だけを図案に残します。</p>
         </div>
         <!-- 作ったロゴを生地に入れる・同じロゴを複製・複数配置＆総柄コントロール -->
         <div class="e-subbox" id="eLogoDupAndPlaceBox" style="gap:6px">
@@ -3881,10 +3884,12 @@ function fudaFontList(){
   const d = (typeof FUDA_FONT_DATA !== 'undefined') ? FUDA_FONT_DATA : null;
   return [{ id: 'orig', label: 'もとの文字' }].concat(d && Array.isArray(d.fonts) ? d.fonts.map(f => ({ id: f.id, label: f.label })) : []);
 }
-function applyFudaFont(id){
+function applyFudaFont(id, custom){
   const d = (typeof FUDA_FONT_DATA !== 'undefined') ? FUDA_FONT_DATA : null;
-  const font = (d && id && id !== 'orig') ? d.fonts.find(f => f.id === id) : null;
-  const want = font ? font.id : 'orig';
+  // 'custom' は、使う人が自分の端末から読み込んだ書体（6文字の輪郭だけを図案に持つ）
+  const useCustom = !!(d && id === 'custom' && custom && custom.g);
+  const font = useCustom ? custom : ((d && id && id !== 'orig') ? d.fonts.find(f => f.id === id) : null);
+  const want = useCustom ? ('custom|' + (custom.k || '')) : (font ? font.id : 'orig');
   if(want === FUDA_FONT_ACTIVE) return false;
   let over = null;
   if(font){
@@ -3967,7 +3972,7 @@ const DEF={
   logoFlipH:false, logoFlipV:false, logoAutoTrim:false,
   logoMono:false, logoColor:'#ffffff', logoTextColor:'#ffffff', logoTextColorMode:'auto',
   logoShakeColorMode:'normal', // 'normal' (標準) | 'invert_wobble' (左右揺れ線逆色) | 'invert_side' (側面斜線逆色) | 'invert_both' (両方逆色)
-  logoGapExpandMm:0, fudaSideStripeMode:'stripe', fudaHideWobble:false, fudaFont:'orig',
+  logoGapExpandMm:0, fudaSideStripeMode:'stripe', fudaHideWobble:false, fudaFont:'orig', fudaFontCustom:null,
   logoOutlineMm:0, logoOutlineColor:'#ffffff', logoMaskShape:'none',
   logoPadMode:'none', logoPadColor:'#046e7e', logoPadColorMode:'bg',
   logoPadMarginMm:6, logoPadCornerMm:6, logoPadStrokeMm:0, logoPadStrokeColor:'#ffffff',
@@ -15640,10 +15645,75 @@ function syncUI(){
   $('margin-row').hidden=S.edge!=='inside';
 }
 
+// 使う人が自分の端末から選んだ書体ファイルを読み、札の6文字の輪郭だけを取り出す（ファイルそのものは保存も送信もしない）
+let _opentypeLoading = null;
+function loadOpentypeLib(){
+  if(window.opentype) return Promise.resolve(window.opentype);
+  if(_opentypeLoading) return _opentypeLoading;
+  const tryLoad = src => new Promise((res, rej) => { const el = document.createElement('script'); el.src = src; el.onload = () => window.opentype ? res(window.opentype) : rej(new Error('no opentype')); el.onerror = () => rej(new Error('load')); document.head.appendChild(el); });
+  _opentypeLoading = tryLoad('js/opentype.min.js').catch(() => tryLoad('../js/opentype.min.js')).catch(e => { _opentypeLoading = null; throw e; });
+  return _opentypeLoading;
+}
+// .ttc（書体をまとめたファイル）は、1つ目の書体だけを取り出して1書体のファイルの形に組み直す
+function firstFontOfTtc(buf){
+  const dv = new DataView(buf);
+  if(dv.byteLength < 16 || dv.getUint32(0) !== 0x74746366) return buf;
+  const off = dv.getUint32(12), n = dv.getUint16(off + 4);
+  const recs = [];
+  for(let i = 0; i < n; i++){ const r = off + 12 + i * 16; recs.push({ tag: dv.getUint32(r), sum: dv.getUint32(r + 4), o: dv.getUint32(r + 8), len: dv.getUint32(r + 12) }); }
+  let size = 12 + n * 16; recs.forEach(r => { r.no = size; size += (r.len + 3) & ~3; });
+  const out = new Uint8Array(size), odv = new DataView(out.buffer), src = new Uint8Array(buf);
+  out.set(src.subarray(off, off + 12), 0);
+  recs.forEach((r, i) => { const q = 12 + i * 16; odv.setUint32(q, r.tag); odv.setUint32(q + 4, r.sum); odv.setUint32(q + 8, r.no); odv.setUint32(q + 12, r.len); out.set(src.subarray(r.o, r.o + r.len), r.no); });
+  return out.buffer;
+}
+function fudaGlyphFromOpentype(font, ch){
+  const gl = font.charToGlyph(ch);
+  if(!gl || gl.index === 0) return null;
+  const cmds = gl.getPath(0, 0, 1000).commands;
+  const cs = []; let cur = null, px = 0, py = 0;
+  const end = () => { if(cur && cur.length >= 3) cs.push(cur); cur = null; };
+  cmds.forEach(c => {
+    if(c.type === 'M'){ end(); cur = [[c.x, c.y]]; px = c.x; py = c.y; }
+    else if(c.type === 'L'){ if(cur) cur.push([c.x, c.y]); px = c.x; py = c.y; }
+    else if(c.type === 'Q'){ for(let i = 1; i <= 6; i++){ const t = i / 6, u = 1 - t; if(cur) cur.push([u * u * px + 2 * u * t * c.x1 + t * t * c.x, u * u * py + 2 * u * t * c.y1 + t * t * c.y]); } px = c.x; py = c.y; }
+    else if(c.type === 'C'){ for(let i = 1; i <= 8; i++){ const t = i / 8, u = 1 - t; if(cur) cur.push([u * u * u * px + 3 * u * u * t * c.x1 + 3 * u * t * t * c.x2 + t * t * t * c.x, u * u * u * py + 3 * u * u * t * c.y1 + 3 * u * t * t * c.y2 + t * t * t * c.y]); } px = c.x; py = c.y; }
+    else if(c.type === 'Z'){ end(); }
+  });
+  end();
+  if(!cs.length) return null;
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  cs.forEach(c => c.forEach(p => { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); }));
+  const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+  const inside = (p, poly) => { let r = false; for(let i = 0, j = poly.length - 1; i < poly.length; j = i++){ const a = poly[i], b = poly[j]; if((a[1] > p[1]) !== (b[1] > p[1]) && p[0] < (b[0] - a[0]) * (p[1] - a[1]) / (b[1] - a[1]) + a[0]) r = !r; } return r; };
+  const o = [], inn = [];
+  cs.forEach((c, k) => {
+    let depth = 0; cs.forEach((d, m) => { if(m !== k && inside(c[0], d)) depth++; });
+    const flat = []; let lx = null, ly = null;
+    c.forEach(p => { const x = Math.round(p[0] - cx), y = Math.round(p[1] - cy); if(x !== lx || y !== ly){ flat.push(x, y); lx = x; ly = y; } });
+    if(flat.length >= 6) (depth % 2 ? inn : o).push(flat);
+  });
+  return { w: Math.round(x1 - x0), h: Math.round(y1 - y0), o: o, i: inn };
+}
+function loadFudaFontFile(file){
+  const fail = m => { const e = new Error(m); e.userMsg = m; return e; };
+  if(file.size > 60 * 1024 * 1024) return Promise.reject(fail('書体ファイルが大きすぎます（60MBまで）。'));
+  return Promise.all([loadOpentypeLib().catch(() => { throw fail('書体を読む部品を取り込めませんでした。通信できる所でもう一度試してください。'); }), file.arrayBuffer()]).then(r => {
+    let font;
+    try{ font = r[0].parse(firstFontOfTtc(r[1])); }catch(e){ throw fail('この書体ファイルは読み込めませんでした。.ttf か .otf の書体で試してください。'); }
+    const g = {}, miss = [];
+    Array.from('仲羽田青年会').forEach(ch => { const q = fudaGlyphFromOpentype(font, ch); if(q) g[ch] = q; else miss.push(ch); });
+    if(miss.length) throw fail('この書体には「' + miss.join('・') + '」の字が入っていないので使えません。');
+    let name = '';
+    try{ const nm = font.names.fullName || font.names.fontFamily || {}; name = nm.ja || nm.en || Object.values(nm)[0] || ''; }catch(e){}
+    name = String(name || file.name.replace(/\.[^.]+$/, '')).slice(0, 24);
+    return { k: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), label: name, g: g };
+  });
+}
 let timer=null;
 // 札の文字の書体を、設定（S.fudaFont）に合わせる。元に戻す・保存の呼び出し・共有作品の表示でも、ここを通って切り替わる
 function syncFudaFont(){
-  const oldUrls = applyFudaFont(S.fudaFont || 'orig');
+  const oldUrls = applyFudaFont(S.fudaFont || 'orig', S.fudaFontCustom);
   if(!oldUrls) return;
   // 古い書体で作った絵の控えを捨てる
   oldUrls.concat(['__BUILTIN_FUDA_TEAL__', '__BUILTIN_FUDA_WHITE__']).forEach(k => RAW_LOGO_MAP.delete(k));
@@ -19495,9 +19565,29 @@ function easyRenderImpl(){
     var anyFuda = !!S.showLogo && (isBuiltinFudaSlot(S) || (S.logoSlots || []).some(function(sl){ return sl && isBuiltinFudaSlot(sl) && !/^fudatowel_/.test(sl.logoName || ''); }));
     $('eFudaFontBox').hidden = !anyFuda;
     var fb = $('eFudaFontBtns');
-    if(fb && !fb.childElementCount){
-      fudaFontList().forEach(function(f){
-        var b = document.createElement('button'); b.type = 'button'; b.dataset.eff = f.id; b.textContent = f.label;
+    if($('eFudaFontFileBtn') && !$('eFudaFontFileBtn').dataset.bound){
+      $('eFudaFontFileBtn').dataset.bound = '1';
+      $('eFudaFontFileBtn').addEventListener('click', function(){ $('eFudaFontFileInput').click(); });
+      $('eFudaFontFileInput').addEventListener('change', function(ev){
+        var f = ev.target.files && ev.target.files[0]; ev.target.value = '';
+        if(!f) return;
+        var msg = $('eFudaFontFileMsg'); msg.textContent = '書体を読み込んでいます…';
+        loadFudaFontFile(f).then(function(c){
+          S.fudaFontCustom = c; S.fudaFont = 'custom'; update(false);
+          msg.textContent = '「' + c.label + '」を札の文字に使っています。書体ファイルはどこにも送っていません。使ってよい範囲は、その書体の利用条件で確かめてください。';
+        }).catch(function(e){
+          msg.textContent = (e && e.userMsg) || 'この書体ファイルは読み込めませんでした。.ttf か .otf の書体で試してください。';
+        });
+      });
+    }
+    var fkey = (S.fudaFontCustom && S.fudaFontCustom.k) || '-';
+    if(fb && fb.dataset.fkey !== fkey){
+      fb.dataset.fkey = fkey; fb.textContent = '';
+      var flist = fudaFontList();
+      if(S.fudaFontCustom && S.fudaFontCustom.g) flist.push({ id: 'custom', label: S.fudaFontCustom.label || '読み込んだ書体' });
+      flist.forEach(function(f){
+        var b = document.createElement('button'); b.type = 'button'; b.dataset.eff = f.id; b.textContent = f.id === 'custom' ? ('読み込んだ書体：' + f.label) : f.label;
+        if(f.id === 'custom'){ b.style.gridColumn = '1 / -1'; b.style.whiteSpace = 'normal'; b.style.overflowWrap = 'anywhere'; }
         b.addEventListener('click', function(){ S.fudaFont = f.id; update(false); });
         fb.appendChild(b);
       });
@@ -20761,7 +20851,7 @@ function easyRenderImpl(){
       ['fabric', 'あられの粒のフチ取り（太さ・色）', 'eArareEdgeInColor', '縁 フチ ふち へり 縁どり フチ取り 周り枠 うしろ抜き 抜き 粒 太さ 色 あられ ふちどり'],
       ['fabric', 'あられ柄のまわりを囲む枠', 'eArareFrameCard', '外周枠 外枠 枠 一重 二重 角丸 隅切り わく'],
       ['color', '柄（仲羽田）のフチ取り', 'eKakuOutlineBox', '縁 フチ ふち 袋文字 縁どり フチ取り 柄 仲羽田 太さ ふちどり'],
-      ['logo', '札の文字（仲羽田・青年会）の書体', 'eFudaFontBox', 'フォント 書体 文字 字体 ゴシック 明朝 筆 ふぉんと しょたい 札の文字'],
+      ['logo', '札の文字（仲羽田・青年会）の書体', 'eFudaFontBox', 'フォント 書体 文字 字体 ゴシック 明朝 筆 ふぉんと しょたい 札の文字 江戸文字 ひげ文字 髭文字 勘亭流 寄席文字 えどもじ 書体ファイル'],
       ['color', '札・紋・画像のフチ取り', 'eLogoOutlineBox', '縁 フチ ふち 袋文字 縁どり フチ取り 外フチ 太さ ふちどり'],
       ['fabric', '寸法を mm で自由に決める', 'sec-size', 'サイズ ミリ 自由'],
       ['fabric', 'タオルの枠・会名の入る枠', 'sec-towel', '今治 祭りタオル マフラー 座布団 外周枠 名入れ わく'],
