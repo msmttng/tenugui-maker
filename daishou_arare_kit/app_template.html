@@ -684,7 +684,7 @@ html.stage-full #hudFullBtn{display:none !important}
         </div>
       </div>
       <div class="e-step" id="eStep3">
-        <div class="e-h"><span>生地・柄の配色</span><button type="button" class="mini-btn" id="eQuickSwapColorBtn" style="padding:2px 8px;font-size:11px">地色と柄色を入替 ⇄</button></div>
+        <div class="e-h"><span>生地の色・柄の色</span><button type="button" class="mini-btn" id="eQuickSwapColorBtn" style="padding:2px 8px;font-size:11px">地色と柄色を入替 ⇄</button></div>
         <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;flex-wrap:wrap">
           <span style="font-size:11.5px;font-weight:700;color:#334155">おすすめ2色配色（札色も連動）</span>
           <span id="eActiveComboBadge" class="badge" style="background:var(--ai-soft);color:var(--ai);font-size:10.5px">羽田納戸×白</span>
@@ -20098,7 +20098,7 @@ function easyRenderImpl(){
     }
     var padCard = rowCard('ePadCard', '札・ロゴの色', [$('eLogoPadBox')]);
     var padNote = document.createElement('p'); padNote.id = 'eColorFudaNote'; padNote.className = 'e-note'; padNote.style.margin = '0';
-    padNote.textContent = '「ロゴ・札」タブでロゴか札を選ぶと、ここで色を変えられます。'; padCard.appendChild(padNote);
+    padNote.textContent = 'ロゴか札を選ぶと、ここで色を変えられます。'; padCard.appendChild(padNote);
     var dupCard = rowCard('eDupCard', 'ロゴを増やす・並べる', [$('eLogoDupAndPlaceBox')]);
     var shelfCard = rowCard('eShelfCard', 'ロゴの一覧・画像を登録', [$('eLogoShelfBox')]);
     var gapCard = rowCard('eGapCard', '細い所のチェック（2mm）', [$('eLogoGapTuneBox')]);
@@ -20170,8 +20170,25 @@ function easyRenderImpl(){
       if(savedT === 'fabric' || savedT === 'color' || savedT === 'logo' || savedT === 'dabo' || savedT === 'export') activeTab = savedT;
     }catch(e){}
 
+    // 色の行は「色」タブのほか、「生地・柄」では柄の下、「ロゴ・札」ではロゴの下に札の色と生地の色を出す（同じ行を移すので内容は常に同じ）
+    function placeRow(card, tab, after){
+      if(!card || !after || card.dataset.upane === tab) return;
+      card.dataset.upane = tab; easyRoot.insertBefore(card, after.nextSibling);
+      setRow(card, false);
+    }
+    function placeColorRows(tab){
+      if(tab === 'fabric') placeRow(s3, 'fabric', s1);
+      else if(tab === 'logo'){ placeRow(padCard, 'logo', s5); placeRow(s3, 'logo', padCard); }
+      else if(tab === 'color'){
+        var moved = s3.dataset.upane !== 'color' || padCard.dataset.upane !== 'color';
+        if(s3.dataset.upane !== 'color'){ s3.dataset.upane = 'color'; easyRoot.insertBefore(s3, $('uAdv_color')); setRow(s3, false); }
+        if(padCard.dataset.upane !== 'color' || moved){ padCard.dataset.upane = 'color'; easyRoot.insertBefore(padCard, $('uAdv_color')); setRow(padCard, false); }
+        if(moved && !$('uAdv_color').open) setRow(s3, true);
+      }
+    }
     function switchUnifiedTab(tabName, saveIt){
       activeTab = tabName || 'fabric';
+      placeColorRows(activeTab);
       rowValues();
       nav.querySelectorAll('button[data-utab]').forEach(function(b){
         b.setAttribute('aria-selected', String(b.dataset.utab === activeTab));
@@ -20220,7 +20237,7 @@ function easyRenderImpl(){
       ['fabric', '札入りタオル図案から選ぶ', 'sec-fudatowel', '札タオル 図案 写真 ふだ ずあん'],
       ['fabric', '別に作った生地を取り込む', 'koboBridgeDetails', '工房 PRO 連携 麻の葉 青海波 伝統柄 取込 きじ とりこむ でんとう'],
       ['fabric', 'もっと細かく調整', 'uAdv_fabric', '詳細'],
-      ['color', '地の色・柄の色・2色の組み合わせ', 'eStep3', 'カラー 配色 背景 地色 柄色 入替 納戸 藍 白 あられの色 いろ はいしょく じいろ'],
+      ['color', '生地の色・柄の色・2色の組み合わせ', 'eStep3', '地の色 カラー 配色 背景 地色 柄色 入替 納戸 藍 白 あられの色 いろ はいしょく じいろ'],
       ['color', '札・ロゴの色', 'ePadCard', 'カラー 文字色 背景 透過 透明 白抜き 金 揺れ線 枠線 いろ ふだ とうめい'],
       ['color', '色を細かく指定する（色マップ）', 'sec-color-main', 'カラーコード ピッカー 16進 番号 イラレ'],
       ['logo', 'ロゴ・札を選んで置く', 'eStep5', '配置 大きさ サイズ 位置 移動 回転 追加 消す 入れない ふだ おく いち けす'],
@@ -20282,6 +20299,7 @@ function easyRenderImpl(){
       eStep1: function(){ return pressed('ePat'); },
       eStep3: function(){ var b = $('eActiveComboBadge'); return b ? b.textContent.trim() : ''; },
       eStep5: function(){ return pressed('eLogo'); },
+      ePadCard: function(){ return $('eLogoPadBox').hidden ? '' : pressed('eStep5LogoColChips'); },
       eGapCard: function(){ var m = $('eLogoGapAttnMsg'); return m && !m.hidden ? '細い所があります' : '問題ありません'; },
       eStep3dThickness: function(){ return pressed('eLogo3dModeBtns'); },
       eStep7: function(){ var p = $('ePm'); return p && p.selectedOptions[0] ? p.selectedOptions[0].textContent.split('（')[0] : ''; }
@@ -20299,7 +20317,7 @@ function easyRenderImpl(){
       var b = row.querySelector('.e-h .u-row'); if(b) b.setAttribute('aria-expanded', String(open));
     }
     function openRow(row){
-      orderedItems.forEach(function(p){ if(p[0] && p[1] === row.dataset.upane) setRow(p[0], p[0] === row); });
+      orderedItems.forEach(function(p){ if(p[0] && p[0].dataset.upane === row.dataset.upane) setRow(p[0], p[0] === row); });
       rowValues();
     }
     function setSec(sec, open){ var b = sec.querySelector(':scope > .u-row'); if(!b) return; sec.classList.toggle('u-shut', !open); b.setAttribute('aria-expanded', String(open)); }
