@@ -615,7 +615,7 @@ html.stage-full #hudFullBtn{display:none !important}
 }
 
 
-/* ==== v1.19.1 ボタンの見た目（案B）：選んでいないものは淡い灰色の面、選んだものは白地＋納戸色の太枠＋チェック印。実行するボタンは丸い形 ==== */
+/* ==== v1.19.1 ボタンの見た目（案B）：選んでいないものは淡い灰色の面、選んだものは白地＋納戸色の太枠＋チェック印。実行するボタンは白地に納戸色の枠 ==== */
 html .panel .e-chips button,html .panel .e-pat button,html .panel .chip,html .panel .mini-btn[aria-pressed]{background:#e8edf1 !important;border:2px solid transparent !important;color:#0f172a !important;box-shadow:none !important;border-radius:10px;font-weight:700 !important}
 html .panel .e-chips button small,html .panel .e-pat button small{color:#334155 !important}
 html .panel .e-chips button:hover,html .panel .e-pat button:hover,html .panel .chip:hover,html .panel .mini-btn[aria-pressed]:hover{background:#dde4ea !important;border-color:transparent !important;color:#0f172a !important}
@@ -654,6 +654,11 @@ html.ui-easy .u-main-tabs button[aria-selected="true"]{background:transparent !i
 .c-pick-row input[type="range"]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#ffffff;border:2px solid #0f172a}
 .c-pick-row input[type="range"]::-moz-range-track{background:transparent}
 .c-pick-row input[type="range"]::-webkit-slider-runnable-track{background:transparent !important;border:0 !important;box-shadow:none !important;height:100% !important}
+/* ==== ボタンの形を四角（角を少し丸めた形）に統一。丸いのは色の見本だけ ==== */
+button,.btn,.mini-btn,.chip,.e-more,a.btn{border-radius:8px !important}
+.float-zoom-hud,.uimode,.hist-ctl{border-radius:10px !important}
+.sw button{border-radius:50% !important}
+html.ui-easy .u-main-tabs button{border-radius:0 !important}
 @media (max-width:820px){ .c-pick-row input[type="range"]{height:22px} .c-pick-row input[type="range"]::-webkit-slider-thumb{width:32px;height:32px} }
 </style>
 
