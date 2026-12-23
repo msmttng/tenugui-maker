@@ -665,7 +665,7 @@ html.ui-easy .u-main-tabs button[aria-selected="true"]{background:transparent !i
       <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap">
         <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
           <h1>手ぬぐい工房</h1>
-          <button type="button" id="forceCacheReloadBtn" class="mini-btn" title="ブラウザの古いキャッシュを破棄して最新版を読み込みます">v1.19.1 更新</button>
+          <button type="button" id="forceCacheReloadBtn" class="mini-btn" title="ブラウザの古いキャッシュを破棄して最新版を読み込みます">v1.19.1 更新</button><span id="buildStamp" style="font-size:10px;color:#94a3b8;margin-left:4px">12/23 18:06</span>
         </div>
         <div class="u-find" id="uFind">
           <button type="button" class="mini-btn" id="uFindAllBtn" aria-expanded="false" aria-controls="uFindPop">探す</button>
@@ -5595,7 +5595,8 @@ function isStockLogoUrl(u){ return /^__BUILTIN_/.test(u || ''); }
 function clothInk(){
   const bg = (S.bgColor || '#046e7e').toLowerCase(), fg = eFg().toLowerCase();
   if(hexColorDist(fg, bg) >= 60) return fg;
-  return relLuminanceHex(bg) > 0.46 ? '#046e7e' : '#ffffff'; // 柄と生地がほぼ同じ色だと見えなくなるため
+  // 柄と生地がほぼ同じ色だと見えなくなるので、墨か白にする（納戸色を勝手に足さない）
+  return relLuminanceHex(bg) > 0.46 ? '#262626' : '#ffffff';
 }
 function clothColorProps(sl){
   const ink = clothInk(), out = { logoColor: ink, logoMono: true, logoInvert: false, logoTextColorMode: 'auto' };
@@ -15715,8 +15716,15 @@ function syncFudaFont(){
   if(S.logoDataUrl) ensureLogoLoaded(S.logoDataUrl);
   (S.logoSlots || []).forEach(sl => { if(sl && sl.logoDataUrl) ensureLogoLoaded(sl.logoDataUrl, true); });
 }
+// 札ロゴが、もとの絵の浅葱色（#00A3AF）のまま出ることがないようにする。どの入口から置いても、単色でないままなら柄の色に合わせる
+function fixRawTealFuda(sl){
+  if(!sl || sl.logoDataUrl !== '__BUILTIN_FUDA_TEAL__' || sl.logoMono) return;
+  Object.assign(sl, clothColorProps(sl));
+  sl.logoName = sl.logoDataUrl === '__BUILTIN_FUDA_WHITE__' ? 'fuda_logo_white' : 'fuda_logo_teal';
+}
 function update(relayout){
   syncFudaFont();
+  if(S.showLogo){ fixRawTealFuda(S); (S.logoSlots || []).forEach(fixRawTealFuda); }
   if(S.showLogo) syncActiveSlotFromS();
   persist(); syncUI();
   if(typeof pmRenderA === 'function' && typeof PM_A !== 'undefined' && PM_A) pmRenderA();

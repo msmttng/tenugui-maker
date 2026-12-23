@@ -10,6 +10,7 @@ app_template.html の /*__LIB__*/ に arare_shapes.json の粒形状を、
 使い方:  python build_app.py
 文字コード: すべて UTF-8 で読み書きする
 """
+import datetime
 import json
 import re
 from pathlib import Path
@@ -64,6 +65,8 @@ body = (
     .replace("/*__EMBLEM__*/", emblem_js)
     .replace("/*__HANTEN_LOGO__*/", hanten_js)
     .replace("/*__FUDA_LOGO__*/", fuda_js)
+    # 画面の版表示の横に出す、組み立てた日時（日本時間）。古い控えを見ていないかを確かめるため
+    .replace("/*__BUILD_STAMP__*/", (datetime.datetime.utcnow() + datetime.timedelta(hours=9)).strftime("%m/%d %H:%M"))
 )
 
 (here / "arare_app_artifact.html").write_text(body, encoding="utf-8")
