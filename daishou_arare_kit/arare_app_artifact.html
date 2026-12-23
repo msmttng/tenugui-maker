@@ -624,7 +624,7 @@ html.stage-full #hudFullBtn{display:none !important}
       <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap">
         <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
           <h1>手ぬぐい工房</h1>
-          <button type="button" id="forceCacheReloadBtn" class="mini-btn" title="ブラウザの古いキャッシュを破棄して最新版を読み込みます">v1.19.0 更新</button>
+          <button type="button" id="forceCacheReloadBtn" class="mini-btn" title="ブラウザの古いキャッシュを破棄して最新版を読み込みます">v1.19.1 更新</button>
         </div>
         <div class="u-find" id="uFind">
           <button type="button" class="mini-btn" id="uFindAllBtn" aria-expanded="false" aria-controls="uFindPop">探す</button>
@@ -739,7 +739,7 @@ html.stage-full #hudFullBtn{display:none !important}
               <!-- ② あられうしろ抜き色 -->
               <div style="display:flex;flex-direction:column;gap:4px">
                 <div style="display:flex;align-items:center;justify-content:space-between;gap:6px">
-                  <span style="font-size:11px;font-weight:700;color:#334155">背景抜き色（粒の周り余白）:</span>
+                  <span style="font-size:12px;font-weight:700;color:#334155">うしろ抜きの色</span>
                   <label style="display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;color:#475569;cursor:pointer">ほかの色 <input type="color" id="eArarePadCustomCol" value="#046e7e" title="あられうしろ抜き色を自由に選ぶ" style="width:28px;height:22px;border:1px solid #cbd5e1;border-radius:4px;padding:0;background:none;cursor:pointer"></label>
                 </div>
                 <div class="e-chips small c-ref" id="eArarePadColBtns"><button type="button" data-eapc="none">抜きなし</button><button type="button" data-eapc="white">白</button><button type="button" data-eapc="bg">生地と同じ</button><button type="button" data-eapc="@logo"><em class="lg-nm">札・紋・画像</em>と同じ</button></div>
@@ -747,7 +747,7 @@ html.stage-full #hudFullBtn{display:none !important}
               <!-- ③ あられ周り枠線の色（1粒枠・外周枠） -->
               <div style="display:flex;flex-direction:column;gap:4px;padding-top:5px;border-top:1px dashed #cbd5e1">
                 <div style="display:flex;align-items:center;justify-content:space-between;gap:6px">
-                  <span style="font-size:11px;font-weight:700;color:#334155">周り枠線の色（粒フチ・外周枠）:</span>
+                  <span style="font-size:12px;font-weight:700;color:#334155">縁・枠の線の色</span>
                   <label style="display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;color:#475569;cursor:pointer">ほかの色 <input type="color" id="eArarePadStrokeCol" value="#877028" title="あられ周り枠線・外周枠の色を自由に選ぶ" style="width:28px;height:22px;border:1px solid #cbd5e1;border-radius:4px;padding:0;background:none;cursor:pointer"></label>
                 </div>
                 <div class="e-chips small c-ref" id="eArarePadStrokeBtns"><button type="button" data-eapsc="none">枠線なし</button><button type="button" data-eapsc="#ffffff">白</button><button type="button" data-eapsc="@bg">生地と同じ</button><button type="button" data-eapsc="@logo"><em class="lg-nm">札・紋・画像</em>と同じ</button></div>
@@ -880,44 +880,44 @@ html.stage-full #hudFullBtn{display:none !important}
         <!-- 大小あられ・柄境界の最小すき間2mmアテンション＆調整 -->
         <div class="e-subbox gap-attn-box" id="eArareGapTuneBox" hidden>
           <div class="gap-attn-head">
-            <span class="gap-attn-title">あられ・柄境界のすき間調整</span>
+            <span class="gap-attn-title">粒のすき間と大きさ</span>
             <span class="gap-pill" id="eArareGapBadge">すき間 2.5mm</span>
           </div>
           <div class="gap-attn-alert" id="eArareGapAttnMsg" hidden>
             <span id="eArareGapAttnText">最小すき間 2.0mm 未満の箇所があります。</span>
             <button type="button" class="mini-btn" id="eFixArare2mmBtn" style="font-size:10.5px;padding:3px 7px;font-weight:800">2mm以上に自動調整</button>
           </div>
-          <div class="e-range" data-for="gap"><span>粒どうしの最小すき間</span><input type="range" min="0.5" max="12" step="0.5"><b></b></div>
-          <div class="e-range" data-for="dmin"><span>小粒の最小サイズ</span><input type="range" min="0.8" max="12" step="0.5"><b></b></div>
-          <div class="e-range" data-for="knockoutMm"><span>仲羽田まわりの抜き幅</span><input type="range" min="0" max="15" step="0.5"><b></b></div>
+          <div class="e-range" data-for="gap"><span>粒のすき間</span><input type="range" min="0.5" max="12" step="0.5"><b></b></div>
+          <div class="e-range" data-for="dmin"><span>小さい粒の大きさ</span><input type="range" min="0.8" max="12" step="0.5"><b></b></div>
+          <div class="e-range" data-for="knockoutMm"><span>柄まわりの抜き</span><input type="range" min="0" max="15" step="0.5"><b></b></div>
         </div>
         <div class="e-subbox" id="eArareFrameBox" hidden>
-          <div class="e-sublbl"><span>大小あられの周り枠（粒フチ・外周枠）</span></div>
-          <div style="font-size:11px;font-weight:700;color:var(--muted)">あられ1粒ごとの周り枠（背景抜き・フチ枠）:</div>
+          <div class="e-sublbl"><span>粒ひとつずつの縁</span></div>
           <div class="e-chips" id="eArarePadMode">
-            <button type="button" data-eap="none">枠なし<small>そのまま</small></button>
-            <button type="button" data-eap="pad">うしろ抜き<small>柄を透かさない</small></button>
-            <button type="button" data-eap="frame">周り枠線つき<small>粒をフチ取り</small></button>
-            <button type="button" data-eap="padFrame">うしろ抜き＋枠線<small>抜き余白＋枠線</small></button>
+            <button type="button" data-eap="none">縁なし<small>そのまま</small></button>
+            <button type="button" data-eap="pad">うしろ抜き<small>粒のまわりの柄を消す</small></button>
+            <button type="button" data-eap="frame">縁どり<small>粒を線で囲む</small></button>
+            <button type="button" data-eap="padFrame">うしろ抜き＋縁どり<small>両方</small></button>
           </div>
           <div id="eArarePadControls" style="display:flex;flex-direction:column;gap:5px" hidden>
-            <div class="e-range" data-for="ararePadMarginMm"><span>あられ周り抜き幅</span><input type="range" min="0" max="10" step="0.2"><b></b></div>
-            <div class="e-range" data-for="ararePadStrokeMm"><span>あられ周り枠線太さ</span><input type="range" min="0" max="6" step="0.2"><b></b></div>
-            <div style="font-size:11px;color:var(--muted)">粒色・背景抜き色・枠線色は「色」タブで変更できます。</div>
+            <div class="e-range" data-for="ararePadMarginMm"><span>抜きの幅</span><input type="range" min="0" max="10" step="0.2"><b></b></div>
+            <div class="e-range" data-for="ararePadStrokeMm"><span>縁の太さ</span><input type="range" min="0" max="6" step="0.2"><b></b></div>
           </div>
-          <div style="font-size:11px;font-weight:700;color:var(--muted);margin-top:3px">あられ全体の外周枠（生地の周囲を囲む枠）:</div>
+          <div class="e-sublbl" style="margin-top:8px;padding-top:10px;border-top:1px solid #e2e8f0"><span>生地のまわりを囲む枠</span></div>
           <div class="e-chips" id="eArareOuterMode">
-            <button type="button" data-eao="none">外周枠なし</button>
+            <button type="button" data-eao="none">枠なし</button>
             <button type="button" data-eao="single">一重枠</button>
             <button type="button" data-eao="double">二重太細枠</button>
             <button type="button" data-eao="roundRect">角丸枠</button>
             <button type="button" data-eao="corner" style="grid-column:span 2">隅切り飾り枠（伝統八角枠）</button>
           </div>
           <div id="eArareOuterControls" style="display:flex;flex-direction:column;gap:5px" hidden>
-            <div class="e-range" data-for="arareOuterMarginMm"><span>外周枠の位置(余白)</span><input type="range" min="2" max="60" step="1"><b></b></div>
-            <div class="e-range" data-for="arareOuterWidthMm"><span>外周枠の太さ</span><input type="range" min="1" max="20" step="0.5"><b></b></div>
-            <div class="e-range" data-for="arareOuterPadMm"><span>枠まわりの抜き幅</span><input type="range" min="0" max="20" step="0.5"><b></b></div>
+            <div class="e-range" data-for="arareOuterMarginMm"><span>枠の位置</span><input type="range" min="2" max="60" step="1"><b></b></div>
+            <div class="e-range" data-for="arareOuterWidthMm"><span>枠の太さ</span><input type="range" min="1" max="20" step="0.5"><b></b></div>
+            <div class="e-range" data-for="arareOuterPadMm"><span>枠まわりの抜き</span><input type="range" min="0" max="20" step="0.5"><b></b></div>
           </div>
+          <div class="e-sublbl" id="eArareEdgeColLbl" style="margin-top:8px;padding-top:10px;border-top:1px solid #e2e8f0"><span>縁・枠の色</span></div>
+          <div id="eArareEdgeColSlot" style="display:flex;flex-direction:column;gap:8px"></div>
         </div>
       </div>
       <div class="e-step" id="eStep5">
@@ -18995,6 +18995,12 @@ function easyRenderImpl(){
   if($('eArareColorBox')) $('eArareColorBox').hidden = !arare;
   if($('eDotCol') && $('eDotCol').parentElement) $('eDotCol').parentElement.hidden = !arare;
   if($('eArareFrameBox')) $('eArareFrameBox').hidden = !arare;
+  if($('eArareFrameCard')) $('eArareFrameCard').hidden = !arare;
+  var edgeColOn = !!S.ararePadMode && S.ararePadMode !== 'none' || (!!S.arareOuterMode && S.arareOuterMode !== 'none');
+  if($('eArareEdgeColSlot')){ $('eArareEdgeColSlot').hidden = !edgeColOn; $('eArareEdgeColSlot').style.display = edgeColOn ? 'flex' : 'none'; }
+  if($('eArareEdgeColLbl')) $('eArareEdgeColLbl').hidden = !edgeColOn;
+  var tuneT = document.querySelector('#eTuneStep > .e-h .u-t') || document.querySelector('#eTuneStep > .e-h span');
+  if(tuneT){ var tt = mode === 'arare' ? 'あられの数・大きさ・すき間' : (mode === 'both' ? '柄とあられの角度・大きさ・すき間' : '柄の角度・大きさ・線の太さ'); if(tuneT.textContent !== tt) tuneT.textContent = tt; }
   if($('eArarePadControls')) $('eArarePadControls').hidden = !hasArarePad;
   if($('eArareOuterControls')) $('eArareOuterControls').hidden = !hasArareOuter;
   if($('eArarePadMode')){
@@ -20286,6 +20292,17 @@ function easyRenderImpl(){
     var padCard = rowCard('ePadCard', '札・紋・画像の色', [$('eLogoPadBox')]);
     var padNote = document.createElement('p'); padNote.id = 'eColorFudaNote'; padNote.className = 'e-note'; padNote.style.margin = '0';
     padNote.textContent = '札ロゴ・丸紋・画像のどれかを選ぶと、ここで色を変えられます。'; padCard.appendChild(padNote);
+    // あられの縁・枠は専用の行にし、縁の色も同じ場所で変えられるようにする（太さと色が別のタブに分かれていた）
+    var arFrameCard = rowCard('eArareFrameCard', 'あられの縁・枠', [$('eArareFrameBox')]);
+    (function(){
+      var slot = arFrameCard.querySelector('#eArareEdgeColSlot'), det = $('eArareAdvColorDetails');
+      if(!slot || !det) return;
+      var body = det.querySelector('.adv-body');
+      while(body && body.firstElementChild){ var el = body.firstElementChild; el.style.borderTop = '0'; el.style.paddingTop = '0'; slot.appendChild(el); }
+      var note = document.createElement('p'); note.className = 'e-note'; note.style.margin = '0';
+      note.textContent = '縁・うしろ抜きの色は、「生地・柄」タブの「あられの縁・枠」で変えます。';
+      det.parentNode.replaceChild(note, det);
+    })();
     var dupCard = rowCard('eDupCard', '札・紋・画像を増やす・並べる', [$('eLogoDupAndPlaceBox')]);
     var shelfCard = rowCard('eShelfCard', '札ロゴ・半纏・大漁旗の一覧、画像の登録', [$('eLogoShelfBox')]);
     var gapCard = rowCard('eGapCard', '細い所のチェック（2mm）', [$('eLogoGapTuneBox')]);
@@ -20296,7 +20313,7 @@ function easyRenderImpl(){
 
     // タブ割り当て属性を付与し、クリーンな順序に並べ替え
     var orderedItems = [
-      [s2, 'fabric'], [s1, 'fabric'], [sTune, 'fabric'], [advFab, 'fabric'],
+      [s2, 'fabric'], [s1, 'fabric'], [sTune, 'fabric'], [arFrameCard, 'fabric'], [advFab, 'fabric'],
       [s3, 'color'], [padCard, 'color'], [$('uAdv_color'), 'color'],
       [s5, 'logo'], [gapCard, 'logo'], [shelfCard, 'logo'], [dupCard, 'logo'], [advLogo, 'logo'],
       [viewCard, 'dabo'], [s6, 'dabo'], [dabo3dCard, 'dabo'], [advDabo, 'dabo'],
@@ -20415,7 +20432,8 @@ function easyRenderImpl(){
     var FIND = [
       ['fabric', '布の大きさを変える', 'eStep2', '寸法 サイズ 手ぬぐい フェイスタオル マフラー バスタオル 縦 横 長さ おおきさ すんぽう ぬの たて よこ'],
       ['fabric', '柄を選ぶ', 'eStep1', 'ベース 仲羽田 青年会 あられ 模様 文様 がら えらぶ もよう はねだ'],
-      ['fabric', '柄の角度・大きさ・線の太さ', 'eTuneStep', '斜め 回転 向き 細い 太い 拡大 縮小 すき間 間隔 かくど ふとさ ほそい むき せん'],
+      ['fabric', '柄の角度・大きさ・線の太さ（あられの数・大きさ）', 'eTuneStep', '斜め 回転 向き 細い 太い 拡大 縮小 すき間 間隔 粒 あられ 数 かくど ふとさ ほそい むき せん つぶ'],
+      ['fabric', 'あられの縁・枠（太さ・色）', 'eArareFrameCard', '縁 フチ ふち へり 縁どり 枠 周り枠 外周枠 うしろ抜き 抜き 粒 太さ 色 あられ わく ふちどり'],
       ['fabric', '寸法を mm で自由に決める', 'sec-size', 'サイズ ミリ 自由'],
       ['fabric', 'タオルの枠・会名の入る枠', 'sec-towel', '今治 祭りタオル マフラー 座布団 外周枠 名入れ わく'],
       ['fabric', '仲羽田の細かい調整', 'sec-haneda', '角字 密度 抜け幅 位置 ずらし'],
@@ -20485,6 +20503,11 @@ function easyRenderImpl(){
       eStep2: function(){ var n = pressed('eSize'), wh = (S.W / 10) + '×' + (S.H / 10) + 'cm'; return n ? n + ' ' + wh : wh; },
       eStep1: function(){ return pressed('ePat'); },
       eStep3: function(){ var c = [S.bgColor]; if(S.mode !== 'arare') c.push(S.kakuColor); if(S.mode === 'arare' || S.mode === 'both') c.push(S.dotColor); return c; },
+      eArareFrameCard: function(){
+        var m = S.ararePadMode || 'none', w = (S.ararePadStrokeMm || 0) + 'mm';
+        var t = m === 'frame' ? '縁 ' + w : (m === 'padFrame' ? '抜き＋縁 ' + w : (m === 'pad' ? 'うしろ抜き' : '縁なし'));
+        return (S.arareOuterMode && S.arareOuterMode !== 'none') ? t + '・枠あり' : t;
+      },
       eStep5: function(){ return S.showLogo ? currentLogoLabel() : '入れない'; },
       ePadCard: function(){ return $('eLogoPadBox').hidden ? '' : logoColors(); },
       eGapCard: function(){ var m = $('eLogoGapAttnMsg'); return m && !m.hidden ? '直した方がよい' : '問題なし'; },
