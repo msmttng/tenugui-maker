@@ -405,6 +405,16 @@ html.ui-easy details.u-adv-drawer section > .u-row{width:100%;min-height:44px;fo
 html.ui-easy details.u-adv-drawer section > h2{border-left:0;padding-left:0;font-size:0;min-height:0;margin:0}
 html.ui-easy details.u-adv-drawer section > h2 > *{font-size:11px}
 #eLogoPadBox:not([hidden]) ~ #eColorFudaNote{display:none}
+/* 色：提案の色は出さず、「白」と「ほかの色と同じ」だけにする */
+.c-row{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12.5px;font-weight:700;color:#0f172a}
+.c-row label{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;color:#475569;cursor:pointer}
+.c-row input[type="color"]{width:34px;height:26px;padding:1px;border:1px solid #cbd5e1;border-radius:5px;background:#fff;cursor:pointer}
+#eFgRows{display:grid;gap:9px;margin-top:5px}#eFgRows[hidden]{display:none}
+.e-chips.c-ref{display:flex;flex-wrap:wrap;gap:6px}
+.e-chips.c-ref button{flex:1 1 auto;white-space:nowrap;padding:6px 10px !important}
+.e-chips.c-ref button[hidden]{display:none}
+.u-v i{display:inline-block;width:16px;height:16px;border-radius:50%;border:1px solid #94a3b8;margin-left:5px;vertical-align:middle}
+html.ui-easy #eStep3 > .c-combo,html.ui-easy #eColors,html.ui-easy #toggleMoreCombosBtn,html.ui-easy #bgSw,html.ui-easy #kakuSw,html.ui-easy #dotSw,html.ui-easy #sec3ArareStrokeGoldBtn,html.ui-easy #sec3ArarePadBlackBtn{display:none !important}
 .e-step:has(> #eLogoGapTuneBox[hidden]){display:none !important}
 /* 行の見出しと同じことを書いた小見出し・同じ働きのボタンは出さない */
 html.ui-easy .u-dup,html.ui-easy #eLogoPadBox > .e-sublbl,html.ui-easy #eDaboFromLogoStep .e-sublbl,html.ui-easy #eDaboDupExactBtn,html.ui-easy #eGapCard .gap-attn-title,html.ui-easy #eLogo3dBox > div:first-child,html.ui-easy #eLogoDupAndPlaceBox > div:first-child > span,html.ui-easy #eLogoShelfBox > div:first-child > span{display:none !important}
@@ -693,35 +703,27 @@ html.stage-full #hudFullBtn{display:none !important}
       </div>
       <div class="e-step" id="eStep3">
         <div class="e-h"><span>生地の色・柄の色</span><button type="button" class="mini-btn" id="eQuickSwapColorBtn" style="padding:2px 8px;font-size:11px">地色と柄色を入替 ⇄</button></div>
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;flex-wrap:wrap">
+        <div class="c-combo" style="display:flex;justify-content:space-between;align-items:center;gap:4px;flex-wrap:wrap">
           <span style="font-size:11.5px;font-weight:700;color:#334155">おすすめ2色配色（札色も連動）</span>
           <span id="eActiveComboBadge" class="badge" style="background:var(--ai-soft);color:var(--ai);font-size:10.5px">羽田納戸×白</span>
         </div>
         <div class="e-colors compact-combos" id="eColors" role="group" aria-label="2色カラーパターン（全30種）"></div>
         <button type="button" class="e-expand-btn" id="toggleMoreCombosBtn" aria-expanded="false">その他の配色を表示（全30種） ▾</button>
-        <div class="e-pick">
-          <label><input type="color" id="eBg">地の色</label>
-          <label><input type="color" id="eFg">仲羽田の色</label>
-          <label><input type="color" id="eDotCol">あられの色</label>
-          <label hidden><input type="color" id="eFudaCol">札本体の色</label>
+        <div class="c-row"><span>生地の色</span><label>自由色 <input type="color" id="eBg"></label></div>
+        <div class="e-chips small c-ref" id="eBgChips"><button type="button" data-ebgc="#ffffff">白</button><button type="button" data-ebgc="@logo">ロゴと同じ</button><button type="button" data-ebgc="@dot">あられと同じ</button></div>
+        <div id="eFgRows"><div class="c-row"><span>柄（仲羽田）の色</span><label>自由色 <input type="color" id="eFg"></label></div>
+        <div class="e-chips small c-ref" id="eFgChips"><button type="button" data-efgc="#ffffff">白</button><button type="button" data-efgc="@logo">ロゴと同じ</button><button type="button" data-efgc="@dot">あられと同じ</button></div>
         </div>
+        <label style="display:none"><input type="color" id="eDotCol"></label><label hidden><input type="color" id="eFudaCol"></label>
         <div class="e-subbox" id="eArareColorBox">
-          <div class="e-sublbl"><span>あられの配色</span></div>
+          <div class="e-sublbl"><span>あられの色</span></div>
           <!-- ① あられ粒の色 -->
           <div style="display:flex;flex-direction:column;gap:4px">
             <div style="display:flex;align-items:center;justify-content:space-between;gap:6px">
-              <span style="font-size:11px;font-weight:700;color:#334155">あられ粒の色:</span>
+              <span style="font-size:11px;font-weight:700;color:#334155">粒の色</span>
               <label style="display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;color:#475569;cursor:pointer">自由色 <input type="color" id="eArareDotPicker" value="#ffffff" title="あられ粒の色を自由に選ぶ" style="width:28px;height:22px;border:1px solid #cbd5e1;border-radius:4px;padding:0;background:none;cursor:pointer"></label>
             </div>
-            <div class="e-chips small" id="eDotColChips">
-              <button type="button" data-edot="same">仲羽田と同じ</button>
-              <button type="button" data-edot="#ffffff">白</button>
-              <button type="button" data-edot="#f3ecd8">生成り</button>
-              <button type="button" data-edot="#877028">羽田金</button>
-              <button type="button" data-edot="#f8b500">山吹</button>
-              <button type="button" data-edot="#00a3af">浅葱</button>
-              <button type="button" data-edot="#b7282e">茜</button>
-            </div>
+            <div class="e-chips small c-ref" id="eDotColChips"><button type="button" data-edot="#ffffff">白</button><button type="button" data-edot="@logo">ロゴと同じ</button><button type="button" data-edot="@fg">柄と同じ</button></div>
           </div>
           <details class="adv-details" id="eArareAdvColorDetails">
             <summary>背景抜き色・周り枠線の詳細設定</summary>
@@ -732,12 +734,7 @@ html.stage-full #hudFullBtn{display:none !important}
                   <span style="font-size:11px;font-weight:700;color:#334155">背景抜き色（粒の周り余白）:</span>
                   <label style="display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;color:#475569;cursor:pointer">自由色 <input type="color" id="eArarePadCustomCol" value="#046e7e" title="あられうしろ抜き色を自由に選ぶ" style="width:28px;height:22px;border:1px solid #cbd5e1;border-radius:4px;padding:0;background:none;cursor:pointer"></label>
                 </div>
-                <div class="e-chips small" id="eArarePadColBtns" style="grid-template-columns:repeat(4,1fr)">
-                  <button type="button" data-eapc="none">抜きなし</button>
-                  <button type="button" data-eapc="bg">地の色</button>
-                  <button type="button" data-eapc="white">白</button>
-                  <button type="button" data-eapc="black">黒</button>
-                </div>
+                <div class="e-chips small c-ref" id="eArarePadColBtns"><button type="button" data-eapc="none">抜きなし</button><button type="button" data-eapc="white">白</button><button type="button" data-eapc="bg">生地と同じ</button><button type="button" data-eapc="@logo">ロゴと同じ</button></div>
               </div>
               <!-- ③ あられ周り枠線の色（1粒枠・外周枠） -->
               <div style="display:flex;flex-direction:column;gap:4px;padding-top:5px;border-top:1px dashed #cbd5e1">
@@ -745,12 +742,7 @@ html.stage-full #hudFullBtn{display:none !important}
                   <span style="font-size:11px;font-weight:700;color:#334155">周り枠線の色（粒フチ・外周枠）:</span>
                   <label style="display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;color:#475569;cursor:pointer">自由色 <input type="color" id="eArarePadStrokeCol" value="#877028" title="あられ周り枠線・外周枠の色を自由に選ぶ" style="width:28px;height:22px;border:1px solid #cbd5e1;border-radius:4px;padding:0;background:none;cursor:pointer"></label>
                 </div>
-                <div class="e-chips small" id="eArarePadStrokeBtns" style="grid-template-columns:repeat(4,1fr)">
-                  <button type="button" data-eapsc="none">枠線なし</button>
-                  <button type="button" data-eapsc="#877028">羽田金</button>
-                  <button type="button" data-eapsc="#ffffff">白</button>
-                  <button type="button" data-eapsc="#111827">黒</button>
-                </div>
+                <div class="e-chips small c-ref" id="eArarePadStrokeBtns"><button type="button" data-eapsc="none">枠線なし</button><button type="button" data-eapsc="#ffffff">白</button><button type="button" data-eapsc="@bg">生地と同じ</button><button type="button" data-eapsc="@logo">ロゴと同じ</button></div>
               </div>
             </div>
           </details>
@@ -1030,18 +1022,7 @@ html.stage-full #hudFullBtn{display:none !important}
               <span style="font-size:11px;font-weight:700;color:#334155"><span class="e-subtag">①</span>札・ロゴ本体の色</span>
               <label style="display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;color:#475569;cursor:pointer">自由色 <input type="color" id="eStep5FudaBodyCol" value="#ffffff" style="width:26px;height:20px;border:1px solid #cbd5e1;border-radius:4px;padding:0;background:none;cursor:pointer"></label>
             </div>
-            <div class="e-chips small" id="eStep5LogoColChips" style="grid-template-columns:repeat(5,1fr)">
-              <button type="button" data-efcol="same" style="padding:5px 2px">柄と同色</button>
-              <button type="button" data-efcol="white" style="padding:5px 2px">白抜き</button>
-              <button type="button" data-efcol="teal" style="padding:5px 2px">浅葱</button>
-              <button type="button" data-efcol="#046e7e" style="padding:5px 2px">羽田納戸</button>
-              <button type="button" data-efcol="#877028" style="padding:5px 2px">羽田金</button>
-              <button type="button" data-efcol="#f8b500" style="padding:5px 2px">山吹</button>
-              <button type="button" data-efcol="#b7282e" style="padding:5px 2px">茜</button>
-              <button type="button" data-efcol="#183574" style="padding:5px 2px">藍</button>
-              <button type="button" data-efcol="#111827" style="padding:5px 2px">黒</button>
-              <button type="button" data-efcol="orig" style="padding:5px 2px">元の色</button>
-            </div>
+            <div class="e-chips small c-ref" id="eStep5LogoColChips"><button type="button" data-efcol="white">白</button><button type="button" data-efcol="@bg">生地と同じ</button><button type="button" data-efcol="@dot">あられと同じ</button><button type="button" data-efcol="@fg">柄と同じ</button><button type="button" data-efcol="orig">元の色</button></div>
           </div>
           <!-- ② 札の中の文字色（内蔵札ロゴ選択時のみ自動表示） -->
           <div id="eStep5FudaTextRow" style="display:flex;flex-direction:column;gap:4px;padding-top:6px;border-top:1px dashed #cbd5e1">
@@ -1049,16 +1030,7 @@ html.stage-full #hudFullBtn{display:none !important}
               <span style="font-size:11px;font-weight:700;color:#334155"><span class="e-subtag">②</span>札の中の文字色（仲羽田・青年会）</span>
               <label style="display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;color:#475569;cursor:pointer">自由色 <input type="color" id="eStep5FudaTextCol" value="#ffffff" style="width:26px;height:20px;border:1px solid #cbd5e1;border-radius:4px;padding:0;background:none;cursor:pointer"></label>
             </div>
-            <div class="e-chips small" id="eStep5FudaTextColChips" style="grid-template-columns:repeat(4,1fr)">
-              <button type="button" data-eftxt="auto" style="white-space:nowrap">自動(推奨)</button>
-              <button type="button" data-eftxt="#ffffff">白</button>
-              <button type="button" data-eftxt="#046e7e">羽田納戸</button>
-              <button type="button" data-eftxt="#877028">羽田金</button>
-              <button type="button" data-eftxt="#f8b500">山吹</button>
-              <button type="button" data-eftxt="#b7282e">茜</button>
-              <button type="button" data-eftxt="#111827">黒</button>
-              <button type="button" data-eftxt="transparent">透かし(柄)</button>
-            </div>
+            <div class="e-chips small c-ref" id="eStep5FudaTextColChips"><button type="button" data-eftxt="auto">自動</button><button type="button" data-eftxt="#ffffff">白</button><button type="button" data-eftxt="@bg">生地と同じ</button><button type="button" data-eftxt="@dot">あられと同じ</button><button type="button" data-eftxt="@fg">柄と同じ</button><button type="button" data-eftxt="transparent">柄を透かす</button></div>
           </div>
           <!-- ③ うしろの背景（透過・余白・周りの枠線） -->
           <div style="display:flex;flex-direction:column;gap:5px;padding-top:6px;border-top:1px dashed #cbd5e1">
@@ -1080,11 +1052,7 @@ html.stage-full #hudFullBtn{display:none !important}
                   <span style="font-size:11px;font-weight:700;color:#334155">ロゴ内・余白の背景色:</span>
                   <label style="display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;color:#475569;cursor:pointer">自由色 <input type="color" id="eStep5FudaPadCol" value="#046e7e" style="width:26px;height:20px;border:1px solid #cbd5e1;border-radius:4px;padding:0;background:none;cursor:pointer"></label>
                 </div>
-                <div class="e-chips small" id="eStep5PadColBtns" style="grid-template-columns:repeat(3,1fr)">
-                  <button type="button" data-epc="bg">地の色（連動）</button>
-                  <button type="button" data-epc="white">白</button>
-                  <button type="button" data-epc="black">黒</button>
-                </div>
+                <div class="e-chips small c-ref" id="eStep5PadColBtns"><button type="button" data-epc="white">白</button><button type="button" data-epc="bg">生地と同じ</button><button type="button" data-epc="@dot">あられと同じ</button></div>
               </div>
               <div style="display:flex;flex-direction:column;gap:4px;padding-top:4px;border-top:1px dashed #e2e8f0">
                 <div class="e-range" data-for="logoPadMarginMm"><span>外側の余白幅</span><input type="range" min="0" max="45" step="0.5"><b></b></div>
@@ -1104,12 +1072,7 @@ html.stage-full #hudFullBtn{display:none !important}
                   <span style="font-size:11px;font-weight:700;color:#334155">周りの枠線（外枠）:</span>
                   <label style="display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;color:#475569;cursor:pointer">枠線色 <input type="color" id="eStep5FudaStrokeCol" value="#ffffff" style="width:26px;height:20px;border:1px solid #cbd5e1;border-radius:4px;padding:0;background:none;cursor:pointer"></label>
                 </div>
-                <div class="e-chips small" id="eStep5StrokeBtns" style="grid-template-columns:repeat(4,1fr)">
-                  <button type="button" data-epsc="none">枠なし</button>
-                  <button type="button" data-epsc="#ffffff">白枠</button>
-                  <button type="button" data-epsc="#877028">金枠</button>
-                  <button type="button" data-epsc="#111827">黒枠</button>
-                </div>
+                <div class="e-chips small c-ref" id="eStep5StrokeBtns"><button type="button" data-epsc="none">枠なし</button><button type="button" data-epsc="#ffffff">白</button><button type="button" data-epsc="@bg">生地と同じ</button><button type="button" data-epsc="@logo">ロゴと同じ</button><button type="button" data-epsc="@dot">あられと同じ</button></div>
                 <div class="e-range" data-for="logoPadStrokeMm"><span>枠線の太さ</span><input type="range" min="0" max="8" step="0.5"><b></b></div>
               </div>
             </div>
@@ -18730,6 +18693,14 @@ function applyTwoColorCombo(bgHex, fgHex){
   if(S.showLogo) syncActiveSlotFromS();
   update(false);
 }
+// 「生地と同じ」「ロゴと同じ」などのボタンが指す、いまの色
+function colorRef(v){
+  if(v === '@bg') return S.bgColor || '#046e7e';
+  if(v === '@fg') return S.kakuColor || '#ffffff';
+  if(v === '@dot') return S.dotColor || '#ffffff';
+  if(v === '@logo') return resolveFudaBodyHex(S);
+  return v;
+}
 function easyIsOn(){ return document.documentElement.classList.contains('ui-easy'); }
 function easySetMode(m, store){
   var easy = m !== 'full';
@@ -18784,7 +18755,7 @@ function easyRenderImpl(){
   if($('eDotColChips')){
     var dotLow = eLow(S.dotColor || '#ffffff'), kakuLow = eLow(S.kakuColor || '#ffffff');
     $('eDotColChips').querySelectorAll('button').forEach(function(b){
-      var v = eLow(b.dataset.edot);
+      var v = eLow(colorRef(b.dataset.edot));
       var isPressed = (v === 'same') ? (dotLow === kakuLow) : (v === dotLow);
       b.setAttribute('aria-pressed', String(isPressed));
     });
@@ -18795,7 +18766,7 @@ function easyRenderImpl(){
     var isWhiteStd = !!(S.showLogo && !S.logoMono && (S.logoDataUrl === '__BUILTIN_FUDA_WHITE__' || S.logoName === 'fuda_logo_white'));
     var kakuLowF = eLow(S.kakuColor || '#ffffff');
     box.querySelectorAll('button').forEach(function(b){
-      var v = eLow(b.dataset.efcol);
+      var v = eLow(colorRef(b.dataset.efcol));
       var isPressed = false;
       if(v === 'orig') isPressed = !!(S.showLogo && !S.logoMono);
       else if(v === 'same') isPressed = (fudaHex === kakuLowF);
@@ -18809,7 +18780,7 @@ function easyRenderImpl(){
   [$('eFudaTextColChips'), $('eStep5FudaTextColChips')].forEach(function(box){
     if(!box) return;
     box.querySelectorAll('button').forEach(function(b){
-      var v = eLow(b.dataset.eftxt || b.dataset.eftcol);
+      var v = eLow(colorRef(b.dataset.eftxt || b.dataset.eftcol));
       var isPressed = false;
       if(v === 'auto') isPressed = (curTxtModeEasy === 'auto');
       else if(v === 'transparent') isPressed = (curTxtModeEasy === 'transparent');
@@ -18828,7 +18799,7 @@ function easyRenderImpl(){
   [$('eLogoPadStrokeBtns'), $('eStep5StrokeBtns')].forEach(function(box){
     if(!box) return;
     box.querySelectorAll('button').forEach(function(b){
-      var v = eLow(b.dataset.epsc || b.dataset.eps);
+      var v = eLow(colorRef(b.dataset.epsc || b.dataset.eps));
       var isPressed = (v === 'none') ? !hasStrk : (hasStrk && v === strkHex);
       b.setAttribute('aria-pressed', String(isPressed));
     });
@@ -18874,7 +18845,7 @@ function easyRenderImpl(){
     var hasApPad = (apModeCur === 'pad' || apModeCur === 'padFrame');
     var apcm = hasApPad ? (S.ararePadColorMode || 'bg') : 'none';
     $('eArarePadColBtns').querySelectorAll('button').forEach(function(b){
-      b.setAttribute('aria-pressed', String(b.dataset.eapc === apcm));
+      b.setAttribute('aria-pressed', String(b.dataset.eapc === apcm || (apcm === 'custom' && b.dataset.eapc.charAt(0) === '@' && eLow(colorRef(b.dataset.eapc)) === eLow(resolveArarePadColor(S)))));
     });
   }
   if($('eArarePadCustomCol') && document.activeElement !== $('eArarePadCustomCol')){
@@ -18888,7 +18859,7 @@ function easyRenderImpl(){
     var hasApStrk = (apModeStrk === 'frame' || apModeStrk === 'padFrame') && (S.ararePadStrokeMm > 0);
     var apStrkHex = eLow(S.ararePadStrokeColor || '#877028');
     $('eArarePadStrokeBtns').querySelectorAll('button').forEach(function(b){
-      var v = eLow(b.dataset.eapsc);
+      var v = eLow(colorRef(b.dataset.eapsc));
       var isPressed = (v === 'none') ? !hasApStrk : (hasApStrk && v === apStrkHex);
       b.setAttribute('aria-pressed', String(isPressed));
     });
@@ -18899,6 +18870,20 @@ function easyRenderImpl(){
       b.setAttribute('aria-pressed', String(b.dataset.eao === aom));
     });
   }
+  $('eFgRows').hidden = !kaku && mode !== 'scatter';
+  [['eBgChips', 'ebgc', bg], ['eFgChips', 'efgc', S.kakuColor || '#ffffff']].forEach(function(x){
+    $(x[0]).querySelectorAll('button').forEach(function(b){ b.setAttribute('aria-pressed', String(eLow(colorRef(b.dataset[x[1]])) === eLow(x[2]))); });
+  });
+  // いま使っていない色の「同じ」は出さない。同じ色が重なったら先の1つだけ選択中にする
+  document.querySelectorAll('.c-ref').forEach(function(box){
+    var hit = false;
+    box.querySelectorAll('button').forEach(function(b){
+      var ref = b.dataset.ebgc || b.dataset.efgc || b.dataset.edot || b.dataset.eapc || b.dataset.eapsc || b.dataset.efcol || b.dataset.eftxt || b.dataset.epc || b.dataset.epsc || '';
+      b.hidden = (ref === '@dot' && !arare) || (ref === '@logo' && !S.showLogo) || (ref === '@fg' && (!kaku || eLow(S.kakuColor || '#ffffff') === '#ffffff')) || (ref === 'orig' && isBuiltinFudaSlot(S));
+      if(b.hidden){ b.setAttribute('aria-pressed', 'false'); return; }
+      if(b.getAttribute('aria-pressed') === 'true'){ if(hit) b.setAttribute('aria-pressed', 'false'); hit = true; }
+    });
+  });
   var ranges = {
     kakuAngle: function(v){ return (v > 0 ? '+' : '') + v + '°'; },
     kakuScale: function(v){ return v + '%'; },
@@ -19151,7 +19136,7 @@ function easyRenderImpl(){
     var cm = (pmCur === 'none') ? 'none' : (S.logoPadColorMode || 'bg');
     box.querySelectorAll('button').forEach(function(b){
       var v = b.dataset.epc;
-      b.setAttribute('aria-pressed', String(v === cm));
+      b.setAttribute('aria-pressed', String(v === cm || (cm === 'custom' && v.charAt(0) === '@' && eLow(colorRef(v)) === eLow(resolveLogoPadColor(S)))));
     });
   });
   if($('eLogoPadCustomCol') && document.activeElement !== $('eLogoPadCustomCol')){
@@ -19291,6 +19276,11 @@ function easyRenderImpl(){
       box.appendChild(b);
     });
   });
+  [['eBgChips', 'ebgc', 'eBg'], ['eFgChips', 'efgc', 'eFg']].forEach(function(x){
+    $(x[0]).querySelectorAll('button').forEach(function(b){ b.addEventListener('click', function(){
+      var inp = $(x[2]); inp.value = eLow(colorRef(b.dataset[x[1]])); inp.dispatchEvent(new Event('input', { bubbles: true }));
+    }); });
+  });
   $('eBg').addEventListener('input', function(e){ S.bgColor = e.target.value; update(false); });
   $('eFg').addEventListener('input', function(e){
     var prevKaku = eLow(S.kakuColor || '#ffffff');
@@ -19315,7 +19305,7 @@ function easyRenderImpl(){
   }
   if($('eDotColChips')){
     $('eDotColChips').querySelectorAll('button').forEach(function(b){ b.addEventListener('click', function(){
-      var v = b.dataset.edot || '#ffffff';
+      var v = colorRef(b.dataset.edot || '#ffffff');
       S.dotColor = (v === 'same') ? (S.kakuColor || '#ffffff') : v;
       if(S.mode === 'haneda'){ S.mode = 'both'; update(true); return; }
       update(false);
@@ -19339,7 +19329,7 @@ function easyRenderImpl(){
   [$('eFudaColChips'), $('eStep5LogoColChips')].forEach(function(box){
     if(!box) return;
     box.querySelectorAll('button').forEach(function(b){ b.addEventListener('click', function(){
-      applyFudaMainColor(b.dataset.efcol || 'teal');
+      applyFudaMainColor(colorRef(b.dataset.efcol || 'teal'));
     }); });
   });
   if($('eFudaTextCol')){
@@ -19355,7 +19345,7 @@ function easyRenderImpl(){
   [$('eFudaTextColChips'), $('eStep5FudaTextColChips')].forEach(function(box){
     if(!box) return;
     box.querySelectorAll('button').forEach(function(b){ b.addEventListener('click', function(){
-      applyFudaTextColor(b.dataset.eftxt || b.dataset.eftcol || 'auto');
+      applyFudaTextColor(colorRef(b.dataset.eftxt || b.dataset.eftcol || 'auto'));
     }); });
   });
   if($('eStep5FudaPadCol')){
@@ -19398,7 +19388,7 @@ function easyRenderImpl(){
   [$('eLogoPadStrokeBtns'), $('eStep5StrokeBtns')].forEach(function(box){
     if(!box) return;
     box.querySelectorAll('button').forEach(function(b){ b.addEventListener('click', function(){
-      var v = b.dataset.epsc || b.dataset.eps || 'none';
+      var v = colorRef(b.dataset.epsc || b.dataset.eps || 'none');
       if(v === 'none'){
         S.logoPadStrokeMm = 0;
       }else{
@@ -19464,7 +19454,8 @@ function easyRenderImpl(){
         update(false);
         return;
       }
-      S.ararePadColorMode = c;
+      S.ararePadColorMode = c.charAt(0) === '@' ? 'custom' : c;
+      if(c.charAt(0) === '@') S.ararePadColor = colorRef(c);
       if(c === 'bg') S.ararePadColor = S.bgColor;
       else if(c === 'white') S.ararePadColor = '#ffffff';
       else if(c === 'black') S.ararePadColor = '#111827';
@@ -19488,7 +19479,7 @@ function easyRenderImpl(){
   }
   if($('eArarePadStrokeBtns')){
     $('eArarePadStrokeBtns').querySelectorAll('button').forEach(function(b){ b.addEventListener('click', function(){
-      var v = b.dataset.eapsc || 'none';
+      var v = colorRef(b.dataset.eapsc || 'none');
       if(v === 'none'){
         if(S.ararePadMode === 'frame') S.ararePadMode = 'none';
         else if(S.ararePadMode === 'padFrame') S.ararePadMode = 'pad';
@@ -19651,7 +19642,8 @@ function easyRenderImpl(){
         update(false);
         return;
       }
-      S.logoPadColorMode = c;
+      S.logoPadColorMode = c.charAt(0) === '@' ? 'custom' : c;
+      if(c.charAt(0) === '@') S.logoPadColor = colorRef(c);
       if(c === 'bg') S.logoPadColor = S.bgColor;
       else if(c === 'white') S.logoPadColor = '#ffffff';
       else if(c === 'black') S.logoPadColor = '#111827';
@@ -20245,7 +20237,7 @@ function easyRenderImpl(){
       ['fabric', '札入りタオル図案から選ぶ', 'sec-fudatowel', '札タオル 図案 写真 ふだ ずあん'],
       ['fabric', '別に作った生地を取り込む', 'koboBridgeDetails', '工房 PRO 連携 麻の葉 青海波 伝統柄 取込 きじ とりこむ でんとう'],
       ['fabric', 'もっと細かく調整', 'uAdv_fabric', '詳細'],
-      ['color', '生地の色・柄の色・2色の組み合わせ', 'eStep3', '地の色 カラー 配色 背景 地色 柄色 入替 納戸 藍 白 あられの色 いろ はいしょく じいろ'],
+      ['color', '生地の色・柄の色', 'eStep3', '地の色 カラー 配色 背景 地色 柄色 入替 納戸 藍 白 あられの色 いろ はいしょく じいろ'],
       ['color', '札・ロゴの色', 'ePadCard', 'カラー 文字色 背景 透過 透明 白抜き 金 揺れ線 枠線 いろ ふだ とうめい'],
       ['color', '色を細かく指定する（色マップ）', 'sec-color-main', 'カラーコード ピッカー 16進 番号 イラレ'],
       ['logo', 'ロゴ・札を選んで置く', 'eStep5', '配置 大きさ サイズ 位置 移動 回転 追加 消す 入れない ふだ おく いち けす'],
@@ -20305,9 +20297,9 @@ function easyRenderImpl(){
     var ROW_VALUE = {
       eStep2: function(){ var n = pressed('eSize'), wh = (S.W / 10) + '×' + (S.H / 10) + 'cm'; return n ? n + ' ' + wh : wh; },
       eStep1: function(){ return pressed('ePat'); },
-      eStep3: function(){ var b = $('eActiveComboBadge'); return b ? b.textContent.trim() : ''; },
+      eStep3: function(){ var c = [S.bgColor]; if(S.mode !== 'arare') c.push(S.kakuColor); if(S.mode === 'arare' || S.mode === 'both') c.push(S.dotColor); return c; },
       eStep5: function(){ return pressed('eLogo'); },
-      ePadCard: function(){ return $('eLogoPadBox').hidden ? '' : pressed('eStep5LogoColChips'); },
+      ePadCard: function(){ return $('eLogoPadBox').hidden ? '' : [resolveFudaBodyHex(S)]; },
       eGapCard: function(){ var m = $('eLogoGapAttnMsg'); return m && !m.hidden ? '細い所があります' : '問題ありません'; },
       eStep3dThickness: function(){ return pressed('eLogo3dModeBtns'); },
       eStep7: function(){ var p = $('ePm'); return p && p.selectedOptions[0] ? p.selectedOptions[0].textContent.split('（')[0] : ''; }
@@ -20316,6 +20308,12 @@ function easyRenderImpl(){
       Object.keys(ROW_VALUE).forEach(function(id){
         var v = document.querySelector('#' + id + ' > .e-h .u-v'); if(!v) return;
         var t = ''; try{ t = ROW_VALUE[id](); }catch(e){}
+        if(Array.isArray(t)){ /* 色は丸で見せる */
+          var k = t.join(); if(v.dataset.k === k) return; v.dataset.k = k; v.textContent = '';
+          t.forEach(function(c){ var d = document.createElement('i'); d.style.background = c || '#ffffff'; d.title = c || '#ffffff'; v.appendChild(d); });
+          return;
+        }
+        delete v.dataset.k;
         if(v.textContent !== t) v.textContent = t;
       });
     }
