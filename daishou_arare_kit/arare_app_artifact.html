@@ -671,7 +671,7 @@ html.ui-easy .u-main-tabs button{border-radius:0 !important}
       <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap">
         <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
           <h1>手ぬぐい工房</h1>
-          <button type="button" id="forceCacheReloadBtn" class="mini-btn" title="ブラウザの古いキャッシュを破棄して最新版を読み込みます">v1.19.1 更新</button><span id="buildStamp" style="font-size:10px;color:#94a3b8;margin-left:4px">12/23 21:12</span>
+          <button type="button" id="forceCacheReloadBtn" class="mini-btn" title="ブラウザの古いキャッシュを破棄して最新版を読み込みます">v1.19.1 更新</button><span id="buildStamp" style="font-size:10px;color:#94a3b8;margin-left:4px">12/23 22:14</span>
         </div>
         <div class="u-find" id="uFind">
           <button type="button" class="mini-btn" id="uFindAllBtn" aria-expanded="false" aria-controls="uFindPop">探す</button>
@@ -1251,6 +1251,15 @@ html.ui-easy .u-main-tabs button{border-radius:0 !important}
         <div id="dyeSum" class="dye-sum" role="status"></div>
         <div id="dyeList" class="pm-list"></div>
         <p class="e-note" style="margin-top:6px">線の太さと色の数から出した目安です。注染は線 2mm 以上、プリントは 1mm 以上で見ています。反応染めの基準は調べがつかず、仮に 1mm としています。条件は染め屋さんで違うので、頼む所が決まったら確かめてください。</p>
+      </div>
+      <div class="e-step" id="eMirrorStep">
+        <div class="e-h"><span>反転した生地（ダボの柄合わせ用）</span></div>
+        <p class="e-note">地の柄だけを左右反転した生地です。札・紋・文字は読める向きのまま、左右逆の位置に入ります。ダボの後ろ左・前右（そろえるなら左袖も）に使うと、縫い目で柄が山形につながります。地の柄の角字は鏡文字になります。</p>
+        <div class="e-save" style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+          <button type="button" class="btn" id="eSaveMirrorPng" style="grid-column:span 2">反転した生地を保存 (300dpi PNG)</button>
+          <button type="button" class="btn ghost" id="eSaveMirrorSvg">反転 (SVG)</button>
+          <button type="button" class="btn ghost" id="eSaveMirrorAi">反転 (.ai)</button>
+        </div>
       </div>
       <div class="e-step" id="eStep7">
         <div class="e-h"><span>染め方と、線の細さのチェック</span></div>
@@ -14804,7 +14813,39 @@ function saveDaboHighResSvg(forceViewMode, forceGarmentView){
 }
 
 /* ---- 9. 書き出し: 300dpi 高解像度PNG ---- */
-function saveHighResPng(){
+/* v1.19.1 反転した生地：地の柄（仲羽田・あられ）だけを左右反転し、札・紋・文字は読める向きのまま位置と傾きを左右逆にして書き出す。
+   片面プリントでは生地を裏返せないので、ダボの縫い目で柄を線対称につなぐための生地を別に作れるようにする。 */
+function mirroredOverlayState(st){
+  const c = JSON.parse(JSON.stringify(st));
+  const flip = (o) => {
+    if(!o) return;
+    if(typeof o.logoX === 'number') o.logoX = 100 - o.logoX;
+    if(typeof o.logoAngle === 'number') o.logoAngle = -o.logoAngle;
+  };
+  flip(c);
+  if(Array.isArray(c.logoSlots)) c.logoSlots.forEach(flip);
+  if(typeof c.textX === 'number') c.textX = 100 - c.textX;
+  if(typeof c.textAngle === 'number') c.textAngle = -c.textAngle;
+  if(typeof c.crestX === 'number') c.crestX = 100 - c.crestX;
+  if(typeof c.crestAngle === 'number') c.crestAngle = -c.crestAngle;
+  return c;
+}
+function withMirroredCloth(fn){
+  const kS = S, kP = KAKU_POLYS, kSP = KAKU_SPOT_POLYS, kD = DOTS, W = S.W;
+  const mp = (poly) => poly.map(pt => [W - pt[0], pt[1]]);
+  try{
+    KAKU_POLYS = kP.map(mp);
+    KAKU_SPOT_POLYS = kSP.map(mp);
+    DOTS = kD.map(o => Object.assign({}, o, { x: W - o.x, rot: -o.rot, flip: !o.flip }));
+    S = mirroredOverlayState(kS);
+    return fn();
+  }finally{
+    S = kS; KAKU_POLYS = kP; KAKU_SPOT_POLYS = kSP; DOTS = kD;
+  }
+}
+const MIRROR_SUFFIX = '_反転';
+function saveHighResPng(suffix){
+  const pngName = baseName() + (suffix || '') + '_300dpi.png';
   const dpi = 300;
   const pw = Math.round(S.W / 25.4 * dpi);
   const ph = Math.round(S.H / 25.4 * dpi);
@@ -14873,7 +14914,7 @@ function saveHighResPng(){
   }
   drawCustomLogoAndTextMm(x, S);
   off.toBlob(blob=>{
-    if(blob) save(baseName()+'_300dpi.png', blob, baseName()+'_300dpi.png');
+    if(blob) save(pngName, blob, pngName);
   }, 'image/png');
 }
 
@@ -20587,6 +20628,19 @@ function easyRenderImpl(){
     });
   }
   $('eSavePng').addEventListener('click', function(){ $('savePng').click(); });
+  if($('eSaveMirrorPng')) $('eSaveMirrorPng').addEventListener('click', function(){ withMirroredCloth(function(){ saveHighResPng(MIRROR_SUFFIX); }); });
+  if($('eSaveMirrorSvg')) $('eSaveMirrorSvg').addEventListener('click', function(){
+    var nm = baseName() + MIRROR_SUFFIX + '.svg';
+    var t = withMirroredCloth(function(){ return svgText(); });
+    save(nm, new Blob([t], {type:'image/svg+xml'}), nm);
+  });
+  if($('eSaveMirrorAi')) $('eSaveMirrorAi').addEventListener('click', function(){
+    if(!inkConfirmKobo('.ai')) return;
+    var nm = baseName() + MIRROR_SUFFIX + '.ai';
+    var ai = new TextEncoder().encode(withMirroredCloth(function(){ return aiText(); }));
+    if(downloads) save(baseName() + MIRROR_SUFFIX + '_ai.zip', zip(nm, ai), nm + '（zip）');
+    else save(nm, new Blob([ai], {type:'application/postscript'}), nm);
+  });
   if($('eSaveDaboOnlyPng')) $('eSaveDaboOnlyPng').addEventListener('click', function(){ saveDaboHighResPng('dabo', 'both'); });
   if($('eSaveDaboPng')) $('eSaveDaboPng').addEventListener('click', function(){ saveDaboHighResPng('cut_dabo', 'both'); });
   if($('eSaveDaboPantsPng')) $('eSaveDaboPantsPng').addEventListener('click', function(){ saveDaboHighResPng('dabo', 'pants'); });
@@ -20845,7 +20899,7 @@ function easyRenderImpl(){
       [s3, 'color'], [padCard, 'color'], [$('uAdv_color'), 'color'],
       [s5, 'logo'], [gapCard, 'logo'], [shelfCard, 'logo'], [dupCard, 'logo'], [advLogo, 'logo'],
       [viewCard, 'dabo'], [s6, 'dabo'], [dabo3dCard, 'dabo'], [advDabo, 'dabo'],
-      [s8, 'export'], [$('eDyeStep'), 'export'], [s7, 'export'], [$('eInkStep'), 'export'], [outData, 'export'], [outImg, 'export'], [advExp, 'export']
+      [s8, 'export'], [$('eDyeStep'), 'export'], [s7, 'export'], [$('eInkStep'), 'export'], [outData, 'export'], [$('eMirrorStep'), 'export'], [outImg, 'export'], [advExp, 'export']
     ];
     orderedItems.forEach(function(pair){
       var el = pair[0], tab = pair[1];
@@ -20993,6 +21047,7 @@ function easyRenderImpl(){
       ['export', 'デザインを保存・呼び出す', 'eStep8', 'セーブ 名前 呼び出し 読込 json ファイル ほぞん よびだす よみこみ'],
       ['export', '自動の控えから戻す', 'eSnapBox', 'バックアップ 履歴 復元 前の 消えた ひかえ もどす ふくげん きえた'],
       ['export', '染め方と、線の細さのチェック', 'eStep7', '注染 プリント シルク 線幅 印刷 2mm そめ ちゅうせん いんさつ'],
+      ['export', '反転した生地（ダボの柄合わせ用）', 'eMirrorStep', '反転 左右反転 線対称 鏡 ミラー 柄合わせ 縫い目 つなぐ 片面プリント 裏 ダボ はんてん'],
       ['export', '染め方の判定', 'eDyeStep', '注染 本染め プリント 顔料 反応染め インクジェット 判定 向き 染め方 そめかた はんてい できるか'],
       ['export', '色の数と、色番号のメモ', 'eInkStep', 'DIC 版 色数 見積 いろ ばんごう はん'],
       ['export', '染め屋さんに渡すデータ', 'eOutData', '入稿 ai イラレ Illustrator SVG 300dpi PNG 裁断図 書き出し にゅうこう そめや かきだし わたす'],
