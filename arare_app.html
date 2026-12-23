@@ -651,6 +651,11 @@ html.ui-easy .u-main-tabs button[aria-selected="true"]{background:transparent !i
   html.ui-easy .u-main-tabs button[aria-selected="true"]{border-top-color:var(--ai) !important}
   .hist-ctl button{font-size:18px}
 }
+.c-sw{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.c-sw button{width:30px;height:30px;border-radius:50%;border:1.5px solid #94a3b8;padding:0;cursor:pointer;flex:0 0 auto;font:inherit}
+.c-sw button:hover{border-color:#0f172a}
+.c-sw button[aria-pressed="true"]{box-shadow:0 0 0 2px #ffffff,0 0 0 4.5px var(--ai);border-color:#ffffff}
+@media (max-width:820px){ .c-sw{gap:8px;justify-content:space-between} .c-sw button{width:36px;height:36px} }
 </style>
 
 <div id="galLoading" class="gal-loading-ov" role="status"><img id="galLoadingImg" alt=""><p>共有サイトの作品を読み込んでいます…</p></div>
@@ -19137,6 +19142,13 @@ function easyRenderImpl(){
       if(b.dataset.eko !== 'none' && !b.hidden && eLow(colorRef(b.dataset.eko)) === kBody && b.getAttribute('aria-pressed') !== 'true') b.hidden = true;
     });
   }
+  // すぐ選べる基本の色（丸い色見本）。各欄の「ほかの色」と同じ働きで、いまの色に印を付ける
+  document.querySelectorAll('.c-sw').forEach(function(sw){
+    var pk = sw._pk, cur = pk ? eLow(pk.value) : '', box = sw.previousElementSibling;
+    var usedByChip = !!(box && box.querySelector('button[aria-pressed="true"]:not([hidden])') && !/なし|自動|透か/.test(box.querySelector('button[aria-pressed="true"]:not([hidden])').textContent));
+    var off = !!(box && box.querySelector('button[aria-pressed="true"]:not([hidden])') && /なし|自動|透か/.test(box.querySelector('button[aria-pressed="true"]:not([hidden])').textContent));
+    sw.querySelectorAll('button').forEach(function(b){ b.setAttribute('aria-pressed', String(!off && !usedByChip && b.dataset.sw === cur)); });
+  });
   // フチ取りの色が本体と同じだと塗りつぶれて形が消えるので、その色のボタンは出さない
   if($('eLogoOutlineBtns') && S.showLogo){
     var bodyHex = eLow(logoColors()[0] || '');
@@ -20406,6 +20418,21 @@ function easyRenderImpl(){
     var padNote = document.createElement('p'); padNote.id = 'eColorFudaNote'; padNote.className = 'e-note'; padNote.style.margin = '0';
     padNote.textContent = '札ロゴ・丸紋・画像のどれかを選ぶと、ここで色を変えられます。'; padCard.appendChild(padNote);
     // あられの縁・枠は専用の行にし、縁の色も同じ場所で変えられるようにする（太さと色が別のタブに分かれていた）
+    // 色の欄ごとに、すぐ選べる基本の色を並べる（「白」と「同じ」だけでは選べる色が少ないとの指摘）
+    (function(){
+      var BASIC = [['#1f2937', '墨'], ['#046e7e', '羽田納戸'], ['#183574', '藍'], ['#b03a2e', '茜'], ['#fabe00', '山吹'], ['#877028', '金茶'], ['#f3ead7', '生成']];
+      [].concat([].slice.call(document.querySelectorAll('#easyPanel .c-ref')), [].slice.call(padCard.querySelectorAll('.c-ref'))).forEach(function(box){
+        var head = box.previousElementSibling, pk = head && head.querySelector('input[type="color"]');
+        if(!pk || (box.nextElementSibling && box.nextElementSibling.classList.contains('c-sw'))) return;
+        var sw = document.createElement('div'); sw.className = 'c-sw'; sw._pk = pk; sw.setAttribute('role', 'group'); sw.setAttribute('aria-label', '基本の色');
+        BASIC.forEach(function(c){
+          var b = document.createElement('button'); b.type = 'button'; b.dataset.sw = c[0]; b.title = c[1]; b.setAttribute('aria-label', c[1]); b.setAttribute('aria-pressed', 'false'); b.style.background = c[0];
+          b.addEventListener('click', function(){ pk.value = c[0]; pk.dispatchEvent(new Event('input', { bubbles: true })); pk.dispatchEvent(new Event('change', { bubbles: true })); });
+          sw.appendChild(b);
+        });
+        box.parentNode.insertBefore(sw, box.nextSibling);
+      });
+    })();
     var arFrameCard = rowCard('eArareFrameCard', 'あられ柄のまわりを囲む枠', [$('eArareFrameBox')]);
     (function(){
       // 粒のフチ取り（有無・太さ・色）は「あられの色」の欄に置く。色を選ぶ場所でそのまま付けられるように（マルさん希望）
