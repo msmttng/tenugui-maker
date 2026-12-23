@@ -330,30 +330,25 @@ html.ui-easy h1{font-size:17px;font-weight:800;color:#0f172a;letter-spacing:.02e
 .e-step.u-flash{animation:uFlash 1.4s ease-out 1}
 @keyframes uFlash{0%{box-shadow:0 0 0 3px rgba(4,110,126,.55)}100%{box-shadow:0 0 0 3px rgba(4,110,126,0)}}
 .u-main-tabs button:hover{border-color:var(--ai);color:var(--ai);background:#ffffff}
-/* やりたいことを探す欄と、このタブの中の項目 */
-.u-find{position:relative;display:flex;flex-direction:column;gap:7px}
-.u-find-box{display:flex;gap:6px}
-.u-find-box input{flex:1;min-width:0;border:1px solid #cbd5e1;border-radius:7px;background:#fff;color:#0f172a;padding:7px 10px;font:inherit;font-size:12px}
-.u-find-box input:focus-visible{outline:2px solid var(--ai);outline-offset:1px}
-.u-find-box .mini-btn{white-space:nowrap;padding:4px 10px}
-.u-find-list{position:absolute;top:40px;left:0;right:0;z-index:40;max-height:min(60vh,460px);overflow-y:auto;background:#fff;border:1px solid #94a3b8;border-radius:9px;box-shadow:0 10px 28px rgba(15,23,42,.18);padding:6px}
-.u-find-list b{display:block;padding:8px 8px 3px;font-size:11px;color:#475569}
-.u-find-list button{display:flex;justify-content:space-between;align-items:baseline;gap:8px;width:100%;text-align:left;border:0;background:none;color:#0f172a;border-radius:6px;padding:7px 8px;font:inherit;font-size:12.5px;cursor:pointer}
-.u-find-list button small{color:#64748b;font-size:10.5px;flex:0 0 auto}
+/* やりたいことを探す（ヘッダー右のボタンで開く） */
+html.ui-easy header{position:relative;z-index:40}
+.u-find > .mini-btn{font-size:12px;padding:5px 14px}
+.u-find-pop{position:absolute;top:calc(100% - 4px);left:12px;right:12px;background:#fff;border:1px solid #cbd5e1;border-radius:10px;box-shadow:0 12px 32px rgba(15,23,42,.18);padding:10px}
+.u-find-pop input{width:100%;box-sizing:border-box;border:1px solid #cbd5e1;border-radius:7px;background:#fff;color:#0f172a;padding:8px 10px;font:inherit;font-size:13px}
+.u-find-pop input:focus-visible{outline:2px solid var(--ai);outline-offset:1px}
+.u-find-list{max-height:min(60vh,460px);overflow-y:auto;margin-top:6px}
+.u-find-list b{display:block;padding:10px 8px 3px;font-size:11px;color:#64748b}
+.u-find-list button{display:flex;justify-content:space-between;align-items:baseline;gap:8px;width:100%;text-align:left;border:0;background:none;color:#0f172a;border-radius:6px;padding:7px 8px;font:inherit;font-size:13px;cursor:pointer}
+.u-find-list button small{color:#64748b;font-size:11px;flex:0 0 auto}
 .u-find-list button:hover,.u-find-list button:focus-visible{background:#e6f1f3;outline:none}
 .u-find-list p{margin:0;padding:10px 8px;font-size:12px;color:#475569}
-.u-toc{display:flex;flex-wrap:wrap;gap:5px}
-.u-toc button{border:1px solid #cbd5e1;background:#fff;color:#334155;border-radius:999px;padding:4px 10px;font:inherit;font-size:11.5px;font-weight:600;cursor:pointer}
-.u-toc button:hover{border-color:var(--ai);color:var(--ai)}
-details.u-adv-drawer > summary small{display:block;font-weight:500;font-size:11px;color:#64748b;margin-top:2px}
+#forceCacheReloadBtn{border:0 !important;background:none !important;color:#94a3b8 !important;font-size:10.5px;font-weight:500;padding:2px 4px}
 .u-flash{animation:uFlash 1.4s ease-out 1}
-html.gal-viewer .u-find{display:none}
 .u-main-tabs button[aria-selected="true"]{background:var(--ai);border-color:var(--ai);color:#ffffff;font-weight:800;box-shadow:0 1px 4px rgba(4,110,126,.22)}
 .u-pane-hidden{display:none !important}
 
 /* カード・見出しのシンプル化（番号バッジ・折りたたみ矢印ノイズを撤廃） */
 .e-step{background:#ffffff;border:1px solid #e2e8f0;border-radius:9px;padding:12px 13px;box-shadow:none;display:grid;grid-template-columns:minmax(0,1fr);gap:9px}
-.e-step.is-collapsed > :not(.e-h){display:grid !important}
 .e-h{cursor:default;padding-bottom:6px;border-bottom:1px solid #e2e8f0;margin-bottom:0;font-size:13px;font-weight:800;color:#0f172a}
 .e-h::after{display:none !important}
 .e-h b{display:none !important}
@@ -368,6 +363,60 @@ details.u-adv-drawer > .adv-body{display:flex;flex-direction:column;gap:10px;mar
 details.u-adv-drawer section{padding:10px 0;border-bottom:1px solid #e2e8f0;background:transparent !important}
 details.u-adv-drawer section:last-child{border-bottom:0;padding-bottom:0}
 details.u-adv-drawer h2{border-left:3px solid var(--ai);font-size:12px;color:#0f172a !important}
+
+/* 一覧の行：見出しと今の内容だけを並べ、押した行だけ開く */
+html.ui-easy .easy-panel{gap:0;padding:10px 0 28px;background:#fff}
+html.ui-easy .u-main-tabs{margin:-10px 0 0;padding:8px 12px}
+html.ui-easy .u-main-tabs button{border-color:transparent;background:transparent}
+html.ui-easy .u-main-tabs button[aria-selected="true"]{background:var(--ai);box-shadow:none}
+html.ui-easy .easy-panel > .e-step,html.ui-easy .easy-panel > details.u-adv-drawer{border:0 !important;border-bottom:1px solid #e2e8f0 !important;border-radius:0;padding:0 16px 18px;gap:12px;background:#fff !important}
+html.ui-easy .easy-panel > .e-step.is-collapsed,html.ui-easy .easy-panel > details.u-adv-drawer:not([open]){padding-bottom:0}
+html.ui-easy .easy-panel > .e-step > .e-h{display:flex;padding:0;border:0;margin:0}
+.u-row{flex:1;min-width:0;display:flex;align-items:center;gap:10px;min-height:52px;padding:0;border:0;background:none;color:#0f172a;font:inherit;font-size:14px;font-weight:700;text-align:left;cursor:pointer}
+.u-row .u-t{flex:0 1 auto}
+.u-row .u-v{flex:1;min-width:0;text-align:right;font-size:12px;font-weight:500;color:#64748b;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.u-row::after,html.ui-easy details.u-adv-drawer > summary::after{content:"" !important;flex:none;width:7px;height:7px;border-right:2px solid #94a3b8;border-bottom:2px solid #94a3b8;transform:rotate(45deg);margin:-4px 3px 0 0}
+.u-row[aria-expanded="true"]::after,html.ui-easy details.u-adv-drawer[open] > summary::after{transform:rotate(-135deg);margin-top:4px}
+.u-row:hover,html.ui-easy details.u-adv-drawer > summary:hover{color:var(--ai) !important}
+@media (hover:none){.u-row:hover,html.ui-easy details.u-adv-drawer > summary:hover{color:#0f172a !important}}
+.u-row:focus-visible{outline:2px solid var(--ai);outline-offset:-2px;border-radius:6px}
+.u-row[aria-expanded="true"] .u-v{visibility:hidden}
+.e-h > .mini-btn{flex:none;margin-left:8px}
+.e-step.is-collapsed > .e-h > .mini-btn{display:none}
+html.ui-easy details.u-adv-drawer > summary{min-height:52px;font-size:14px;font-weight:700;color:#0f172a !important}
+html.ui-easy details.u-adv-drawer > .adv-body{margin-top:0;padding-top:0;border-top:0;gap:0}
+/* 行の中：箱の中の箱をなくし、区切りは余白と細い線だけにする */
+html.ui-easy .easy-panel .e-step .e-subbox,html.ui-easy .easy-panel .e-dabo-card{background:none !important;border:0 !important;border-radius:0 !important;padding:0}
+html.ui-easy .easy-panel .e-step > .e-subbox:not([hidden]) ~ .e-subbox{border-top:1px solid #eef2f6 !important;padding-top:14px}
+html.ui-easy .e-pick{border:0;background:none;padding:0}
+html.ui-easy .e-pat button small,html.ui-easy #eDaboGarmentViewBtns small,html.ui-easy #eStep6Open3dBtns small,html.ui-easy #eDaboSpotBtns small,html.ui-easy #eLogo3dModeBtns small{display:none}
+html.ui-easy .e-pat button,html.ui-easy .panel .e-chips button{border-color:#e2e8f0 !important;box-shadow:none}
+html.ui-easy .e-pat button[aria-pressed="true"],html.ui-easy .panel .e-chips button[aria-pressed="true"]{border-color:var(--ai) !important}
+/* もっと細かく調整の中も、見出しを押した所だけ開く */
+html.ui-easy details.u-adv-drawer section{padding:0;border-bottom:0;border-top:1px solid #eef2f6}
+html.ui-easy details.u-adv-drawer section.u-solo{border-top:0}
+html.ui-easy details.u-adv-drawer,html.ui-easy details.u-adv-drawer .adv-body,html.ui-easy details.u-adv-drawer section,html.ui-easy details.u-adv-drawer section > *,html.ui-easy details.u-adv-drawer .cgroup > *{min-width:0;max-width:100%}
+html.ui-easy details.u-adv-drawer select{max-width:100%;min-width:0}
+html.ui-easy details.u-adv-drawer .cgroup .chip{white-space:normal}
+html.ui-easy details.u-adv-drawer section.u-solo > h2{display:none}
+html.ui-easy details.u-adv-drawer section.u-shut > :not(.u-row){display:none !important}
+html.ui-easy details.u-adv-drawer section:not(.u-shut){padding-bottom:16px}
+html.ui-easy details.u-adv-drawer section > .u-row{width:100%;min-height:44px;font-size:13px;font-weight:600;padding-left:10px}
+html.ui-easy details.u-adv-drawer section > h2{border-left:0;padding-left:0;font-size:0;min-height:0;margin:0}
+html.ui-easy details.u-adv-drawer section > h2 > *{font-size:11px}
+#eLogoPadBox:not([hidden]) ~ #eColorFudaNote{display:none}
+.e-step:has(> #eLogoGapTuneBox[hidden]){display:none !important}
+/* 行の見出しと同じことを書いた小見出し・同じ働きのボタンは出さない */
+html.ui-easy .u-dup,html.ui-easy #eLogoPadBox > .e-sublbl,html.ui-easy #eDaboFromLogoStep .e-sublbl,html.ui-easy #eDaboDupExactBtn,html.ui-easy #eGapCard .gap-attn-title,html.ui-easy #eLogo3dBox > div:first-child,html.ui-easy #eLogoDupAndPlaceBox > div:first-child > span,html.ui-easy #eLogoShelfBox > div:first-child > span{display:none !important}
+/* 細かい調整の中の色つきの箱を、白と灰色にそろえる */
+html.ui-easy .u-adv-drawer .cgroup,html.ui-easy .u-adv-drawer .subbox,html.ui-easy .u-adv-drawer .dabo-spec-box{background:none !important;border-width:0 !important;border-top:1px solid #eef2f6 !important;border-radius:0 !important;padding:12px 0 !important}
+html.ui-easy .u-adv-drawer section > .cgroup:first-of-type{border-top:0 !important}
+html.ui-easy .u-adv-drawer .clabel,html.ui-easy .u-adv-drawer .chk,html.ui-easy .u-adv-drawer .overlay-toggle-grid label{color:#0f172a !important}
+html.ui-easy .u-adv-drawer .overlay-toggle-grid label{background:#fff !important;border:1px solid #e2e8f0 !important}
+html.ui-easy #quickClearOverlayBar,html.ui-easy #logoDaboWhereBadge,html.ui-easy .u-adv-drawer .crow2{background:none !important;border:0 !important;color:#475569 !important;padding:4px 0 !important}
+html.ui-easy #quickClearOverlayBar > span,html.ui-easy #logoDaboWhereBadge *{color:#475569 !important}
+html.ui-easy .u-adv-drawer .field > span{overflow-wrap:anywhere;min-width:0}
+html.ui-easy .u-adv-drawer .mini-btn{white-space:normal !important;height:auto}
 
 /* パネル内の過剰な色付きスタイルをモノトーン＋羽田納戸(#046e7e)へ完全統一 */
 .panel .badge{background:var(--ai-soft) !important;color:var(--ai) !important;border:0 !important}
@@ -450,11 +499,12 @@ html.stage-full #hudFullBtn{display:none !important}
   .u-main-tabs{position:fixed;top:auto;bottom:0;left:0;right:0;margin:0;z-index:1000;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));border-top:1px solid #cbd5e1;border-bottom:0;box-shadow:0 -4px 14px rgba(15,23,42,.12)}
   .u-main-tabs button{min-height:48px;font-size:12px;padding:4px 2px}
   .u-main-tabs{grid-template-columns:repeat(5,minmax(0,1fr))}
-  .u-find-box input{font-size:16px;min-height:44px}
-  .u-find-box .mini-btn{min-height:44px}
-  .u-find-list{top:52px;max-height:46vh;max-height:46dvh}
+  .u-find-pop input{font-size:16px;min-height:44px}
+  .u-find > .mini-btn{min-height:40px}
+  html.ui-easy header{padding:6px 14px;z-index:3} /* プレビュー（固定表示）より下に置く */
+  .panel{min-height:84vh;min-height:84dvh}
+  .u-find-list{max-height:40vh;max-height:40dvh}
   .u-find-list button{min-height:44px;align-items:center;font-size:14px}
-  .u-toc button{min-height:40px;padding:6px 13px;font-size:12.5px}
   html.gal-viewer .u-main-tabs{display:none !important}
   .panel button,.panel select,.panel input[type=text],.panel input[type=number],.panel summary,.panel a.btn,.stage button,.gal-card button,.gal-card input{min-height:44px !important}
   .panel button,.stage button{min-width:44px}
@@ -556,9 +606,16 @@ html.stage-full #hudFullBtn{display:none !important}
       <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap">
         <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
           <h1>手ぬぐい工房</h1>
-          <button type="button" id="forceCacheReloadBtn" class="mini-btn" style="font-size:10.5px;padding:2px 8px;border-radius:999px" title="ブラウザの古いキャッシュを破棄して最新版を読み込みます">v1.19.0 更新</button>
+          <button type="button" id="forceCacheReloadBtn" class="mini-btn" title="ブラウザの古いキャッシュを破棄して最新版を読み込みます">v1.19.0 更新</button>
         </div>
-        <button type="button" id="uToggleAllAdvBtn" class="mini-btn" aria-pressed="false" style="font-size:11px;padding:4px 9px" title="各タブ内の詳細調整メニューを一括で開く／閉じる">細かい調整を全部開く</button>
+        <div class="u-find" id="uFind">
+          <button type="button" class="mini-btn" id="uFindAllBtn" aria-expanded="false" aria-controls="uFindPop">探す</button>
+          <div class="u-find-pop" id="uFindPop" hidden>
+            <input type="search" id="uFindInput" placeholder="例：文字、線の太さ、保存" autocomplete="off" aria-label="やりたいことを探す">
+            <div class="u-find-list" id="uFindList"></div>
+          </div>
+        </div>
+        <button type="button" hidden id="uToggleAllAdvBtn" class="mini-btn" aria-pressed="false" style="font-size:11px;padding:4px 9px" title="各タブ内の詳細調整メニューを一括で開く／閉じる">細かい調整を全部開く</button>
         <div class="uimode" hidden role="group" aria-label="表示の切り替え">
           <button type="button" data-ui="easy" aria-pressed="true">かんたん</button>
           <button type="button" data-ui="full" aria-pressed="false">詳細</button>
@@ -580,14 +637,6 @@ html.stage-full #hudFullBtn{display:none !important}
         <button type="button" role="tab" aria-selected="false" data-utab="dabo">ダボ・3D</button>
         <button type="button" role="tab" aria-selected="false" data-utab="export">保存・入稿</button>
       </nav>
-      <div class="u-find" id="uFind">
-        <div class="u-find-box">
-          <input type="search" id="uFindInput" placeholder="探す（例：文字、保存）" autocomplete="off" aria-label="やりたいことを探す" aria-controls="uFindList" aria-expanded="false">
-          <button type="button" class="mini-btn" id="uFindAllBtn" aria-expanded="false" aria-controls="uFindList">全部の一覧</button>
-        </div>
-        <div class="u-find-list" id="uFindList" hidden></div>
-        <div class="u-toc" id="uToc" role="group" aria-label="このタブの中の項目"></div>
-      </div>
       <div class="e-step" id="easyTopSaveBox" style="background:#f8fafc;border-bottom:1px solid var(--line);padding:7px 12px">
         <details class="adv-details" id="easyTopSaveDetails" style="border-color:#cbd5e1;background:#ffffff;padding:5px 9px">
           <summary style="color:#0f172a;font-size:12px">
@@ -854,7 +903,7 @@ html.stage-full #hudFullBtn{display:none !important}
           <div id="eArarePadControls" style="display:flex;flex-direction:column;gap:5px" hidden>
             <div class="e-range" data-for="ararePadMarginMm"><span>あられ周り抜き幅</span><input type="range" min="0" max="10" step="0.2"><b></b></div>
             <div class="e-range" data-for="ararePadStrokeMm"><span>あられ周り枠線太さ</span><input type="range" min="0" max="6" step="0.2"><b></b></div>
-            <div style="font-size:11px;color:var(--muted)">粒色・背景抜き色・枠線色は「3 配色」で変更できます。</div>
+            <div style="font-size:11px;color:var(--muted)">粒色・背景抜き色・枠線色は「色」タブで変更できます。</div>
           </div>
           <div style="font-size:11px;font-weight:700;color:var(--muted);margin-top:3px">あられ全体の外周枠（生地の周囲を囲む枠）:</div>
           <div class="e-chips" id="eArareOuterMode">
@@ -1113,9 +1162,8 @@ html.stage-full #hudFullBtn{display:none !important}
         <p class="e-note" id="eLogoNote">ロゴは手ぬぐい上でもダボシャツ上でもドラッグして位置調整できます。</p>
       </div>
       <div class="e-step" id="eDaboFromLogoStep">
-        <div class="e-h"><span>ダボの見え方とロゴの場所</span></div>
+        <div class="e-h"><span>ロゴを出す部位</span></div>
         <div class="e-subbox dabo-box">
-          <div class="e-sublbl"><span>何を表示するか</span></div>
           <div class="e-chips" id="eDaboGarmentViewBtns" style="grid-template-columns:repeat(3,1fr)">
             <button type="button" data-egv="both" aria-pressed="true">上下セット<small>シャツ＋パンツ</small></button>
             <button type="button" data-egv="top" aria-pressed="false">上のみ<small>シャツ拡大</small></button>
@@ -1217,23 +1265,23 @@ html.stage-full #hudFullBtn{display:none !important}
         <p class="e-msg" id="eMsg" role="status"></p>
       </div>
             <details class="adv-details u-adv-drawer" id="uAdv_fabric" data-upane="fabric">
-        <summary><span>もっと細かく調整<small>自由な寸法・タオルの枠・あられの数・布の端・札タオル図案</small></span></summary>
+        <summary>もっと細かく調整</summary>
         <div class="adv-body" id="uAdvBody_fabric"></div>
       </details>
       <details class="adv-details u-adv-drawer" id="uAdv_color" data-upane="color">
-        <summary><span>もっと細かく調整<small>色マップで指定・あられ・札の枠線や揺れ線の色</small></span></summary>
+        <summary>もっと細かく調整</summary>
         <div class="adv-body" id="uAdvBody_color"></div>
       </details>
       <details class="adv-details u-adv-drawer" id="uAdv_logo" data-upane="logo">
-        <summary><span>もっと細かく調整<small>文字を入れる・丸紋・下の無地帯・ロゴの背景を抜く・札の形</small></span></summary>
+        <summary>もっと細かく調整</summary>
         <div class="adv-body" id="uAdvBody_logo"></div>
       </details>
       <details class="adv-details u-adv-drawer" id="uAdv_dabo" data-upane="dabo">
-        <summary><span>もっと細かく調整<small>サイズ S〜3L・生地の枚数・裁つ位置・襟とポケット</small></span></summary>
+        <summary>もっと細かく調整</summary>
         <div class="adv-body" id="uAdvBody_dabo"></div>
       </details>
       <details class="adv-details u-adv-drawer" id="uAdv_export" data-upane="export">
-        <summary><span>もっと細かく調整<small>RGB／CMYK・Illustrator 用スクリプト・設定のURL・最初の状態に戻す</small></span></summary>
+        <summary>もっと細かく調整</summary>
         <div class="adv-body" id="uAdvBody_export"></div>
       </details>
       <button type="button" class="e-tofull" data-emore="all" hidden>すべての機能を使う</button>
@@ -1743,7 +1791,7 @@ html.stage-full #hudFullBtn{display:none !important}
     <section id="sec-crest" aria-labelledby="h-crest" data-cat="overlay">
       <h2 id="h-crest"><span>丸紋・ロゴ画像登録・札(ふだ)ロゴ・文字</span><span class="badge">ロゴ登録＆直接文字打ち対応</span></h2>
       <!-- 📁 ワンクリック・ロゴ登録＆文字打ちクイックバー（チェックを入れる前でも一発で登録・起動可能） -->
-      <div style="display:flex;gap:5px;flex-wrap:wrap;background:#eff6ff;padding:6px 8px;border:1.5px solid #60a5fa;border-radius:7px;align-items:center">
+      <div class="u-dup" style="display:flex;gap:5px;flex-wrap:wrap;background:#eff6ff;padding:6px 8px;border:1.5px solid #60a5fa;border-radius:7px;align-items:center">
         <button type="button" class="btn" id="quickUploadLogoTopBtn" style="padding:5px 10px;font-size:11.5px;background:#2563eb;border-color:#1d4ed8;color:#fff;font-weight:700" title="パソコン内のロゴ画像（.ai / PDF / PNG / JPG / SVG）を読み込んで手ぬぐい・ダボに配置し、マイ・ロゴ保管棚へ自動登録します">📁 ロゴ画像を登録・読込 (.ai/PDF/PNG/JPG/SVG)</button>
         <button type="button" class="mini-btn" id="quickUseFudaTealTopBtn" style="background:#00a3af;border-color:#00808a;color:#fff;font-weight:700;padding:5px 8px" title="仲羽田青年会 札ロゴ (fuda_logo_teal.svg / #00A3AF) をワンクリックで配置します">札ロゴ(ティール)</button>
         <button type="button" class="mini-btn" id="quickUseFudaWhiteTopBtn" style="background:#0f172a;border-color:#334155;color:#fff;font-weight:700;padding:5px 8px" title="仲羽田青年会 札ロゴ (fuda_logo_white.svg / #FFFFFF 白抜き) をワンクリックで配置します">札ロゴ(白抜き)</button>
@@ -1755,7 +1803,7 @@ html.stage-full #hudFullBtn{display:none !important}
         <label class="chk"><input type="checkbox" id="showCrest">丸紋「仲はねだ」</label>
         <label class="chk"><input type="checkbox" id="showLogo">ロゴ画像を表示・編集</label>
         <label class="chk"><input type="checkbox" id="showText">札ロゴ・文字を追加</label>
-        <label class="chk"><input type="checkbox" id="showBand">📏 下部に無地帯</label>
+        <label class="chk"><input type="checkbox" id="showBand">下に無地の帯</label>
       </div>
       <!-- ワンクリック消去バー（何かがONのときだけ表示してスッキリ） -->
       <div class="chips" id="quickClearOverlayBar" hidden style="background:#fff1f2;padding:5px 7px;border:1px solid #fecdd3;border-radius:6px;align-items:center">
@@ -2513,7 +2561,7 @@ html.stage-full #hudFullBtn{display:none !important}
                   <option value="white">白無地（#FFFFFF）</option>
                 </select>
               </label>
-              <label class="field"><span>左胸ポケット（鯉口は通常なし）</span>
+              <label class="field"><span>左胸ポケット</span>
                 <select id="daboPocketMode" style="font-size:11.5px">
                   <option value="match">あり（柄・ロゴ合わせ）</option>
                   <option value="bias">あり（斜め45°バイアス柄）</option>
@@ -18292,7 +18340,7 @@ function pmRenderA(){
       var effStripeMm = isSolidSide ? 99 : Math.max(0, h * FUDA_K_DETAIL + gExp);
       var cls = (effTextMm < p.G - 1e-4) ? 'ng' : ((isSolidSide || effStripeMm >= Math.max(p.L, p.G) - 1e-4) ? 'ok' : 'cau');
       var body = (effTextMm < p.G - 1e-4)
-        ? ('文字のすき間 ' + effTextMm.toFixed(2) + 'mm（下限 ' + p.G + 'mm 未満。タブ2「内部すき間を広げる」またはサイズ調整で解消できます）')
+        ? ('文字のすき間 ' + effTextMm.toFixed(2) + 'mm（下限 ' + p.G + 'mm 未満。「ロゴ・札」タブの「細い所のチェック」→「内部すき間を広げる」またはサイズ調整で解消できます）')
         : ('文字のすき間 ' + effTextMm.toFixed(2) + 'mm' + (isSolidSide ? '・側面ベタ影（縞潰れなし）' : ('・側面縞すき間 ' + effStripeMm.toFixed(2) + 'mm' + (effStripeMm >= Math.max(p.L, p.G) ? '' : '（縞潰れ防止はベタ影切替または ' + rec + 'mm 以上）'))));
       pmItemA(box, cls, '札ロゴ' + (slots.length > 1 ? (i + 1) : '') + ' ' + Math.round(h) + 'mm' + (gExp ? ('（すき間' + (gExp > 0 ? '+' : '') + gExp.toFixed(1) + 'mm補正）') : ''), body);
     });
@@ -19930,7 +19978,7 @@ function easyRenderImpl(){
   }
   document.querySelectorAll('#easyPanel .e-step > .e-h').forEach(function(hd){
     hd.addEventListener('click', function(e){
-      if(e.target.closest('.e-more')) return;
+      if(window.__uRows || e.target.closest('.e-more')) return;
       var stepCard = hd.parentElement;
       if(!stepCard) return;
       var collapsed = stepCard.classList.toggle('is-collapsed');
@@ -19982,7 +20030,8 @@ function easyRenderImpl(){
   // 詳細モード側のお知らせ（保存しました 等）をかんたん側にも出す
   var em = $('eMsg');
   if(em) new MutationObserver(function(){
-    var t = em.textContent.trim(); if(!t || em.offsetParent === null) return;
+    var t = em.textContent.trim(); if(!t || em.closest('.u-pane-hidden')) return;
+    if(em.offsetParent === null){ uToast(t, { warn: em.classList.contains('warn') }); return; }
     var r = em.getBoundingClientRect(), bar = window.matchMedia('(max-width:820px)').matches ? 70 : 0;
     if(r.top < 40 || r.bottom > window.innerHeight - bar) uToast(t, { warn: em.classList.contains('warn') });
   }).observe(em, { childList: true, characterData: true, subtree: true });
@@ -20048,12 +20097,30 @@ function easyRenderImpl(){
     if($('eSaveJson')){ $('eSaveJson').textContent = 'ファイルに保存 (.json)'; $('eSaveJson').style.gridColumn = 'auto'; }
     if($('eLoadJson')){ $('eLoadJson').textContent = 'ファイルから読込 (.json)'; $('eLoadJson').style.gridColumn = 'auto'; }
 
+    // 1枚に詰まっていた項目を、別々の行に分ける（中身は同じものを移すだけ）
+    function rowCard(id, title, nodes){
+      var c = document.createElement('div'); c.className = 'e-step'; c.id = id;
+      var h = document.createElement('div'); h.className = 'e-h'; h.innerHTML = '<span></span>'; h.firstChild.textContent = title; c.appendChild(h);
+      nodes.forEach(function(n){ if(n) c.appendChild(n); });
+      return c;
+    }
+    var padCard = rowCard('ePadCard', '札・ロゴの色', [$('eLogoPadBox')]);
+    var padNote = document.createElement('p'); padNote.id = 'eColorFudaNote'; padNote.className = 'e-note'; padNote.style.margin = '0';
+    padNote.textContent = '「ロゴ・札」タブでロゴか札を選ぶと、ここで色を変えられます。'; padCard.appendChild(padNote);
+    var dupCard = rowCard('eDupCard', 'ロゴを増やす・並べる', [$('eLogoDupAndPlaceBox')]);
+    var shelfCard = rowCard('eShelfCard', 'ロゴの一覧・画像を登録', [$('eLogoShelfBox')]);
+    var gapCard = rowCard('eGapCard', '細い所のチェック（2mm）', [$('eLogoGapTuneBox')]);
+    var viewCard = rowCard('eViewCard', '何を表示するか', [$('eDaboGarmentViewBtns'), $('eStep6Open3dBtns')]);
+    var textBtn = document.createElement('button'); textBtn.type = 'button'; textBtn.className = 'btn ghost'; textBtn.id = 'eAddTextBtn'; textBtn.textContent = '文字を入れる';
+    textBtn.addEventListener('click', function(){ goTo(FIND.filter(function(f){ return f[2] === 'textBox'; })[0]); });
+    if(s5) s5.insertBefore(textBtn, $('eLogo').nextSibling);
+
     // タブ割り当て属性を付与し、クリーンな順序に並べ替え
     var orderedItems = [
       [s2, 'fabric'], [s1, 'fabric'], [sTune, 'fabric'], [advFab, 'fabric'],
-      [s3, 'color'], [$('uAdv_color'), 'color'],
-      [s5, 'logo'], [advLogo, 'logo'],
-      [s6, 'dabo'], [dabo3dCard, 'dabo'], [advDabo, 'dabo'],
+      [s3, 'color'], [padCard, 'color'], [$('uAdv_color'), 'color'],
+      [s5, 'logo'], [gapCard, 'logo'], [shelfCard, 'logo'], [dupCard, 'logo'], [advLogo, 'logo'],
+      [viewCard, 'dabo'], [s6, 'dabo'], [dabo3dCard, 'dabo'], [advDabo, 'dabo'],
       [s8, 'export'], [s7, 'export'], [$('eInkStep'), 'export'], [outData, 'export'], [outImg, 'export'], [advExp, 'export']
     ];
     orderedItems.forEach(function(pair){
@@ -20111,23 +20178,9 @@ function easyRenderImpl(){
       if(savedT === 'fabric' || savedT === 'color' || savedT === 'logo' || savedT === 'dabo' || savedT === 'export') activeTab = savedT;
     }catch(e){}
 
-    // 札・ロゴの色（#eLogoPadBox）は、「色」タブでは生地・柄の配色の下へ移し、
-    // タブ2「ロゴ・札」を開いたときは元の場所へ戻す（ID・イベントはそのまま）
-    var padHome = null;
-    function movePadBox(toColor){
-      var pad = $('eLogoPadBox'), c3 = $('eStep3');
-      if(!pad || !c3) return;
-      if(!padHome){ padHome = document.createComment('eLogoPadBox-home'); pad.parentNode.insertBefore(padHome, pad); }
-      if(toColor){ if(pad.parentNode !== c3){ c3.appendChild(pad); } pad.classList.add('u-in-color'); }
-      else if(padHome.parentNode && pad.previousSibling !== padHome){ padHome.parentNode.insertBefore(pad, padHome.nextSibling); pad.classList.remove('u-in-color'); }
-      var note = $('eColorFudaNote');
-      if(!note && toColor){ note = document.createElement('p'); note.id = 'eColorFudaNote'; note.style.cssText = 'margin:8px 0 0;font-size:11.5px;color:#64748b'; note.textContent = '札・ロゴを入れると、ここで札・ロゴの色（本体・文字・背景）も変えられます。'; c3.appendChild(note); }
-      if(note) note.hidden = !toColor || !pad.hidden;
-    }
     function switchUnifiedTab(tabName, saveIt){
       activeTab = tabName || 'fabric';
-      if(activeTab === 'logo' || activeTab === 'color') movePadBox(activeTab === 'color');
-      renderToc();
+      rowValues();
       nav.querySelectorAll('button[data-utab]').forEach(function(b){
         b.setAttribute('aria-selected', String(b.dataset.utab === activeTab));
       });
@@ -20150,10 +20203,10 @@ function easyRenderImpl(){
           var st = document.querySelector('main.stage');
           var go = function(){
             var head = (st && !st.classList.contains('mob-unpinned')) ? st.offsetHeight + 4 : 0;
-            window.scrollTo({ top: Math.max(0, easyRoot.getBoundingClientRect().top + window.scrollY - head), behavior: 'auto' });
+            window.scrollTo({ top: Math.max(0, easyRoot.parentElement.getBoundingClientRect().top + window.scrollY - head), behavior: 'auto' });
           };
           /* いったん下まで送ってプレビューを縮めてから、縮んだ高さに合わせて位置を決める */
-          window.scrollTo({ top: easyRoot.getBoundingClientRect().top + window.scrollY, behavior: 'auto' });
+          window.scrollTo({ top: easyRoot.parentElement.getBoundingClientRect().top + window.scrollY, behavior: 'auto' });
           setTimeout(go, 120);
         }
       });
@@ -20162,11 +20215,11 @@ function easyRenderImpl(){
     // ---- どこに何があるか：このタブの中の項目と、やりたいことを探す欄 ----
     var TAB_NAMES = { fabric: '生地・柄', color: '色', logo: 'ロゴ・札', dabo: 'ダボ・3D', export: '保存・入稿' };
     function wantText(){ if($('showText') && !$('showText').checked){ $('showText').click(); uToast('札と文字を入れました。文字は下の欄で変えられます', { label:'やめる', fn:function(){ if($('showText').checked) $('showText').click(); } }); } }
-    // [タブ, 名前, 移動先のid, 探すときの別の言い方, 目次に出す短い名前(空なら出さない), 移動前にすること]
+    // [タブ, 名前, 移動先のid, 探すときの別の言い方, 移動前にすること]
     var FIND = [
-      ['fabric', '布の大きさを変える', 'eStep2', '寸法 サイズ 手ぬぐい フェイスタオル マフラー バスタオル 縦 横 長さ おおきさ すんぽう ぬの たて よこ', '布の大きさ'],
-      ['fabric', '柄を選ぶ', 'eStep1', 'ベース 仲羽田 青年会 あられ 模様 文様 がら えらぶ もよう はねだ', '柄を選ぶ'],
-      ['fabric', '柄の角度・大きさ・線の太さ', 'eTuneStep', '斜め 回転 向き 細い 太い 拡大 縮小 すき間 間隔 かくど ふとさ ほそい むき せん', '角度・太さ'],
+      ['fabric', '布の大きさを変える', 'eStep2', '寸法 サイズ 手ぬぐい フェイスタオル マフラー バスタオル 縦 横 長さ おおきさ すんぽう ぬの たて よこ'],
+      ['fabric', '柄を選ぶ', 'eStep1', 'ベース 仲羽田 青年会 あられ 模様 文様 がら えらぶ もよう はねだ'],
+      ['fabric', '柄の角度・大きさ・線の太さ', 'eTuneStep', '斜め 回転 向き 細い 太い 拡大 縮小 すき間 間隔 かくど ふとさ ほそい むき せん'],
       ['fabric', '寸法を mm で自由に決める', 'sec-size', 'サイズ ミリ 自由'],
       ['fabric', 'タオルの枠・会名の入る枠', 'sec-towel', '今治 祭りタオル マフラー 座布団 外周枠 名入れ わく'],
       ['fabric', '仲羽田の細かい調整', 'sec-haneda', '角字 密度 抜け幅 位置 ずらし'],
@@ -20174,35 +20227,39 @@ function easyRenderImpl(){
       ['fabric', '布の端の柄の扱い', 'sec-edge', '端 裁ち落とし 切れる 余白 はし ふち'],
       ['fabric', '札入りタオル図案から選ぶ', 'sec-fudatowel', '札タオル 図案 写真 ふだ ずあん'],
       ['fabric', '別に作った生地を取り込む', 'koboBridgeDetails', '工房 PRO 連携 麻の葉 青海波 伝統柄 取込 きじ とりこむ でんとう'],
-      ['fabric', 'もっと細かく調整', 'uAdv_fabric', '詳細', '細かく調整'],
-      ['color', '地の色・柄の色・2色の組み合わせ', 'eStep3', 'カラー 配色 背景 地色 柄色 入替 納戸 藍 白 あられの色 いろ はいしょく じいろ', '地と柄の色'],
-      ['color', '札・ロゴの色', 'eLogoPadBox', 'カラー 文字色 背景 透過 透明 白抜き 金 揺れ線 枠線 いろ ふだ とうめい', '札・ロゴの色'],
-      ['color', '色を細かく指定する（色マップ）', 'sec-color-main', 'カラーコード ピッカー 16進 番号 イラレ', '細かく調整'],
-      ['logo', 'ロゴ・札を選んで置く', 'eStep5', '配置 大きさ サイズ 位置 移動 回転 追加 消す 入れない ふだ おく いち けす', '選んで置く'],
-      ['logo', 'ロゴの一覧から選ぶ・画像を登録する', 'eLogoShelfBox', '保管棚 マイ登録 半纏 大漁旗 黄金比 画像読込 アップロード PNG いちらん がぞう とうろく', 'ロゴの一覧'],
-      ['logo', '文字を入れる', 'textBox', '名入れ 名前 テキスト 文字入力 会名 書体 フォント もじ なまえ ないれ', '文字を入れる', wantText],
+      ['fabric', 'もっと細かく調整', 'uAdv_fabric', '詳細'],
+      ['color', '地の色・柄の色・2色の組み合わせ', 'eStep3', 'カラー 配色 背景 地色 柄色 入替 納戸 藍 白 あられの色 いろ はいしょく じいろ'],
+      ['color', '札・ロゴの色', 'ePadCard', 'カラー 文字色 背景 透過 透明 白抜き 金 揺れ線 枠線 いろ ふだ とうめい'],
+      ['color', '色を細かく指定する（色マップ）', 'sec-color-main', 'カラーコード ピッカー 16進 番号 イラレ'],
+      ['logo', 'ロゴ・札を選んで置く', 'eStep5', '配置 大きさ サイズ 位置 移動 回転 追加 消す 入れない ふだ おく いち けす'],
+      ['logo', 'ロゴの一覧から選ぶ・画像を登録する', 'eLogoShelfBox', '保管棚 マイ登録 半纏 大漁旗 黄金比 画像読込 アップロード PNG いちらん がぞう とうろく'],
+      ['logo', '文字を入れる', 'textBox', '名入れ 名前 テキスト 文字入力 会名 書体 フォント もじ なまえ ないれ', wantText],
       ['logo', '丸紋・下の無地帯を入れる', 'sec-crest', '仲はねだ 帯 丸 まるもん おび むじ'],
       ['logo', 'ロゴの背景を抜く', 'logoBox', '透過 スポイト 白い背景 フチ取り 切り抜き はいけい ぬく とうか'],
-      ['logo', 'もっと細かく調整', 'uAdv_logo', '詳細', '細かく調整'],
-      ['dabo', 'ダボの表示とロゴの場所', 'eDaboFromLogoStep', '背中 背紋 胸 ポケット 袖 パンツ 上下 位置 せなか はいもん せもん むね そで', '見え方・場所'],
-      ['dabo', 'ロゴ・柄を立体にする', 'eStep3dThickness', '3D 金 浮き彫り 厚み レリーフ りったい', '立体にする'],
+      ['logo', 'もっと細かく調整', 'uAdv_logo', '詳細'],
+      ['dabo', '何を表示するか', 'eViewCard', '上下 シャツ パンツ 3D 比較 切り替え みせる'],
+      ['logo', 'ロゴの細い所を 2mm にそろえる', 'eLogoGapTuneBox', 'すき間 線幅 揺れ線 影 つぶれ すきま ほそい'],
+      ['logo', 'ロゴを増やす・並べる', 'eDupCard', '複製 コピー 総柄 両端 ふやす ならべる'],
+      ['dabo', 'ロゴを出す部位', 'eDaboFromLogoStep', '見せる 背中 背紋 胸 ポケット 袖 パンツ 上下 位置 せなか はいもん せもん むね そで'],
+      ['dabo', 'ロゴ・柄を立体にする', 'eStep3dThickness', '3D 金 浮き彫り 厚み レリーフ りったい'],
       ['dabo', 'ダボのサイズ・枚数・裁つ位置', 'sec-dabo', 'S M L LL 3L 襟 袖 裁断 仕立て 取り位置 まいすう えり そで さいだん'],
-      ['dabo', 'もっと細かく調整', 'uAdv_dabo', '詳細', '細かく調整'],
-      ['export', 'デザインを保存・呼び出す', 'eStep8', 'セーブ 名前 呼び出し 読込 json ファイル ほぞん よびだす よみこみ', '保存・呼び出し'],
+      ['dabo', 'もっと細かく調整', 'uAdv_dabo', '詳細'],
+      ['export', 'デザインを保存・呼び出す', 'eStep8', 'セーブ 名前 呼び出し 読込 json ファイル ほぞん よびだす よみこみ'],
       ['export', '自動の控えから戻す', 'eSnapBox', 'バックアップ 履歴 復元 前の 消えた ひかえ もどす ふくげん きえた'],
-      ['export', '染め方と、線の細さのチェック', 'eStep7', '注染 プリント シルク 線幅 印刷 2mm そめ ちゅうせん いんさつ', '染め方チェック'],
-      ['export', '色の数と、色番号のメモ', 'eInkStep', 'DIC 版 色数 見積 いろ ばんごう はん', '色の数'],
-      ['export', '染め屋さんに渡すデータ', 'eOutData', '入稿 ai イラレ Illustrator SVG 300dpi PNG 裁断図 書き出し にゅうこう そめや かきだし わたす', '渡すデータ'],
-      ['export', '画像で保存・みんなに見せる', 'eOutImg', '共有 ギャラリー 3D画像 写真 PNG LINE 送る がぞう ほぞん きょうゆう みせる', '画像・共有'],
+      ['export', '染め方と、線の細さのチェック', 'eStep7', '注染 プリント シルク 線幅 印刷 2mm そめ ちゅうせん いんさつ'],
+      ['export', '色の数と、色番号のメモ', 'eInkStep', 'DIC 版 色数 見積 いろ ばんごう はん'],
+      ['export', '染め屋さんに渡すデータ', 'eOutData', '入稿 ai イラレ Illustrator SVG 300dpi PNG 裁断図 書き出し にゅうこう そめや かきだし わたす'],
+      ['export', '画像で保存・みんなに見せる', 'eOutImg', '共有 ギャラリー 3D画像 写真 PNG LINE 送る がぞう ほぞん きょうゆう みせる'],
       ['export', 'RGB／CMYK の切り替え', 'sec-out', '印刷 色の出し方 スクリプト jsx'],
-      ['export', 'もっと細かく調整', 'uAdv_export', '詳細 初期化 リセット URL', '細かく調整']
+      ['export', 'もっと細かく調整', 'uAdv_export', '詳細 初期化 リセット URL']
     ];
-    var findInput = $('uFindInput'), findList = $('uFindList'), findAll = $('uFindAllBtn'), toc = $('uToc');
+    var TAB_ORDER = Object.keys(TAB_NAMES); FIND.sort(function(a, b){ return TAB_ORDER.indexOf(a[0]) - TAB_ORDER.indexOf(b[0]); });
+    var findInput = $('uFindInput'), findList = $('uFindList'), findAll = $('uFindAllBtn'), findPop = $('uFindPop');
     function canShow(f){ return !!$(f[2]); }
     function goTo(f){
       closeFind();
       switchUnifiedTab(f[0], true);
-      if(f[5]) f[5]();
+      if(f[4]) f[4]();
       var tgt = $(f[2]);
       if(tgt && tgt.offsetParent === null && tgt.hidden){
         /* いまのデザインでは使わない設定：先に選ぶ場所へ案内する */
@@ -20210,7 +20267,7 @@ function easyRenderImpl(){
         else { if(f[0] === 'color') switchUnifiedTab('logo', true); tgt = $('eStep5'); uToast('この設定は、ロゴか札を選ぶと使えます'); }
       }
       if(!tgt) return;
-      for(var n = tgt; n && n !== easyRoot; n = n.parentElement) if(n.tagName === 'DETAILS') n.open = true;
+      reveal(tgt);
       var place = function(){
         var mob = window.matchMedia('(max-width:820px)').matches;
         if(!mob){
@@ -20225,16 +20282,82 @@ function easyRenderImpl(){
       place(); setTimeout(place, 140); /* プレビューが縮んだあとに合わせ直す */
       tgt.classList.remove('u-flash'); void tgt.offsetWidth; tgt.classList.add('u-flash');
     }
-    function renderToc(){
-      if(!toc) return;
-      toc.textContent = '';
-      FIND.forEach(function(f){
-        if(f[0] !== activeTab || !f[4]) return;
-        var b = document.createElement('button'); b.type = 'button'; b.textContent = f[4]; b.title = f[1];
-        b.addEventListener('click', function(){ goTo(f); });
-        toc.appendChild(b);
+    // ---- 行の開け閉め：見出しと今の内容だけを並べ、押した行だけ開く ----
+    window.__uRows = true;
+    function pressed(id){ var b = document.querySelector('#' + id + ' [aria-pressed="true"]'); if(!b) return ''; var t = b.querySelector('span') || b; return (t.firstChild && t.firstChild.nodeType === 3 ? t.firstChild.textContent : t.textContent).trim(); }
+    var ROW_VALUE = {
+      eStep2: function(){ var n = pressed('eSize'), wh = (S.W / 10) + '×' + (S.H / 10) + 'cm'; return n ? n + ' ' + wh : wh; },
+      eStep1: function(){ return pressed('ePat'); },
+      eStep3: function(){ var b = $('eActiveComboBadge'); return b ? b.textContent.trim() : ''; },
+      eStep5: function(){ return pressed('eLogo'); },
+      eGapCard: function(){ var m = $('eLogoGapAttnMsg'); return m && !m.hidden ? '細い所があります' : '問題ありません'; },
+      eStep3dThickness: function(){ return pressed('eLogo3dModeBtns'); },
+      eStep7: function(){ var p = $('ePm'); return p && p.selectedOptions[0] ? p.selectedOptions[0].textContent.split('（')[0] : ''; }
+    };
+    function rowValues(){
+      Object.keys(ROW_VALUE).forEach(function(id){
+        var v = document.querySelector('#' + id + ' > .e-h .u-v'); if(!v) return;
+        var t = ''; try{ t = ROW_VALUE[id](); }catch(e){}
+        if(v.textContent !== t) v.textContent = t;
       });
     }
+    function setRow(row, open){
+      if(row.tagName === 'DETAILS'){ if(row.open !== open) row.open = open; return; }
+      row.classList.toggle('is-collapsed', !open);
+      var b = row.querySelector('.e-h .u-row'); if(b) b.setAttribute('aria-expanded', String(open));
+    }
+    function openRow(row){
+      orderedItems.forEach(function(p){ if(p[0] && p[1] === row.dataset.upane) setRow(p[0], p[0] === row); });
+      rowValues();
+    }
+    function setSec(sec, open){ var b = sec.querySelector(':scope > .u-row'); if(!b) return; sec.classList.toggle('u-shut', !open); b.setAttribute('aria-expanded', String(open)); }
+    function openSec(sec){ Array.prototype.forEach.call(sec.parentElement.children, function(x){ setSec(x, x === sec); }); }
+    function rowButton(title){
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'u-row'; b.setAttribute('aria-expanded', 'false');
+      b.innerHTML = '<span class="u-t"></span><span class="u-v"></span>'; b.firstChild.textContent = title; return b;
+    }
+    // 開いた行の見出しが画面の外へ出たら、見える位置へ戻す（上の行が閉じて位置がずれるため）
+    function keepInView(el){
+      var top = el.getBoundingClientRect().top;
+      if(window.matchMedia('(max-width:820px)').matches){
+        var st = document.querySelector('main.stage'), head = (st && !st.classList.contains('mob-unpinned')) ? st.getBoundingClientRect().bottom : 0;
+        if(top < head) window.scrollTo(0, Math.max(0, window.scrollY + top - head - 4));
+      }else{
+        var pn = document.querySelector('aside.panel'), lim = nav.getBoundingClientRect().bottom;
+        if(pn && top < lim) pn.scrollTop += top - lim;
+      }
+    }
+    var tabFirst = {};
+    orderedItems.forEach(function(p){
+      var row = p[0]; if(!row) return;
+      if(row.tagName === 'DETAILS'){
+        row.addEventListener('toggle', function(){ if(row.open){ openRow(row); keepInView(row); } });
+        row.open = false; return;
+      }
+      var h = row.querySelector('.e-h'), old = h && h.querySelector('span'); if(!old) return;
+      var b = rowButton(old.textContent); h.replaceChild(b, old);
+      b.addEventListener('click', function(){ if(row.classList.contains('is-collapsed')){ openRow(row); keepInView(row); } else setRow(row, false); });
+      setRow(row, !tabFirst[p[1]]); tabFirst[p[1]] = true;
+    });
+    var SEC_NAMES = { 'sec-size': '寸法を mm で決める', 'sec-towel': 'タオルの枠・会名の枠', 'sec-haneda': '仲羽田の細かい調整', 'sec-arare': 'あられの細かい調整', 'sec-edge': '布の端の柄の扱い', 'sec-mode': '柄の重ね方・生地の取り込み', 'sec-fudatowel': '札入りタオル図案', 'sec-out': '入稿の細かい設定・最初に戻す', 'sec-save': '設定の URL・保存の一覧' };
+    document.querySelectorAll('#easyPanel .u-adv-drawer > .adv-body').forEach(function(body){
+      var secs = Array.prototype.filter.call(body.children, function(x){ return x.tagName === 'SECTION'; });
+      secs.forEach(function(sec){
+        if(secs.length === 1){ sec.classList.add('u-solo'); return; }
+        var b = rowButton(SEC_NAMES[sec.id] || sec.id); sec.insertBefore(b, sec.firstChild); setSec(sec, false);
+        b.addEventListener('click', function(){ if(sec.classList.contains('u-shut')){ openSec(sec); keepInView(sec); } else setSec(sec, false); });
+      });
+    });
+    ['click', 'input', 'change'].forEach(function(ev){ document.addEventListener(ev, function(){ setTimeout(rowValues, 60); }); });
+    // ほかの処理から「この設定を見せる」ときに、閉じている行を開く
+    function reveal(el){
+      for(var n = el; n && n !== easyRoot; n = n.parentElement){
+        if(n.dataset && n.dataset.upane) openRow(n);
+        else if(n.tagName === 'DETAILS') n.open = true;
+        else if(n.tagName === 'SECTION' && n.classList.contains('u-shut')) openSec(n);
+      }
+    }
+    window.__uReveal = function(el){ var h = el && el.closest('[data-upane]'); if(!h) return; if(h.dataset.upane !== activeTab) switchUnifiedTab(h.dataset.upane, true); reveal(el); };
     // ひらがな・カタカナ、全角・半角、大文字・小文字のちがいを無視して探す
     function norm(t){ return String(t || '').normalize('NFKC').toLowerCase().replace(/[ァ-ヶ]/g, function(c){ return String.fromCharCode(c.charCodeAt(0) - 96); }); }
     function renderFind(){
@@ -20253,18 +20376,18 @@ function easyRenderImpl(){
         b.addEventListener('click', function(){ goTo(f); });
         findList.appendChild(b);
       });
-      if(!hit){ var p = document.createElement('p'); p.textContent = '見つかりませんでした。別の言い方で試すか、「全部の一覧」から選んでください。'; findList.appendChild(p); }
+      if(!hit){ var p = document.createElement('p'); p.textContent = '見つかりませんでした。別の言い方で試してください。'; findList.appendChild(p); }
     }
-    function openFind(){ renderFind(); findList.hidden = false; findList.scrollTop = 0; findInput.setAttribute('aria-expanded', 'true'); findAll.setAttribute('aria-expanded', 'true'); }
-    function closeFind(){ findList.hidden = true; findInput.value = ''; findInput.setAttribute('aria-expanded', 'false'); findAll.setAttribute('aria-expanded', 'false'); }
-    findInput.addEventListener('input', function(){ if(findInput.value.trim()) openFind(); else closeFind(); });
+    function openFind(){ findInput.value = ''; renderFind(); findPop.hidden = false; findList.scrollTop = 0; findAll.setAttribute('aria-expanded', 'true'); if(!window.matchMedia('(max-width:820px)').matches) findInput.focus(); }
+    function closeFind(){ findPop.hidden = true; findAll.setAttribute('aria-expanded', 'false'); }
+    findInput.addEventListener('input', renderFind);
     findInput.addEventListener('keydown', function(e){
       if(e.isComposing) return;
-      if(e.key === 'Enter'){ var b = findList.hidden ? null : findList.querySelector('button'); if(b){ e.preventDefault(); findInput.blur(); b.click(); } }
-      else if(e.key === 'Escape'){ closeFind(); }
+      if(e.key === 'Enter'){ var b = findList.querySelector('button'); if(b){ e.preventDefault(); findInput.blur(); b.click(); } }
+      else if(e.key === 'Escape'){ closeFind(); findAll.focus(); }
     });
-    findAll.addEventListener('click', function(){ var open = findList.hidden || !!findInput.value; findInput.value = ''; if(open) openFind(); else closeFind(); });
-    document.addEventListener('click', function(e){ if(!findList.hidden && !(e.target.closest && e.target.closest('#uFind'))) closeFind(); });
+    findAll.addEventListener('click', function(){ if(findPop.hidden) openFind(); else closeFind(); });
+    document.addEventListener('click', function(e){ if(!findPop.hidden && !(e.target.closest && e.target.closest('#uFind'))) closeFind(); });
 
     // ヘッダー右「詳細調整をすべて開く」トグル
     var allAdvBtn = $('uToggleAllAdvBtn');
@@ -20286,6 +20409,7 @@ function easyRenderImpl(){
 
     switchUnifiedTab(activeTab, false);
     window.__switchUnifiedTab = switchUnifiedTab;
+    [0, 600, 2500].forEach(function(t){ setTimeout(rowValues, t); }); /* 保存した内容の読込後に、行の右の表示を合わせる */
   })();
 
   EASY_READY = true;
