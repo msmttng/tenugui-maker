@@ -614,6 +614,47 @@ html.stage-full #hudFullBtn{display:none !important}
   .gal-vb .btn{min-height:44px}
 }
 
+
+/* ==== v1.19.1 ボタンの見た目（案B）：選んでいないものは淡い灰色の面、選んだものは白地＋納戸色の太枠＋チェック印。実行するボタンは丸い形 ==== */
+html .panel .e-chips button,html .panel .e-pat button,html .panel .chip,html .panel .mini-btn[aria-pressed]{background:#e8edf1 !important;border:2px solid transparent !important;color:#0f172a !important;box-shadow:none !important;border-radius:10px;font-weight:700 !important}
+html .panel .e-chips button small,html .panel .e-pat button small{color:#334155 !important}
+html .panel .e-chips button:hover,html .panel .e-pat button:hover,html .panel .chip:hover,html .panel .mini-btn[aria-pressed]:hover{background:#dde4ea !important;border-color:transparent !important;color:#0f172a !important}
+html .panel .e-chips button[aria-pressed="true"],html .panel .e-pat button[aria-pressed="true"],html .panel .chip[aria-pressed="true"],html .panel .mini-btn[aria-pressed="true"]{background:#ffffff !important;border-color:var(--ai) !important;color:#035763 !important;font-weight:800 !important}
+html .panel .e-chips button[aria-pressed="true"] small,html .panel .e-pat button[aria-pressed="true"] small,html .panel .chip[aria-pressed="true"] span{color:#035763 !important}
+html .panel .e-chips button[aria-pressed="true"]::before,html .panel .mini-btn[aria-pressed="true"]::before{content:"\2713";font-weight:900;margin-right:4px}
+html .panel .e-pat button[aria-pressed="true"] i{box-shadow:0 0 0 1.5px #94a3b8}
+html .panel .e-chips.small:not(.c-ref) button[aria-pressed="true"]::before{content:none}
+/* 表示切り替え（生地・裁断・完成図・3D）も同じ見た目にそろえる */
+.view-bar .chip{background:transparent !important;border:2px solid transparent !important;color:#0f172a !important;box-shadow:none !important;font-size:13px}
+.view-bar .chip[aria-pressed="true"]{background:#ffffff !important;border-color:var(--ai) !important;color:#035763 !important}
+html .panel .mini-btn:not([aria-pressed]){background:#ffffff !important;border:1.5px solid var(--ai) !important;color:#035763 !important;border-radius:999px;padding:5px 12px}
+html .panel .mini-btn:not([aria-pressed]):hover{background:#e6f1f3 !important}
+html .panel .mini-btn.del:not([aria-pressed]){border-color:#b91c1c !important;color:#b91c1c !important}
+html .panel .btn{border-radius:999px;border-width:2px !important;min-height:40px;font-size:13px}
+html .panel .btn.ghost{background:#ffffff !important;border-color:var(--ai) !important;color:#035763 !important}
+html.ui-easy .u-main-tabs{gap:0;border-bottom:1px solid #cbd5e1}
+html.ui-easy .u-main-tabs button{border:0 !important;border-bottom:3px solid transparent !important;border-radius:0;background:transparent !important;color:#334155;font-size:13px}
+html.ui-easy .u-main-tabs button[aria-selected="true"]{background:transparent !important;color:#035763 !important;border-bottom-color:var(--ai) !important;font-weight:800;box-shadow:none}
+.float-zoom-hud button,.hist-ctl button{border:1.5px solid #64748b;color:#0f172a;font-size:13px}
+.hist-ctl button:disabled{color:#94a3b8;border-color:#cbd5e1}
+@media (max-width:820px){
+  html.ui-easy .u-main-tabs{border-bottom:0;border-top:1px solid #cbd5e1}
+  html.ui-easy .u-main-tabs button{border-bottom:0 !important;border-top:3px solid transparent !important}
+  html.ui-easy .u-main-tabs button[aria-selected="true"]{border-top-color:var(--ai) !important}
+  .hist-ctl button{font-size:18px}
+}
+.c-pick{display:grid;gap:10px;margin-top:8px;padding:12px;border:1.5px solid #cbd5e1;border-radius:10px;background:#ffffff}
+.c-pick-top{display:flex;align-items:center;gap:10px}
+.c-pick-prev{width:44px;height:44px;border-radius:8px;border:1.5px solid #94a3b8;flex:0 0 auto}
+.c-pick-hex{width:7.5em;min-height:40px;padding:0 10px;border:1.5px solid #94a3b8;border-radius:8px;font:inherit;font-size:16px;color:#0f172a;background:#ffffff}
+.c-pick-close{margin-left:auto;min-height:40px;padding:0 16px;border:1.5px solid #64748b;border-radius:999px;background:#ffffff;color:#0f172a;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.c-pick-row{display:grid;grid-template-columns:5.6em 1fr;align-items:center;gap:10px;font-size:14px;font-weight:700;color:#334155}
+.c-pick-row input[type="range"]{-webkit-appearance:none;appearance:none;width:100%;height:18px;margin:0;padding:0;border-radius:999px;border:1px solid #94a3b8;background:#e2e8f0;cursor:pointer}
+.c-pick-row input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:26px;height:26px;border-radius:50%;background:#ffffff;border:2px solid #0f172a;box-shadow:0 1px 3px rgba(15,23,42,.35)}
+.c-pick-row input[type="range"]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#ffffff;border:2px solid #0f172a}
+.c-pick-row input[type="range"]::-moz-range-track{background:transparent}
+.c-pick-row input[type="range"]::-webkit-slider-runnable-track{background:transparent !important;border:0 !important;box-shadow:none !important;height:100% !important}
+@media (max-width:820px){ .c-pick-row input[type="range"]{height:22px} .c-pick-row input[type="range"]::-webkit-slider-thumb{width:32px;height:32px} }
 </style>
 
 <div id="galLoading" class="gal-loading-ov" role="status"><img id="galLoadingImg" alt=""><p>共有サイトの作品を読み込んでいます…</p></div>
@@ -624,7 +665,7 @@ html.stage-full #hudFullBtn{display:none !important}
       <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap">
         <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
           <h1>手ぬぐい工房</h1>
-          <button type="button" id="forceCacheReloadBtn" class="mini-btn" title="ブラウザの古いキャッシュを破棄して最新版を読み込みます">v1.19.0 更新</button>
+          <button type="button" id="forceCacheReloadBtn" class="mini-btn" title="ブラウザの古いキャッシュを破棄して最新版を読み込みます">v1.19.1 更新</button><span id="buildStamp" style="font-size:10px;color:#94a3b8;margin-left:4px">/*__BUILD_STAMP__*/</span>
         </div>
         <div class="u-find" id="uFind">
           <button type="button" class="mini-btn" id="uFindAllBtn" aria-expanded="false" aria-controls="uFindPop">探す</button>
@@ -721,6 +762,11 @@ html.stage-full #hudFullBtn{display:none !important}
         <div class="e-chips small c-ref" id="eBgChips"><button type="button" data-ebgc="#ffffff">白</button><button type="button" data-ebgc="@logo"><em class="lg-nm">札・紋・画像</em>と同じ</button><button type="button" data-ebgc="@dot">あられと同じ</button></div>
         <div id="eFgRows"><div class="c-row"><span>柄（仲羽田）の色</span><label>ほかの色 <input type="color" id="eFg"></label></div>
         <div class="e-chips small c-ref" id="eFgChips"><button type="button" data-efgc="#ffffff">白</button><button type="button" data-efgc="@logo"><em class="lg-nm">札・紋・画像</em>と同じ</button><button type="button" data-efgc="@dot">あられと同じ</button></div>
+        <div id="eKakuOutlineBox" style="display:flex;flex-direction:column;gap:6px">
+          <div class="c-row"><span>柄のフチ取り</span><label>ほかの色 <input type="color" id="eKakuOutlineCol" value="#046e7e" aria-label="柄のフチ取りの色"></label></div>
+          <div class="e-chips small c-ref" id="eKakuOutlineBtns"><button type="button" data-eko="none">フチなし</button><button type="button" data-eko="#ffffff">白</button><button type="button" data-eko="@bg">生地と同じ</button><button type="button" data-eko="@logo"><em class="lg-nm">札・紋・画像</em>と同じ</button><button type="button" data-eko="@dot">あられと同じ</button></div>
+          <div class="e-range" data-for="kakuOutlineMm"><span>フチの太さ</span><input type="range" min="0" max="6" step="0.2"><b></b></div>
+        </div>
         </div>
         <label style="display:none"><input type="color" id="eDotCol"></label><label hidden><input type="color" id="eFudaCol"></label>
         <div class="e-subbox" id="eArareColorBox">
@@ -739,7 +785,7 @@ html.stage-full #hudFullBtn{display:none !important}
               <!-- ② あられうしろ抜き色 -->
               <div style="display:flex;flex-direction:column;gap:4px">
                 <div style="display:flex;align-items:center;justify-content:space-between;gap:6px">
-                  <span style="font-size:11px;font-weight:700;color:#334155">背景抜き色（粒の周り余白）:</span>
+                  <span style="font-size:12px;font-weight:700;color:#334155">うしろ抜きの色</span>
                   <label style="display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;color:#475569;cursor:pointer">ほかの色 <input type="color" id="eArarePadCustomCol" value="#046e7e" title="あられうしろ抜き色を自由に選ぶ" style="width:28px;height:22px;border:1px solid #cbd5e1;border-radius:4px;padding:0;background:none;cursor:pointer"></label>
                 </div>
                 <div class="e-chips small c-ref" id="eArarePadColBtns"><button type="button" data-eapc="none">抜きなし</button><button type="button" data-eapc="white">白</button><button type="button" data-eapc="bg">生地と同じ</button><button type="button" data-eapc="@logo"><em class="lg-nm">札・紋・画像</em>と同じ</button></div>
@@ -747,7 +793,7 @@ html.stage-full #hudFullBtn{display:none !important}
               <!-- ③ あられ周り枠線の色（1粒枠・外周枠） -->
               <div style="display:flex;flex-direction:column;gap:4px;padding-top:5px;border-top:1px dashed #cbd5e1">
                 <div style="display:flex;align-items:center;justify-content:space-between;gap:6px">
-                  <span style="font-size:11px;font-weight:700;color:#334155">周り枠線の色（粒フチ・外周枠）:</span>
+                  <span style="font-size:12px;font-weight:700;color:#334155">フチ・枠の線の色</span>
                   <label style="display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;color:#475569;cursor:pointer">ほかの色 <input type="color" id="eArarePadStrokeCol" value="#877028" title="あられ周り枠線・外周枠の色を自由に選ぶ" style="width:28px;height:22px;border:1px solid #cbd5e1;border-radius:4px;padding:0;background:none;cursor:pointer"></label>
                 </div>
                 <div class="e-chips small c-ref" id="eArarePadStrokeBtns"><button type="button" data-eapsc="none">枠線なし</button><button type="button" data-eapsc="#ffffff">白</button><button type="button" data-eapsc="@bg">生地と同じ</button><button type="button" data-eapsc="@logo"><em class="lg-nm">札・紋・画像</em>と同じ</button></div>
@@ -770,7 +816,7 @@ html.stage-full #hudFullBtn{display:none !important}
             <div class="e-chips small" id="eFudaColChips">
               <button type="button" data-efcol="same">仲羽田と同じ</button>
               <button type="button" data-efcol="white">白抜き</button>
-              <button type="button" data-efcol="teal">浅葱</button>
+              <button type="button" data-efcol="teal" hidden style="display:none">柄と同じ</button>
               <button type="button" data-efcol="#046e7e">羽田納戸</button>
               <button type="button" data-efcol="#877028">羽田金</button>
               <button type="button" data-efcol="#b7282e">茜</button>
@@ -880,44 +926,44 @@ html.stage-full #hudFullBtn{display:none !important}
         <!-- 大小あられ・柄境界の最小すき間2mmアテンション＆調整 -->
         <div class="e-subbox gap-attn-box" id="eArareGapTuneBox" hidden>
           <div class="gap-attn-head">
-            <span class="gap-attn-title">あられ・柄境界のすき間調整</span>
+            <span class="gap-attn-title">粒のすき間と大きさ</span>
             <span class="gap-pill" id="eArareGapBadge">すき間 2.5mm</span>
           </div>
           <div class="gap-attn-alert" id="eArareGapAttnMsg" hidden>
             <span id="eArareGapAttnText">最小すき間 2.0mm 未満の箇所があります。</span>
             <button type="button" class="mini-btn" id="eFixArare2mmBtn" style="font-size:10.5px;padding:3px 7px;font-weight:800">2mm以上に自動調整</button>
           </div>
-          <div class="e-range" data-for="gap"><span>粒どうしの最小すき間</span><input type="range" min="0.5" max="12" step="0.5"><b></b></div>
-          <div class="e-range" data-for="dmin"><span>小粒の最小サイズ</span><input type="range" min="0.8" max="12" step="0.5"><b></b></div>
-          <div class="e-range" data-for="knockoutMm"><span>仲羽田まわりの抜き幅</span><input type="range" min="0" max="15" step="0.5"><b></b></div>
+          <div class="e-range" data-for="gap"><span>粒のすき間</span><input type="range" min="0.5" max="12" step="0.5"><b></b></div>
+          <div class="e-range" data-for="dmin"><span>小さい粒の大きさ</span><input type="range" min="0.8" max="12" step="0.5"><b></b></div>
+          <div class="e-range" data-for="knockoutMm"><span>柄まわりの抜き</span><input type="range" min="0" max="15" step="0.5"><b></b></div>
         </div>
         <div class="e-subbox" id="eArareFrameBox" hidden>
-          <div class="e-sublbl"><span>大小あられの周り枠（粒フチ・外周枠）</span></div>
-          <div style="font-size:11px;font-weight:700;color:var(--muted)">あられ1粒ごとの周り枠（背景抜き・フチ枠）:</div>
+          <div class="e-sublbl" id="eArareEdgeLbl"><span>粒のフチ取り</span></div>
           <div class="e-chips" id="eArarePadMode">
-            <button type="button" data-eap="none">枠なし<small>そのまま</small></button>
-            <button type="button" data-eap="pad">うしろ抜き<small>柄を透かさない</small></button>
-            <button type="button" data-eap="frame">周り枠線つき<small>粒をフチ取り</small></button>
-            <button type="button" data-eap="padFrame">うしろ抜き＋枠線<small>抜き余白＋枠線</small></button>
+            <button type="button" data-eap="none">フチなし<small>そのまま</small></button>
+            <button type="button" data-eap="pad">うしろ抜き<small>粒のまわりの柄を消す</small></button>
+            <button type="button" data-eap="frame">フチ取り<small>粒を線で囲む</small></button>
+            <button type="button" data-eap="padFrame">うしろ抜き＋フチ<small>両方</small></button>
           </div>
           <div id="eArarePadControls" style="display:flex;flex-direction:column;gap:5px" hidden>
-            <div class="e-range" data-for="ararePadMarginMm"><span>あられ周り抜き幅</span><input type="range" min="0" max="10" step="0.2"><b></b></div>
-            <div class="e-range" data-for="ararePadStrokeMm"><span>あられ周り枠線太さ</span><input type="range" min="0" max="6" step="0.2"><b></b></div>
-            <div style="font-size:11px;color:var(--muted)">粒色・背景抜き色・枠線色は「色」タブで変更できます。</div>
+            <div class="e-range" data-for="ararePadMarginMm"><span>抜きの幅</span><input type="range" min="0" max="10" step="0.2"><b></b></div>
+            <div class="e-range" data-for="ararePadStrokeMm"><span>フチの太さ</span><input type="range" min="0" max="6" step="0.2"><b></b></div>
           </div>
-          <div style="font-size:11px;font-weight:700;color:var(--muted);margin-top:3px">あられ全体の外周枠（生地の周囲を囲む枠）:</div>
+          <p class="e-note" style="margin:0">枠の色は、「生地の色・柄の色」の中の「あられの色」で変えます。</p>
           <div class="e-chips" id="eArareOuterMode">
-            <button type="button" data-eao="none">外周枠なし</button>
+            <button type="button" data-eao="none">枠なし</button>
             <button type="button" data-eao="single">一重枠</button>
             <button type="button" data-eao="double">二重太細枠</button>
             <button type="button" data-eao="roundRect">角丸枠</button>
             <button type="button" data-eao="corner" style="grid-column:span 2">隅切り飾り枠（伝統八角枠）</button>
           </div>
           <div id="eArareOuterControls" style="display:flex;flex-direction:column;gap:5px" hidden>
-            <div class="e-range" data-for="arareOuterMarginMm"><span>外周枠の位置(余白)</span><input type="range" min="2" max="60" step="1"><b></b></div>
-            <div class="e-range" data-for="arareOuterWidthMm"><span>外周枠の太さ</span><input type="range" min="1" max="20" step="0.5"><b></b></div>
-            <div class="e-range" data-for="arareOuterPadMm"><span>枠まわりの抜き幅</span><input type="range" min="0" max="20" step="0.5"><b></b></div>
+            <div class="e-range" data-for="arareOuterMarginMm"><span>枠の位置</span><input type="range" min="2" max="60" step="1"><b></b></div>
+            <div class="e-range" data-for="arareOuterWidthMm"><span>枠の太さ</span><input type="range" min="1" max="20" step="0.5"><b></b></div>
+            <div class="e-range" data-for="arareOuterPadMm"><span>枠まわりの抜き</span><input type="range" min="0" max="20" step="0.5"><b></b></div>
           </div>
+          <div class="e-sublbl" id="eArareEdgeColLbl"><span>フチ・枠の色</span></div>
+          <div id="eArareEdgeColSlot" style="display:flex;flex-direction:column;gap:8px"></div>
         </div>
       </div>
       <div class="e-step" id="eStep5">
@@ -970,6 +1016,13 @@ html.stage-full #hudFullBtn{display:none !important}
           <button type="button" data-lstep="15" style="padding:4px 2px">+15°</button>
           <button type="button" data-lang="90" style="padding:4px 2px">+90°</button>
           <button type="button" data-lang="180" style="padding:4px 2px">180°</button>
+        </div>
+        <div id="eFudaFontBox" hidden>
+          <div class="e-sublbl" style="margin-top:6px"><span>札の文字（仲羽田・青年会）の書体</span></div>
+          <div class="e-chips" id="eFudaFontBtns" style="grid-template-columns:repeat(3,1fr)"></div>
+          <div style="margin-top:6px"><button type="button" class="btn ghost" id="eFudaFontFileBtn">自分の書体ファイルを使う</button></div>
+          <input type="file" id="eFudaFontFileInput" accept=".ttf,.otf,.ttc,.woff,font/ttf,font/otf,font/woff" hidden>
+          <p class="e-note" id="eFudaFontFileMsg" style="margin-top:4px">江戸文字など、パソコンに入れてある書体（.ttf .otf .ttc）を選べます。書体ファイルはどこにも送らず、6文字の形だけを図案に残します。</p>
         </div>
         <!-- 作ったロゴを生地に入れる・同じロゴを複製・複数配置＆総柄コントロール -->
         <div class="e-subbox" id="eLogoDupAndPlaceBox" style="gap:6px">
@@ -1084,6 +1137,11 @@ html.stage-full #hudFullBtn{display:none !important}
                 <div class="e-range" data-for="logoPadStrokeMm"><span>枠線の太さ</span><input type="range" min="0" max="8" step="0.5"><b></b></div>
               </div>
             </div>
+            <div id="eLogoOutlineBox" style="display:flex;flex-direction:column;gap:6px;padding-top:8px;border-top:1px solid #e2e8f0">
+              <div class="c-row"><span><em class="lg-nm">札・紋・画像</em>のフチ取り</span><label>ほかの色 <input type="color" id="eLogoOutlineCol" value="#ffffff" aria-label="フチ取りの色"></label></div>
+              <div class="e-chips small c-ref" id="eLogoOutlineBtns"><button type="button" data-elo="none">フチなし</button><button type="button" data-elo="#ffffff">白</button><button type="button" data-elo="@bg">生地と同じ</button><button type="button" data-elo="@fg">柄と同じ</button></div>
+              <div class="e-range" data-for="logoOutlineMm"><span>フチの太さ</span><input type="range" min="0" max="12" step="0.5"><b></b></div>
+            </div>
             <details class="adv-details" id="eStep5AdvPadDetails">
               <summary>揺れ線・側面斜線の色切替（詳細）</summary>
               <div class="adv-body">
@@ -1150,7 +1208,7 @@ html.stage-full #hudFullBtn{display:none !important}
             <button type="button" data-dql="cur_trans">背景透過<small>うしろの柄を透かす</small></button>
             <button type="button" data-dql="cur_opaque">シルエット背景<small>ロゴに沿って柄を隠す</small></button>
             <button type="button" data-dql="white_opaque">白抜き札＋背景あり<small>白札＋シルエット余白</small></button>
-            <button type="button" data-dql="teal_opaque">浅葱札＋背景あり<small>浅葱札＋シルエット余白</small></button>
+            <button type="button" data-dql="teal_opaque" hidden style="display:none">浅葱札＋背景あり<small>浅葱札＋シルエット余白</small></button>
           </div>
           <div class="e-sublbl" style="margin-top:2px"><span>ロゴを出す部位を選ぶ（全枚共通の手ぬぐいに自動逆算）</span></div>
           <div class="e-chips compact-spots" id="eDaboSpotBtns">
@@ -1366,6 +1424,11 @@ html.stage-full #hudFullBtn{display:none !important}
           <label for="knockoutMm" style="font-size:11.5px">前面のフチ抜き幅</label>
           <input type="range" id="knockoutMm" min="0" max="8" step="0.2" value="0">
           <output for="knockoutMm" id="knockoutMm-o" style="font-size:11.5px">0 mm</output>
+        </div>
+        <div class="row" style="grid-template-columns:108px minmax(0,1fr) 56px" title="柄（仲羽田）のまわりに、選んだ色のフチを付けます">
+          <label for="kakuOutlineMm" style="font-size:11.5px">柄のフチ取り</label>
+          <input type="range" id="kakuOutlineMm" min="0" max="6" step="0.2" value="0">
+          <output for="kakuOutlineMm" id="kakuOutlineMm-o" style="font-size:11.5px">0 mm</output>
         </div>
       </div>
       <div class="chips" id="quickStyles" style="margin-top:2px">
@@ -1660,7 +1723,7 @@ html.stage-full #hudFullBtn{display:none !important}
           <div class="sw" id="fudaLogoSw" style="flex:1"></div>
           <button type="button" class="mini-btn" id="sec3FudaSameKakuBtn" title="仲羽田の文字色と同じ色にします">仲羽田と同色</button>
           <button type="button" class="mini-btn" id="sec3FudaWhiteBtn">白抜き</button>
-          <button type="button" class="mini-btn" id="sec3FudaTealBtn" style="background:#e0f2fe;border-color:#00a3af;color:#007b86;font-weight:700">浅葱</button>
+          <button type="button" class="mini-btn" id="sec3FudaTealBtn" hidden style="display:none">浅葱</button>
         </div>
         <div style="display:grid;gap:6px;margin-top:4px;padding-top:6px;border-top:1px dashed #7dd3fc;font-size:11.5px">
           <!-- ② 札の文字色（仲羽田・青年会） -->
@@ -1764,8 +1827,8 @@ html.stage-full #hudFullBtn{display:none !important}
       <!-- 📁 ワンクリック・ロゴ登録＆文字打ちクイックバー（チェックを入れる前でも一発で登録・起動可能） -->
       <div class="u-dup" style="display:flex;gap:5px;flex-wrap:wrap;background:#eff6ff;padding:6px 8px;border:1.5px solid #60a5fa;border-radius:7px;align-items:center">
         <button type="button" class="btn" id="quickUploadLogoTopBtn" style="padding:5px 10px;font-size:11.5px;background:#2563eb;border-color:#1d4ed8;color:#fff;font-weight:700" title="パソコン内のロゴ画像（.ai / PDF / PNG / JPG / SVG）を読み込んで手ぬぐい・ダボに配置し、マイ・ロゴ保管棚へ自動登録します">📁 ロゴ画像を登録・読込 (.ai/PDF/PNG/JPG/SVG)</button>
-        <button type="button" class="mini-btn" id="quickUseFudaTealTopBtn" style="background:#00a3af;border-color:#00808a;color:#fff;font-weight:700;padding:5px 8px" title="仲羽田青年会 札ロゴ (fuda_logo_teal.svg / #00A3AF) をワンクリックで配置します">札ロゴ(ティール)</button>
-        <button type="button" class="mini-btn" id="quickUseFudaWhiteTopBtn" style="background:#0f172a;border-color:#334155;color:#fff;font-weight:700;padding:5px 8px" title="仲羽田青年会 札ロゴ (fuda_logo_white.svg / #FFFFFF 白抜き) をワンクリックで配置します">札ロゴ(白抜き)</button>
+        <button type="button" class="mini-btn" id="quickUseFudaTealTopBtn" style="font-weight:700;padding:5px 8px" title="札ロゴを、今の柄の色で置きます">札ロゴ</button>
+        <button type="button" class="mini-btn" id="quickUseFudaWhiteTopBtn" hidden style="display:none" title="">札ロゴ(白抜き)</button>
         <a href="golden_logos.html" class="mini-btn" style="background:linear-gradient(135deg,#d97706,#92400e);border-color:#f59e0b;color:#fff;font-weight:700;padding:5px 8px;text-decoration:none" title="横向き大漁旗3選・波揺れ6選・黄金比6選（計15選）の一覧ページを開きます">黄金律ロゴ15選 ↗</a>
         <button type="button" class="mini-btn" id="quickOpenLogoShelfBtn" style="background:#fff;border-color:#3b82f6;color:#1d4ed8;font-weight:700;padding:5px 8px" title="登録済みのロゴ保管棚とロゴ設定パネルを開きます">登録ロゴ保管棚・設定を開く</button>
         <button type="button" class="mini-btn" id="openDirectDaboTextFromPanelBtn" style="background:#0284c7;color:#fff;border-color:#0369a1;font-weight:700;padding:5px 8px;margin-left:auto">ダボに直接文字を打つ →</button>
@@ -1820,8 +1883,8 @@ html.stage-full #hudFullBtn{display:none !important}
         <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap">
           <b style="font-size:12px">② ロゴ画像登録・編集（.ai / PDF / PNG / JPG / SVG）</b>
           <div style="display:flex;gap:4px;flex-wrap:wrap">
-            <button type="button" class="mini-btn" id="useFudaLogoTealPresetBtn" style="background:#00a3af;border-color:#00808a;color:#ffffff;font-weight:700" title="fuda_logo_teal.svg (仲羽田青年会 札ロゴ ティール #00A3AF) を配置">札ロゴ(ティール)</button>
-            <button type="button" class="mini-btn" id="useFudaLogoWhitePresetBtn" style="background:#0f172a;border-color:#334155;color:#ffffff;font-weight:700" title="fuda_logo_white.svg (仲羽田青年会 札ロゴ 白抜き #FFFFFF) を配置">札ロゴ(白抜き)</button>
+            <button type="button" class="mini-btn" id="useFudaLogoTealPresetBtn" style="font-weight:700" title="札ロゴを、今の柄の色で置きます">札ロゴ</button>
+            <button type="button" class="mini-btn" id="useFudaLogoWhitePresetBtn" hidden style="display:none" title="">札ロゴ(白抜き)</button>
             <button type="button" class="mini-btn" id="useHantenLogoPresetBtn" style="background:#fef3c7;border-color:#f59e0b;color:#78350f;font-weight:700">仲羽半纏ロゴ</button>
             <button type="button" class="btn" id="uploadLogoBtn" style="padding:4px 9px;font-size:11.5px;background:#2563eb;border-color:#1d4ed8">📁 ロゴファイル読込・登録 (.ai/画像/SVG・複数可)</button>
             <button type="button" class="mini-btn del" id="deleteActiveLogoSlotBtn" style="font-weight:700" title="現在選択しているロゴをキャンバスから消します">消す</button>
@@ -2793,10 +2856,10 @@ html.stage-full #hudFullBtn{display:none !important}
           <button type="button" id="stageTopUploadLogoBtn" style="background:#ffffff;color:#0f172a;border:1px solid #cbd5e1;border-radius:999px;padding:6px 13px;font:inherit;font-size:11.5px;font-weight:700;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.15);display:inline-flex;align-items:center;gap:5px" title="パソコン内のロゴ画像（.ai / PDF / PNG / JPG / SVG）を読み込んで登録・配置します">
             <span>ロゴ画像読込 (.ai/画像)</span>
           </button>
-          <button type="button" id="stageTopFudaTealBtn" style="background:#ffffff;color:#0f172a;border:1px solid #cbd5e1;border-radius:999px;padding:6px 12px;font:inherit;font-size:11.5px;font-weight:700;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.15);display:inline-flex;align-items:center;gap:4px" title="fuda_logo_teal.svg（仲羽田青年会 札ロゴ ティール #00A3AF）を配置します">
-            <span>札ロゴ(浅葱)</span>
+          <button type="button" id="stageTopFudaTealBtn" style="background:#ffffff;color:#0f172a;border:1px solid #cbd5e1;border-radius:999px;padding:6px 12px;font:inherit;font-size:11.5px;font-weight:700;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.15);display:inline-flex;align-items:center;gap:4px" title="札ロゴを、今の柄の色で置きます">
+            <span>札ロゴ</span>
           </button>
-          <button type="button" id="stageTopFudaWhiteBtn" style="background:#ffffff;color:#0f172a;border:1px solid #cbd5e1;border-radius:999px;padding:6px 12px;font:inherit;font-size:11.5px;font-weight:700;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.15);display:inline-flex;align-items:center;gap:4px" title="fuda_logo_white.svg（仲羽田青年会 札ロゴ 白抜き #FFFFFF）を配置します">
+          <button type="button" id="stageTopFudaWhiteBtn" hidden style="display:none;background:#ffffff;color:#0f172a;border:1px solid #cbd5e1;border-radius:999px;padding:6px 12px;font:inherit;font-size:11.5px;font-weight:700;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.15);display:inline-flex;align-items:center;gap:4px" title="fuda_logo_white.svg（仲羽田青年会 札ロゴ 白抜き #FFFFFF）を配置します">
             <span>札ロゴ(白抜き)</span>
           </button>
           <span id="stageDirectReflectionBadge" hidden style="background:rgba(15,23,42,.88);color:#f8fafc;border:1px solid #64748b;border-radius:999px;padding:4px 11px;font-size:11px;font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.3)"></span>
@@ -2974,7 +3037,8 @@ html.stage-full #hudFullBtn{display:none !important}
 // ★ 左右の横揺れ線（x = -26.52 .. 572.91）が viewBox (0..538) で見切れないよう拡張 viewBox を使用
 const FUDA_VB_X = -36, FUDA_VB_Y = 0, FUDA_VB_W = 616, FUDA_VB_H = 566.93;
 let FUDA_ACTIVE_PATH_D = (typeof FUDA_BASE_PATH_D !== 'undefined' && FUDA_BASE_PATH_D) ? FUDA_BASE_PATH_D : ((typeof FUDA_LOGO_PATH_D !== 'undefined' && FUDA_LOGO_PATH_D) ? FUDA_LOGO_PATH_D : '');
-const FUDA_PLACE_PATH_D = (typeof FUDA_LOGO_PATH_D !== 'undefined' && FUDA_LOGO_PATH_D) ? FUDA_LOGO_PATH_D : FUDA_ACTIVE_PATH_D;
+const FUDA_PLACE_PATH_D_ORIG = (typeof FUDA_LOGO_PATH_D !== 'undefined' && FUDA_LOGO_PATH_D) ? FUDA_LOGO_PATH_D : FUDA_ACTIVE_PATH_D;
+let FUDA_PLACE_PATH_D = FUDA_PLACE_PATH_D_ORIG; // 札の文字の書体を替えると、文字の部分だけ差し替えたものになる
 const FUDA_PLACE_VIEWBOX = `${FUDA_VB_X} ${FUDA_VB_Y} ${FUDA_VB_W} ${FUDA_VB_H}`;
 function buildFudaLogoSvgDataUrl(fillHex){
   if(!FUDA_PLACE_PATH_D) return '';
@@ -3663,9 +3727,11 @@ function computeClockwiseConvexHull(points){
   if(a2 < 0) hull.reverse();
   return hull;
 }
-(function buildFudaSolidSilhouetteData(){
-  if(!FUDA_PLACE_PATH_D) return;
-  const rawSubs = FUDA_PLACE_PATH_D.split(/(?=M)/).map(s => s.trim()).filter(Boolean);
+// over: 書体を替えたときの文字の形 { holes:[点の列…], islands:[点の列…] }。なければ、もとの彫り文字を札の絵から見分けて使う
+function buildFudaSolidSilhouetteData(over){
+  if(!FUDA_PLACE_PATH_D_ORIG) return;
+  const rawSubs = FUDA_PLACE_PATH_D_ORIG.split(/(?=M)/).map(s => s.trim()).filter(Boolean);
+  const keepSubs = []; // 文字以外の部品（書体を替えた札の絵を組み立てるのに使う）
   const posSubs = [];
   const posPolys = [];
   const posNoWobbleSubs = [];
@@ -3697,6 +3763,10 @@ function computeClockwiseConvexHull(points){
       if(p1[1] < minY) minY = p1[1];
       if(p1[1] > maxY) maxY = p1[1];
     }
+    const isTextIsland = area2 > 0 && minY >= 185 && area2 < 4000;
+    const isTextHole = !(area2 > 0) && !(minX < 15 || maxX < 70 || maxX > 535 || minX > 485) && minY >= 165 && area2 < -4000;
+    if(!isTextIsland && !isTextHole) keepSubs.push(sp);
+    if(over && (isTextIsland || isTextHole)) continue;
     if(area2 > 0){
       posSubs.push(sp);
       posPolys.push(pts);
@@ -3751,6 +3821,24 @@ function computeClockwiseConvexHull(points){
       wobbleHullPolys.push(hullR);
     }
   }
+  if(over){
+    const area2Of = q => { let a = 0; for(let i = 0, n = q.length; i < n; i++){ const p1 = q[i], p2 = q[(i + 1) % n]; a += p1[0] * p2[1] - p2[0] * p1[1]; } return a; };
+    const placeSubs = keepSubs.slice();
+    over.holes.forEach(q => {
+      const pos = area2Of(q) > 0 ? q : q.slice().reverse();
+      textHoleSubs.push(ptsToSvgSubpathD(pos)); textHolePolys.push(pos);
+      placeSubs.push(ptsToSvgSubpathD(pos.slice().reverse())); // 札の絵の中では逆回りにして、文字の形に抜く
+    });
+    over.islands.forEach(q => {
+      const pos = area2Of(q) > 0 ? q : q.slice().reverse();
+      const d = ptsToSvgSubpathD(pos);
+      textIslandSubs.push(d); textIslandPolys.push(pos); posSubs.push(d); posPolys.push(pos); posNoWobbleSubs.push(d); posNoWobblePolys.push(pos);
+      placeSubs.push(d);
+    });
+    FUDA_PLACE_PATH_D = placeSubs.join(' ');
+  }else{
+    FUDA_PLACE_PATH_D = FUDA_PLACE_PATH_D_ORIG;
+  }
   const toNorm = polys => polys.map(pts => pts.map(([x, y]) => [(x - FUDA_VB_X) / FUDA_VB_W, (y - FUDA_VB_Y) / FUDA_VB_H]));
   FUDA_SOLID_SIL_PATH_D = posSubs.join(' ');
   FUDA_SOLID_SIL_POLYS = posPolys;
@@ -3779,7 +3867,43 @@ function computeClockwiseConvexHull(points){
     try{ if(FUDA_SIDE_FRAME_PATH_D) FUDA_SIDE_FRAME_PATH2D = new Path2D(FUDA_SIDE_FRAME_PATH_D); }catch(e){}
     try{ if(FUDA_SIDE_STRIPES_PATH_D) FUDA_SIDE_STRIPES_PATH2D = new Path2D(FUDA_SIDE_STRIPES_PATH_D); }catch(e){}
   }
-})();
+}
+buildFudaSolidSilhouetteData(null);
+
+// 札の中の文字「仲羽田」「青年会」の書体。'orig' はもとの彫り文字。ほかは FUDA_FONT_DATA の書体の輪郭を、もとの文字の位置・大きさ・傾きに合わせて置く
+let FUDA_FONT_ACTIVE = 'orig';
+function fudaFontList(){
+  const d = (typeof FUDA_FONT_DATA !== 'undefined') ? FUDA_FONT_DATA : null;
+  return [{ id: 'orig', label: 'もとの文字' }].concat(d && Array.isArray(d.fonts) ? d.fonts.map(f => ({ id: f.id, label: f.label })) : []);
+}
+function applyFudaFont(id, custom){
+  const d = (typeof FUDA_FONT_DATA !== 'undefined') ? FUDA_FONT_DATA : null;
+  // 'custom' は、使う人が自分の端末から読み込んだ書体（6文字の輪郭だけを図案に持つ）
+  const useCustom = !!(d && id === 'custom' && custom && custom.g);
+  const font = useCustom ? custom : ((d && id && id !== 'orig') ? d.fonts.find(f => f.id === id) : null);
+  const want = useCustom ? ('custom|' + (custom.k || '')) : (font ? font.id : 'orig');
+  if(want === FUDA_FONT_ACTIVE) return false;
+  let over = null;
+  if(font){
+    over = { holes: [], islands: [] };
+    d.layout.forEach(L => {
+      const g = font.g[L.ch];
+      if(!g) return;
+      // もとの文字が入っていた枠に、縦横の比を保ったまま収める
+      const sc = Math.min(L.w / Math.max(1, g.w), L.h / Math.max(1, g.h));
+      const r = L.rot * Math.PI / 180, co = Math.cos(r), si = Math.sin(r);
+      const place = flat => { const q = []; for(let i = 0; i + 1 < flat.length; i += 2) q.push([L.x + (flat[i] * co - flat[i + 1] * si) * sc, L.y + (flat[i] * si + flat[i + 1] * co) * sc]); return q; };
+      g.o.forEach(c => { const q = place(c); if(q.length >= 3) over.holes.push(q); });
+      g.i.forEach(c => { const q = place(c); if(q.length >= 3) over.islands.push(q); });
+    });
+  }
+  const oldUrls = [FUDA_LOGO_TEAL_URL, FUDA_LOGO_WHITE_URL];
+  buildFudaSolidSilhouetteData(over);
+  FUDA_LOGO_TEAL_URL = buildFudaLogoSvgDataUrl('#00A3AF');
+  FUDA_LOGO_WHITE_URL = buildFudaLogoSvgDataUrl('#FFFFFF');
+  FUDA_FONT_ACTIVE = want;
+  return oldUrls; // 古い書体で作った絵の控えは、呼んだ側（syncFudaFont）で捨てる
+}
 function getFudaSolidSilhouettePolys(hideWobble){
   return hideWobble && FUDA_SOLID_SIL_NOWOBBLE_NORM_POLYS.length ? FUDA_SOLID_SIL_NOWOBBLE_NORM_POLYS : FUDA_SOLID_SIL_NORM_POLYS;
 }
@@ -3812,6 +3936,7 @@ const DEF={
   pattern3dMode:'none', // 'none' | 'extrude' | 'gold_block'
   pattern3dDepthMm:2.2,
   layerOrder:'kakuFront', // 'kakuFront' (仲羽田が前) | 'arareFront' (大小あられが前)
+  kakuOutlineMm:0, kakuOutlineColor:'#046e7e', // 柄（仲羽田）のフチ取り（袋文字風）幅 mm と色
   knockoutMm:0, // 前面レイヤーのフチ抜き（地色縁取り）幅 mm
   W:350, H:900,
   bgColor:'#046e7e', kakuColor:'#ffffff', dotColor:'#ffffff', showBg:true,
@@ -3839,7 +3964,7 @@ const DEF={
   logoFlipH:false, logoFlipV:false, logoAutoTrim:false,
   logoMono:false, logoColor:'#ffffff', logoTextColor:'#ffffff', logoTextColorMode:'auto',
   logoShakeColorMode:'normal', // 'normal' (標準) | 'invert_wobble' (左右揺れ線逆色) | 'invert_side' (側面斜線逆色) | 'invert_both' (両方逆色)
-  logoGapExpandMm:0, fudaSideStripeMode:'stripe', fudaHideWobble:false,
+  logoGapExpandMm:0, fudaSideStripeMode:'stripe', fudaHideWobble:false, fudaFont:'orig', fudaFontCustom:null,
   logoOutlineMm:0, logoOutlineColor:'#ffffff', logoMaskShape:'none',
   logoPadMode:'none', logoPadColor:'#046e7e', logoPadColorMode:'bg',
   logoPadMarginMm:6, logoPadCornerMm:6, logoPadStrokeMm:0, logoPadStrokeColor:'#ffffff',
@@ -4070,6 +4195,19 @@ try{ if(!window.__galViewer){ // 見るだけ表示では移行の目印も書�
     }
     localStorage.setItem('haneda-fix-fudasamekaku-v1125', '1');
     persist();
+  }
+  // v1.19.1: 以前の「浅葱（#00A3AF）決め打ち」で置かれたままの札ロゴを、いまの柄の色に合わせ直す（1回だけ）
+  if(!localStorage.getItem('haneda-fix-fudateal-v1191')){
+    const fixTeal = sl => {
+      if(!sl || sl.logoMono) return false;
+      if(!(sl.logoDataUrl === '__BUILTIN_FUDA_TEAL__' || (!sl.logoDataUrl && sl.logoName === 'fuda_logo_teal'))) return false;
+      Object.assign(sl, clothColorProps(sl)); return true;
+    };
+    let changed = false;
+    if(S.showLogo && fixTeal(S)) changed = true;
+    if(Array.isArray(S.logoSlots)) S.logoSlots.forEach(sl => { if(fixTeal(sl)) changed = true; });
+    localStorage.setItem('haneda-fix-fudateal-v1191', '1');
+    if(changed) persist();
   }
 }}catch(e){}
 function persist(){
@@ -4725,7 +4863,7 @@ function getDefaultLogoShelfItems(){
   return [
     {
       id: 'shelf_fuda_teal',
-      name: '札ロゴ（浅葱色）',
+      name: '札ロゴ',
       savedAt: Date.now() + 2000,
       slot: Object.assign(extractLogoSlotFromS(DEF), {
         logoName: 'fuda_logo_teal',
@@ -5457,7 +5595,8 @@ function isStockLogoUrl(u){ return /^__BUILTIN_/.test(u || ''); }
 function clothInk(){
   const bg = (S.bgColor || '#046e7e').toLowerCase(), fg = eFg().toLowerCase();
   if(hexColorDist(fg, bg) >= 60) return fg;
-  return relLuminanceHex(bg) > 0.46 ? '#046e7e' : '#ffffff'; // 柄と生地がほぼ同じ色だと見えなくなるため
+  // 柄と生地がほぼ同じ色だと見えなくなるので、墨か白にする（納戸色を勝手に足さない）
+  return relLuminanceHex(bg) > 0.46 ? '#262626' : '#ffffff';
 }
 function clothColorProps(sl){
   const ink = clothInk(), out = { logoColor: ink, logoMono: true, logoInvert: false, logoTextColorMode: 'auto' };
@@ -5515,6 +5654,7 @@ function renderLogoShelf(){
   LOGO_SHELF.forEach(item => {
     if(isHiddenShelfItem(item)) return;
     if(RAW_FUDA_NAME.test(item.name || '')) item.name = '札ロゴ（登録した色）';
+    else if(item.name) item.name = plainLogoName(item.name);
     const sl = item.slot || extractLogoSlotFromS(DEF);
     const isStock = /^shelf_/.test(item.id || '') && isStockLogoUrl(sl.logoDataUrl);
     const isSelected = isStock ? (S.showLogo && (sl.logoDataUrl === curActiveUrl || (/^__BUILTIN_FUDA_/.test(sl.logoDataUrl) && /^__BUILTIN_FUDA_/.test(curActiveUrl))) && (sl.logoDataUrl !== '__BUILTIN_HANTEN__' || (sl.logoOutlineMm > 0) === (S.logoOutlineMm > 0))) : S.showLogo && ((sl.logoDataUrl && sl.logoDataUrl === curActiveUrl && (item.name === curActiveName || sl.logoName === curActiveName)) || (sl.logoDataUrl && sl.logoDataUrl.startsWith('__BUILTIN_') && sl.logoDataUrl === curActiveUrl));
@@ -5626,7 +5766,7 @@ function renderLogoShelf(){
       titleEl.style.whiteSpace = 'normal';
       titleEl.style.overflowWrap = 'anywhere';
       titleEl.style.cursor = 'pointer';
-      const dCleanLbl = (item.name || sl.logoName || 'ロゴ').replace(/^[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\uFE0F]+\s*/u, '');
+      const dCleanLbl = plainLogoName(item.name || sl.logoName || 'ロゴ').replace(/^[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\uFE0F]+\s*/u, '');
       const dParenM = dCleanLbl.match(/^(.+?)[（(](.+)[）)]$/);
       const dDotM = !dParenM ? dCleanLbl.match(/^(.+?)・(.+)$/) : null;
       if(dParenM || dDotM){
@@ -5720,7 +5860,7 @@ function renderLogoShelf(){
       eBtn.style.fontWeight = '700';
       eBtn.style.color = isSelected ? '#046e7e' : '#0f172a';
       eBtn.style.textAlign = 'left';
-      const cleanLabel = (item.name || sl.logoName || 'ロゴ').replace(/^[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\uFE0F]+\s*/u, '');
+      const cleanLabel = plainLogoName(item.name || sl.logoName || 'ロゴ').replace(/^[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\uFE0F]+\s*/u, '');
       eBtn.title = cleanLabel + ' を今の枠に配置します';
       const eThumb = document.createElement('span');
       eThumb.style.width = '36px';
@@ -9695,8 +9835,8 @@ function renderArbitraryTenuguiCanvas(st, includeOverlays, pxPerMm, patScaleMul)
   };
   const drawKaku = (isFront) => {
     if((!polys || polys.length === 0) && (!spotPolys || spotPolys.length === 0)) return;
-    if(isFront && ko > 0){
-      x.save(); x.strokeStyle = cfg.bgColor; x.lineWidth = ko * 2; x.lineJoin = 'round'; x.lineCap = 'round';
+    for(const ks of kakuStrokes(cfg, isFront, ko)){
+      x.save(); x.strokeStyle = ks[1]; x.lineWidth = ks[0] * 2; x.lineJoin = 'round'; x.lineCap = 'round';
       x.beginPath();
       for(const poly of polys){ x.moveTo(poly[0][0],poly[0][1]); for(let i=1;i<poly.length;i++) x.lineTo(poly[i][0],poly[i][1]); x.closePath(); }
       if(spotPolys){ for(const poly of spotPolys){ x.moveTo(poly[0][0],poly[0][1]); for(let i=1;i<poly.length;i++) x.lineTo(poly[i][0],poly[i][1]); x.closePath(); } }
@@ -9935,8 +10075,8 @@ function createVectorStripDescriptor(st, patScaleMul, rotMode, solidOnly){
     };
     const drawKakuVec = (isFront) => {
       if(!kakuPath && !kakuSpotPath) return;
-      if(isFront && ko > 0){
-        x.save(); x.strokeStyle = cfg.bgColor; x.lineWidth = ko * 2; x.lineJoin = 'round'; x.lineCap = 'round';
+      for(const ks of kakuStrokes(cfg, isFront, ko)){
+        x.save(); x.strokeStyle = ks[1]; x.lineWidth = ks[0] * 2; x.lineJoin = 'round'; x.lineCap = 'round';
         if(kakuPath) x.stroke(kakuPath);
         if(kakuSpotPath) x.stroke(kakuSpotPath);
         x.restore();
@@ -11943,12 +12083,25 @@ function sampleDistanceField(fieldObj, u, v){
   return (v00 * (1 - tx) + v10 * tx) * (1 - ty) + (v01 * (1 - tx) + v11 * tx) * ty;
 }
 
+// 3Dを拡大しているときの柄の細かさ（1 か 2）。スマホは画像メモリが小さいので 1 のまま
+function clo3dZoomTexQ(){
+  if(_3D_RENDER_MODE !== 'full' || ZOOM < 1.5) return 1;
+  const small = Math.min(window.innerWidth, window.innerHeight) <= 820 || (window.matchMedia && window.matchMedia('(pointer:coarse)').matches);
+  return small ? 1 : 2;
+}
+// 拡大しているときに、3Dの描く細かさをどこまで上げるか（面積の倍率）
+function clo3dZoomPxMul(){
+  if(_3D_RENDER_MODE !== 'full' || ZOOM <= 1.05) return 1;
+  const small = Math.min(window.innerWidth, window.innerHeight) <= 820 || (window.matchMedia && window.matchMedia('(pointer:coarse)').matches);
+  return Math.min(small ? 1.8 : 3.6, ZOOM * ZOOM);
+}
+
 function build3dGarmentTextures(partMap, bodyCfg, bodyVec){
   const activeSlotsJson = (S.showLogo && Array.isArray(S.logoSlots)) ? JSON.stringify(S.logoSlots) : '';
   const key = [
     bodyCfg.mode, bodyCfg.W, bodyCfg.H, bodyCfg.bgColor, bodyCfg.kakuColor, bodyCfg.dotColor,
     bodyCfg.kakuMotif, bodyCfg.seinenSpotMode, bodyCfg.seinenSpotColor, bodyCfg.seinenSpotX, bodyCfg.seinenSpotY,
-    bodyCfg.kakuSize, bodyCfg.kakuScale, bodyCfg.kakuDensity, bodyCfg.kakuWeight, bodyCfg.kakuAngle,
+    bodyCfg.kakuSize, bodyCfg.kakuScale, bodyCfg.kakuDensity, bodyCfg.kakuWeight, bodyCfg.kakuAngle, bodyCfg.kakuOutlineMm, bodyCfg.kakuOutlineColor,
     bodyCfg.count, bodyCfg.scale, bodyCfg.shape, bodyCfg.ararePadMode, bodyCfg.ararePadMarginMm, bodyCfg.ararePadStrokeMm,
     bodyCfg.pattern3dMode, bodyCfg.pattern3dDepthMm,
     S.showLogo, S.logoDataUrl, S.logoName, S.logoColor, S.logoMono, S.logoTextColor, S.logoTextColorMode, S.logoShakeColorMode,
@@ -11963,12 +12116,14 @@ function build3dGarmentTextures(partMap, bodyCfg, bodyVec){
     JSON.stringify(S.daboCutOffset || {}), activeSlotsJson, PROC_LOGO_KEY, LAYOUT_SEQ
   ].join('|');
 
-  if(_3D_TEX_CACHE && _3D_TEX_CACHE_KEY === key) return _3D_TEX_CACHE;
+  // 拡大して見ているときは、止まったあとに柄の絵を2倍の細かさで作り直す（動かしている間は今ある絵を使い回す）
+  const texQ = clo3dZoomTexQ();
+  if(_3D_TEX_CACHE && _3D_TEX_CACHE_KEY === key && (_3D_TEX_CACHE.q || 1) >= texQ) return _3D_TEX_CACHE;
 
   const isKoi = (S.daboStyle === 'koikuchi');
 
   // 1. ダボシャツ/鯉口シャツ超高解像度アルベド (1660 x 1090, Local gx: -166..+166, gy: -98..+120)
-  const sScale = 5.0;
+  const sScale = 5.0 * texQ;
   const sW = Math.round(332 * sScale), sH = Math.round(218 * sScale);
   const sCx = Math.round(166 * sScale), sCy = Math.round(98 * sScale);
   const shirtFrontCv = document.createElement('canvas');
@@ -12010,7 +12165,7 @@ function build3dGarmentTextures(partMap, bodyCfg, bodyVec){
   });
 
   // 2. ダボパンツ超高解像度アルベド (792 x 1012, Local gx: -72..+72, gy: -84..+100)
-  const pScaleUnit = 5.5;
+  const pScaleUnit = 5.5 * texQ;
   const pW = Math.round(144 * pScaleUnit), pH = Math.round(184 * pScaleUnit);
   const pCx = Math.round(72 * pScaleUnit), pCy = Math.round(84 * pScaleUnit);
   const pantsFrontCv = document.createElement('canvas');
@@ -12044,7 +12199,7 @@ function build3dGarmentTextures(partMap, bodyCfg, bodyVec){
 
   // 3. 手ぬぐい全体超高解像度テクスチャ（ダボ裁断用の-90°回転ストリップではなく、手ぬぐい本来の縦横比・正向きで描画）
   const tAr = (bodyCfg.W || 350) / Math.max(1, bodyCfg.H || 900);
-  const tBasePx = 1440;
+  const tBasePx = 1440 * texQ;
   const tW = Math.max(64, tAr >= 1 ? tBasePx : Math.round(tBasePx * tAr));
   const tH = Math.max(64, tAr >= 1 ? Math.round(tBasePx / tAr) : tBasePx);
   const tenuguiFullCv = document.createElement('canvas');
@@ -12056,7 +12211,7 @@ function build3dGarmentTextures(partMap, bodyCfg, bodyVec){
   _3D_TEX_CACHE_KEY = key;
   _GL3D_UPLOADED_KEY = '';
   _3D_TEX_CACHE = {
-    key,
+    key: key + '|q' + texQ, q: texQ,
     shirtFrontCv, shirtBackCv, shirtSeamField,
     pantsFrontCv, pantsFrontUnderShirtCv, pantsBackCv, pantsSeamField,
     tenuguiFullCv,
@@ -12224,11 +12379,12 @@ function ensureClo3dGlTextures(st, texCache){
   const { gl, anisoExt, maxAniso, textures } = st;
   const maxTex = gl.getParameter(gl.MAX_TEXTURE_SIZE) || 2048;
   // WebGL1でミップマップを使うには2のべき乗が必要（UVは0..1なので柄の位置・大きさは変わらない）
-  const pot = n => Math.min(maxTex, 2048, Math.pow(2, Math.round(Math.log2(Math.max(64, n)))));
+  const pot = n => Math.min(maxTex, (texCache.q || 1) > 1 ? 4096 : 2048, Math.pow(2, Math.round(Math.log2(Math.max(64, n)))));
   const upload = (name, srcCv, edgeRgb) => {
     if(!textures[name]) textures[name] = gl.createTexture();
     const cv = document.createElement('canvas');
-    cv.width = pot(srcCv.width * (lite ? 0.58 : 1.15)); cv.height = pot(srcCv.height * (lite ? 0.5 : 1));
+    const qd = (texCache.q || 1); // 細かく作った絵は、動かしている間はその分も縮めて送る
+    cv.width = pot(srcCv.width * (lite ? 0.58 / qd : 1.15)); cv.height = pot(srcCv.height * (lite ? 0.5 / qd : 1));
     const cx = cv.getContext('2d', { willReadFrequently: true });
     cx.imageSmoothingQuality = 'high';
     cx.drawImage(srcCv, 0, 0, cv.width, cv.height);
@@ -12265,7 +12421,7 @@ function ensureClo3dGlTextures(st, texCache){
 function clo3dRenderScale(x, vpW, vpH){
   const t = x.getTransform();
   const dev = Math.hypot(t.a, t.b) || 1;
-  const maxPx = _3D_RENDER_MODE === 'export' ? 9e6 : (_3D_RENDER_MODE === 'fast' ? 1.1e6 : 2.8e6);
+  const maxPx = _3D_RENDER_MODE === 'export' ? 9e6 : (_3D_RENDER_MODE === 'fast' ? 1.1e6 : 2.8e6 * clo3dZoomPxMul());
   const want = dev * (_3D_RENDER_MODE === 'export' ? 2.0 : (_3D_RENDER_MODE === 'fast' ? 1.0 : 1.5));
   return Math.min(want, Math.sqrt(maxPx / (vpW * vpH)), 4096 / vpW, 4096 / vpH);
 }
@@ -13709,6 +13865,7 @@ function drawDaboZoneGuideOverlayMm(x){
 }
 
 function draw(){
+  syncFudaFont();
   inkSchedule();
   // 統計・ステータス更新（どの表示モードでも常に最新化）
   $('s-size').textContent=(S.W/10)+'×'+(S.H/10);
@@ -13862,10 +14019,10 @@ function draw(){
 
   const drawKakuLayer = (isFront) => {
     if(KAKU_POLYS.length === 0 && KAKU_SPOT_POLYS.length === 0) return;
-    if(isFront && ko > 0){
+    for(const ks of kakuStrokes(S, isFront, ko)){
       x.save();
-      x.strokeStyle = S.bgColor;
-      x.lineWidth = ko * 2;
+      x.strokeStyle = ks[1];
+      x.lineWidth = ks[0] * 2;
       x.lineJoin = 'round';
       x.lineCap = 'round';
       x.beginPath();
@@ -14046,8 +14203,8 @@ function svgText(){
   const buildKakuSvg=(isFront)=>{
     if(KAKU_POLYS.length===0 && KAKU_SPOT_POLYS.length===0) return '';
     let g='';
-    if(isFront && ko>0){
-      g+='<g id="HanedaNaka_Knockout" fill="none" stroke="'+S.bgColor+'" stroke-width="'+f2(ko*2)+'" stroke-linejoin="round" stroke-linecap="round">\n';
+    for(const ks of kakuStrokes(S, isFront, ko)){
+      g+='<g id="'+ks[2]+'" fill="none" stroke="'+ks[1]+'" stroke-width="'+f2(ks[0]*2)+'" stroke-linejoin="round" stroke-linecap="round">\n';
       for(const poly of KAKU_POLYS){
         let d='M'+f2(poly[0][0])+','+f2(poly[0][1]);
         for(let i=1;i<poly.length;i++) d+='L'+f2(poly[i][0])+','+f2(poly[i][1]);
@@ -14179,6 +14336,13 @@ function pushAiFillColor(L, hex, useRgb){
   L.push(hexCmyk(hex).join(' ') + ' k');
   if(useRgb) L.push(hexRgb01(hex).join(' ') + ' Xa');
 }
+// 柄（仲羽田）の下に引く線：[太さmm, 色, 名前]。前面のフチ抜き（地色）と、フチ取り（指定色）。両方あるときはフチ抜きを外側へ広げる
+function kakuStrokes(cfg, isFront, ko){
+  const ol = (cfg.kakuOutlineMm > 0) ? cfg.kakuOutlineMm : 0, out = [];
+  if(isFront && ko > 0) out.push([ko + ol, cfg.bgColor, 'HanedaNaka_Knockout']);
+  if(ol > 0) out.push([ol, cfg.kakuOutlineColor || '#046e7e', 'HanedaNaka_Outline']);
+  return out;
+}
 function pushAiStrokeColor(L, hex, useRgb){
   L.push(hexCmyk(hex).join(' ') + ' K');
   if(useRgb) L.push(hexRgb01(hex).join(' ') + ' XA');
@@ -14293,9 +14457,9 @@ function aiText(){
   const writeKakuLayer = (isFront) => {
     if(KAKU_POLYS.length === 0 && KAKU_SPOT_POLYS.length === 0) return;
     L.push('%AI5_BeginLayer','1 1 1 1 0 0 2 79 200 120 Lb','(HanedaNaka_Kakuji) Ln','0 A','0 O');
-    if(isFront && koPt > 0){
-      pushAiStrokeColor(L, S.bgColor, useRgb);
-      L.push('0 i 1 J 1 j '+koPt.toFixed(3)+' w 4 M []0 d');
+    for(const ks of kakuStrokes(S, isFront, koPt / (2 * MM))){
+      pushAiStrokeColor(L, ks[1], useRgb);
+      L.push('0 i 1 J 1 j '+(ks[0] * 2 * MM).toFixed(3)+' w 4 M []0 d');
       for(const poly of KAKU_POLYS){
         L.push(P(poly[0][0],poly[0][1])+' m');
         for(let i=1;i<poly.length;i++) L.push(P(poly[i][0],poly[i][1])+' L');
@@ -14661,8 +14825,8 @@ function saveHighResPng(){
   };
   const drawKakuPng = (isFront) => {
     if(KAKU_POLYS.length === 0 && KAKU_SPOT_POLYS.length === 0) return;
-    if(isFront && ko > 0){
-      x.save(); x.strokeStyle=S.bgColor; x.lineWidth=ko*2; x.lineJoin='round'; x.lineCap='round'; x.beginPath();
+    for(const ks of kakuStrokes(S, isFront, ko)){
+      x.save(); x.strokeStyle=ks[1]; x.lineWidth=ks[0]*2; x.lineJoin='round'; x.lineCap='round'; x.beginPath();
       for(const poly of KAKU_POLYS){x.moveTo(poly[0][0],poly[0][1]);for(let i=1;i<poly.length;i++)x.lineTo(poly[i][0],poly[i][1]);x.closePath();}
       for(const poly of KAKU_SPOT_POLYS){x.moveTo(poly[0][0],poly[0][1]);for(let i=1;i<poly.length;i++)x.lineTo(poly[i][0],poly[i][1]);x.closePath();}
       x.stroke(); x.restore();
@@ -15171,7 +15335,7 @@ renderPresetList();
 
 /* ---- UI wiring ---- */
 const ranges={
-  knockoutMm:v=>v+' mm',
+  knockoutMm:v=>v+' mm', kakuOutlineMm:v=>v+' mm',
   kakuSize:v=>v+' mm', kakuScale:v=>v+'%', kakuDensity:v=>v+'%', kakuWeight:v=>v+'%',
   kakuInnerGap:v=>v+'%', kakuColGap:v=>(v>0?'+':'')+v+'%', kakuRowGap:v=>(v>0?'+':'')+v+'%',
   kakuAngle:v=>v+'°', kakuOffX:v=>(v>0?'+':'')+v+' mm', kakuOffY:v=>(v>0?'+':'')+v+' mm',
@@ -15474,8 +15638,93 @@ function syncUI(){
   $('margin-row').hidden=S.edge!=='inside';
 }
 
+// 使う人が自分の端末から選んだ書体ファイルを読み、札の6文字の輪郭だけを取り出す（ファイルそのものは保存も送信もしない）
+let _opentypeLoading = null;
+function loadOpentypeLib(){
+  if(window.opentype) return Promise.resolve(window.opentype);
+  if(_opentypeLoading) return _opentypeLoading;
+  const tryLoad = src => new Promise((res, rej) => { const el = document.createElement('script'); el.src = src; el.onload = () => window.opentype ? res(window.opentype) : rej(new Error('no opentype')); el.onerror = () => rej(new Error('load')); document.head.appendChild(el); });
+  _opentypeLoading = tryLoad('js/opentype.min.js').catch(() => tryLoad('../js/opentype.min.js')).catch(e => { _opentypeLoading = null; throw e; });
+  return _opentypeLoading;
+}
+// .ttc（書体をまとめたファイル）は、1つ目の書体だけを取り出して1書体のファイルの形に組み直す
+function firstFontOfTtc(buf){
+  const dv = new DataView(buf);
+  if(dv.byteLength < 16 || dv.getUint32(0) !== 0x74746366) return buf;
+  const off = dv.getUint32(12), n = dv.getUint16(off + 4);
+  const recs = [];
+  for(let i = 0; i < n; i++){ const r = off + 12 + i * 16; recs.push({ tag: dv.getUint32(r), sum: dv.getUint32(r + 4), o: dv.getUint32(r + 8), len: dv.getUint32(r + 12) }); }
+  let size = 12 + n * 16; recs.forEach(r => { r.no = size; size += (r.len + 3) & ~3; });
+  const out = new Uint8Array(size), odv = new DataView(out.buffer), src = new Uint8Array(buf);
+  out.set(src.subarray(off, off + 12), 0);
+  recs.forEach((r, i) => { const q = 12 + i * 16; odv.setUint32(q, r.tag); odv.setUint32(q + 4, r.sum); odv.setUint32(q + 8, r.no); odv.setUint32(q + 12, r.len); out.set(src.subarray(r.o, r.o + r.len), r.no); });
+  return out.buffer;
+}
+function fudaGlyphFromOpentype(font, ch){
+  const gl = font.charToGlyph(ch);
+  if(!gl || gl.index === 0) return null;
+  const cmds = gl.getPath(0, 0, 1000).commands;
+  const cs = []; let cur = null, px = 0, py = 0;
+  const end = () => { if(cur && cur.length >= 3) cs.push(cur); cur = null; };
+  cmds.forEach(c => {
+    if(c.type === 'M'){ end(); cur = [[c.x, c.y]]; px = c.x; py = c.y; }
+    else if(c.type === 'L'){ if(cur) cur.push([c.x, c.y]); px = c.x; py = c.y; }
+    else if(c.type === 'Q'){ for(let i = 1; i <= 6; i++){ const t = i / 6, u = 1 - t; if(cur) cur.push([u * u * px + 2 * u * t * c.x1 + t * t * c.x, u * u * py + 2 * u * t * c.y1 + t * t * c.y]); } px = c.x; py = c.y; }
+    else if(c.type === 'C'){ for(let i = 1; i <= 8; i++){ const t = i / 8, u = 1 - t; if(cur) cur.push([u * u * u * px + 3 * u * u * t * c.x1 + 3 * u * t * t * c.x2 + t * t * t * c.x, u * u * u * py + 3 * u * u * t * c.y1 + 3 * u * t * t * c.y2 + t * t * t * c.y]); } px = c.x; py = c.y; }
+    else if(c.type === 'Z'){ end(); }
+  });
+  end();
+  if(!cs.length) return null;
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  cs.forEach(c => c.forEach(p => { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); }));
+  const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+  const inside = (p, poly) => { let r = false; for(let i = 0, j = poly.length - 1; i < poly.length; j = i++){ const a = poly[i], b = poly[j]; if((a[1] > p[1]) !== (b[1] > p[1]) && p[0] < (b[0] - a[0]) * (p[1] - a[1]) / (b[1] - a[1]) + a[0]) r = !r; } return r; };
+  const o = [], inn = [];
+  cs.forEach((c, k) => {
+    let depth = 0; cs.forEach((d, m) => { if(m !== k && inside(c[0], d)) depth++; });
+    const flat = []; let lx = null, ly = null;
+    c.forEach(p => { const x = Math.round(p[0] - cx), y = Math.round(p[1] - cy); if(x !== lx || y !== ly){ flat.push(x, y); lx = x; ly = y; } });
+    if(flat.length >= 6) (depth % 2 ? inn : o).push(flat);
+  });
+  return { w: Math.round(x1 - x0), h: Math.round(y1 - y0), o: o, i: inn };
+}
+function loadFudaFontFile(file){
+  const fail = m => { const e = new Error(m); e.userMsg = m; return e; };
+  if(file.size > 60 * 1024 * 1024) return Promise.reject(fail('書体ファイルが大きすぎます（60MBまで）。'));
+  return Promise.all([loadOpentypeLib().catch(() => { throw fail('書体を読む部品を取り込めませんでした。通信できる所でもう一度試してください。'); }), file.arrayBuffer()]).then(r => {
+    let font;
+    try{ font = r[0].parse(firstFontOfTtc(r[1])); }catch(e){ throw fail('この書体ファイルは読み込めませんでした。.ttf か .otf の書体で試してください。'); }
+    const g = {}, miss = [];
+    Array.from('仲羽田青年会').forEach(ch => { const q = fudaGlyphFromOpentype(font, ch); if(q) g[ch] = q; else miss.push(ch); });
+    if(miss.length) throw fail('この書体には「' + miss.join('・') + '」の字が入っていないので使えません。');
+    let name = '';
+    try{ const nm = font.names.fullName || font.names.fontFamily || {}; name = nm.ja || nm.en || Object.values(nm)[0] || ''; }catch(e){}
+    name = String(name || file.name.replace(/\.[^.]+$/, '')).slice(0, 24);
+    return { k: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), label: name, g: g };
+  });
+}
 let timer=null;
+// 札の文字の書体を、設定（S.fudaFont）に合わせる。元に戻す・保存の呼び出し・共有作品の表示でも、ここを通って切り替わる
+function syncFudaFont(){
+  const oldUrls = applyFudaFont(S.fudaFont || 'orig', S.fudaFontCustom);
+  if(!oldUrls) return;
+  // 古い書体で作った絵の控えを捨てる
+  oldUrls.concat(['__BUILTIN_FUDA_TEAL__', '__BUILTIN_FUDA_WHITE__']).forEach(k => RAW_LOGO_MAP.delete(k));
+  PROC_LOGO_KEY = ''; PROC_LOGO_MAP.clear();
+  LOGO_TRACE_CACHE.clear();
+  _3D_TEX_CACHE = null; _3D_TEX_CACHE_KEY = '';
+  if(S.logoDataUrl) ensureLogoLoaded(S.logoDataUrl);
+  (S.logoSlots || []).forEach(sl => { if(sl && sl.logoDataUrl) ensureLogoLoaded(sl.logoDataUrl, true); });
+}
+// 札ロゴが、もとの絵の浅葱色（#00A3AF）のまま出ることがないようにする。どの入口から置いても、単色でないままなら柄の色に合わせる
+function fixRawTealFuda(sl){
+  if(!sl || sl.logoDataUrl !== '__BUILTIN_FUDA_TEAL__' || sl.logoMono) return;
+  Object.assign(sl, clothColorProps(sl));
+  sl.logoName = sl.logoDataUrl === '__BUILTIN_FUDA_WHITE__' ? 'fuda_logo_white' : 'fuda_logo_teal';
+}
 function update(relayout){
+  syncFudaFont();
+  if(S.showLogo){ fixRawTealFuda(S); (S.logoSlots || []).forEach(fixRawTealFuda); }
   if(S.showLogo) syncActiveSlotFromS();
   persist(); syncUI();
   if(typeof pmRenderA === 'function' && typeof PM_A !== 'undefined' && PM_A) pmRenderA();
@@ -15488,7 +15737,7 @@ function update(relayout){
 }
 
 const NO_LAYOUT_KEYS = new Set([
-  'knockoutMm','crestSize','crestAngle','crestWeight','crestX','crestY',
+  'knockoutMm','kakuOutlineMm','crestSize','crestAngle','crestWeight','crestX','crestY',
   'logoThreshold','logoSoftness','logoDilate','logoContrast','logoOpacity','logoOutlineMm',
   'logoSize','logoGapExpandMm','logoAngle','logoX','logoY','logoPadMarginMm','logoPadCornerMm','logoPadStrokeMm','logo3dDepthMm',
   'logoRepeatGapX','logoRepeatGapY','logoRepeatGridAngle','logoRepeatAngleVar','logoRepeatSizeVar',
@@ -15916,18 +16165,18 @@ if($('quickOpenLogoShelfBtn')){
 function applyBuiltinFudaLogoPreset(variant){
   let effVar = variant || 'default';
   let customHex = null;
-  if(effVar === 'default' || effVar === 'same'){
+  // 「浅葱」の決め打ちはやめ、どのボタンから置いても柄の色（生地と見分けにくいときは白か納戸）で入れる
+  if(effVar === 'default' || effVar === 'same' || effVar === 'teal'){
     const prefHex = clothInk();
     S.logoTextColorMode = 'auto';
     if(prefHex === '#ffffff') effVar = 'white';
-    else if(prefHex === '#00a3af') effVar = 'teal';
     else { effVar = 'custom'; customHex = prefHex; }
   }
   const isWhite = (effVar === 'white');
   const token = isWhite ? '__BUILTIN_FUDA_WHITE__' : '__BUILTIN_FUDA_TEAL__';
   const name = isWhite ? 'fuda_logo_white' : 'fuda_logo_teal';
   const hex = customHex || (isWhite ? '#ffffff' : '#00a3af');
-  const label = customHex ? ('札ロゴ (' + customHex.toUpperCase() + ')') : (isWhite ? '札ロゴ (白抜き #FFFFFF)' : '札ロゴ (ティール #00A3AF)');
+  const label = customHex ? '札ロゴ' : (isWhite ? '札ロゴ（白）' : '札ロゴ');
   S.logoName = name;
   S.logoDataUrl = token;
   S.showLogo = true;
@@ -16012,7 +16261,7 @@ function downloadActiveLogoAsTransparentPng(){
     if(!blob) return;
     const safeNm = (S.logoName || 'nakahaneda_logo').replace(/[\\/:*?"<>|\s]+/g, '_');
     plainDownload(safeNm + '_transparent.png', blob);
-    if(typeof saySave === 'function') saySave(`「${S.logoName || 'ロゴ'}」を背景なしの透過PNGファイルとして保存しました！`);
+    if(typeof saySave === 'function') saySave(`「${currentLogoLabel()}」を背景なしの透過PNGファイルとして保存しました！`);
   }, 'image/png');
 }
 ['dlTransparentLogoPngBtn','eDlTransparentLogoPngBtn'].forEach(id=>{
@@ -17549,7 +17798,7 @@ const FG_PAL=[
   ['藍','#183574'],['紺','#223a70'],['茜','#b7282e'],['墨','#262626']
 ];
 const FUDA_PAL=[
-  ['白抜き（仲羽田と同色）','#ffffff'],['浅葱','#00a3af'],['羽田納戸','#046e7e'],['羽田金','#877028'],
+  ['白抜き（仲羽田と同色）','#ffffff'],['羽田納戸','#046e7e'],['羽田金','#877028'],
   ['山吹','#f8b500'],['金茶','#c89932'],['茜','#b7282e'],['臙脂','#9e3d3f'],
   ['藍','#183574'],['紺','#223a70'],['生成り','#f3ecd8'],['墨','#262626']
 ];
@@ -17564,7 +17813,7 @@ function getCurrentFudaMainColor(){
 }
 function applyFudaMainColor(val){
   let v = String(val || '').trim().toLowerCase();
-  if(v === 'same') v = (S.kakuColor || '#ffffff').toLowerCase();
+  if(v === 'same' || v === 'teal') v = clothInk();
   if(!S.showLogo){
     const isW = (v === 'white' || v === '#ffffff');
     S.logoName = isW ? 'fuda_logo_white' : 'fuda_logo_teal';
@@ -18466,6 +18715,7 @@ function collectInkColors(){
   }
   if(KAKU_POLYS.length > 0 || KAKU_SPOT_POLYS.length > 0){
     if(!arareFront && ko > 0) add(solid, bg, '文字のフチ抜き');
+    if(S.kakuOutlineMm > 0) add(solid, S.kakuOutlineColor || '#046e7e', '柄のフチ取り');
     if(KAKU_POLYS.length > 0) add(solid, S.kakuColor, '仲羽田');
     if(KAKU_SPOT_POLYS.length > 0) add(solid, (S.seinenSpotMode && S.seinenSpotMode !== 'same') ? (S.seinenSpotColor || '#fbbf24') : S.kakuColor, '青年会');
   }
@@ -18800,6 +19050,12 @@ function applyTwoColorCombo(bgHex, fgHex){
   update(false);
 }
 // いま選んでいる札ロゴ・丸紋・画像の呼び名（画面の文言に入れる）
+// 名前から色の呼び名（浅葱・ティール・teal など）を外す。札ロゴは今の柄の色で置くので、色の名前は付けない
+function plainLogoName(n){
+  n = String(n || '');
+  if(/fuda_logo_(teal|white)/i.test(n) || /^札ロゴ\s*[（(](?!登録)/.test(n)) return '札ロゴ';
+  return n.replace(/\s*[（(][^（()）]*(浅葱|ティール|teal|#00a3af)[^（()）]*[)）]/ig, '');
+}
 function currentLogoLabel(){
   if(!S.showLogo) return '札・紋・画像';
   var u = S.logoDataUrl || '', n = String(S.logoName || '');
@@ -18957,6 +19213,18 @@ function easyRenderImpl(){
   if($('eStep5FudaStrokeCol') && document.activeElement !== $('eStep5FudaStrokeCol')){
     $('eStep5FudaStrokeCol').value = eLow(S.logoPadStrokeColor || '#ffffff');
   }
+  var hasKo = S.kakuOutlineMm > 0, koHex = eLow(S.kakuOutlineColor || '#046e7e');
+  if($('eKakuOutlineCol') && document.activeElement !== $('eKakuOutlineCol')) $('eKakuOutlineCol').value = koHex;
+  if($('eKakuOutlineBtns')) $('eKakuOutlineBtns').querySelectorAll('button').forEach(function(b){
+    var v = eLow(colorRef(b.dataset.eko));
+    b.setAttribute('aria-pressed', String(v === 'none' ? !hasKo : (hasKo && v === koHex)));
+  });
+  var hasOl = !!(S.showLogo && S.logoOutlineMm > 0), olHex = eLow(S.logoOutlineColor || '#ffffff');
+  if($('eLogoOutlineCol') && document.activeElement !== $('eLogoOutlineCol')) $('eLogoOutlineCol').value = olHex;
+  if($('eLogoOutlineBtns')) $('eLogoOutlineBtns').querySelectorAll('button').forEach(function(b){
+    var v = eLow(colorRef(b.dataset.elo));
+    b.setAttribute('aria-pressed', String(v === 'none' ? !hasOl : (hasOl && v === olHex)));
+  });
   var hasStrk = !!(S.logoPadMode && S.logoPadMode !== 'none' && (S.logoPadStrokeMm > 0));
   var strkHex = eLow(S.logoPadStrokeColor || '#ffffff');
   [$('eLogoPadStrokeBtns'), $('eStep5StrokeBtns')].forEach(function(box){
@@ -18995,6 +19263,12 @@ function easyRenderImpl(){
   if($('eArareColorBox')) $('eArareColorBox').hidden = !arare;
   if($('eDotCol') && $('eDotCol').parentElement) $('eDotCol').parentElement.hidden = !arare;
   if($('eArareFrameBox')) $('eArareFrameBox').hidden = !arare;
+  if($('eArareFrameCard')) $('eArareFrameCard').hidden = !arare;
+  var edgeColOn = !!S.ararePadMode && S.ararePadMode !== 'none' || (!!S.arareOuterMode && S.arareOuterMode !== 'none');
+  if($('eArareEdgeColSlot')){ $('eArareEdgeColSlot').hidden = !edgeColOn; $('eArareEdgeColSlot').style.display = edgeColOn ? 'flex' : 'none'; }
+  if($('eArareEdgeColLbl')) $('eArareEdgeColLbl').hidden = !edgeColOn;
+  var tuneT = document.querySelector('#eTuneStep > .e-h .u-t') || document.querySelector('#eTuneStep > .e-h span');
+  if(tuneT){ var tt = mode === 'arare' ? 'あられの数・大きさ・すき間' : (mode === 'both' ? '柄とあられの角度・大きさ・すき間' : '柄の角度・大きさ・線の太さ'); if(tuneT.textContent !== tt) tuneT.textContent = tt; }
   if($('eArarePadControls')) $('eArarePadControls').hidden = !hasArarePad;
   if($('eArareOuterControls')) $('eArareOuterControls').hidden = !hasArareOuter;
   if($('eArarePadMode')){
@@ -19042,7 +19316,7 @@ function easyRenderImpl(){
   document.querySelectorAll('.c-ref').forEach(function(box){
     var hit = false;
     box.querySelectorAll('button').forEach(function(b){
-      var ref = b.dataset.ebgc || b.dataset.efgc || b.dataset.edot || b.dataset.eapc || b.dataset.eapsc || b.dataset.efcol || b.dataset.eftxt || b.dataset.epc || b.dataset.epsc || '';
+      var ref = b.dataset.ebgc || b.dataset.efgc || b.dataset.edot || b.dataset.eapc || b.dataset.eapsc || b.dataset.efcol || b.dataset.eftxt || b.dataset.epc || b.dataset.epsc || b.dataset.elo || b.dataset.eko || '';
       b.hidden = (ref === '@dot' && !arare) || (/^@logo/.test(ref) && !S.showLogo) || (/^@logo\d/.test(ref) && (!logoColors()[+ref.slice(5) - 1] || eLow(colorRef(ref)) === '#ffffff')) || (ref === '@fg' && (!kaku || eLow(S.kakuColor || '#ffffff') === '#ffffff')) || (ref === 'orig' && (isBuiltinFudaSlot(S) || isStockLogoUrl(S.logoDataUrl)));
       if(!b.hidden && (ref.charAt(0) === '@' || ref === 'bg')){ /* 押すとどの色になるかを丸で見せる */
         var dt = b.querySelector('i') || b.insertBefore(document.createElement('i'), b.firstChild);
@@ -19052,6 +19326,20 @@ function easyRenderImpl(){
       if(b.getAttribute('aria-pressed') === 'true'){ if(hit) b.setAttribute('aria-pressed', 'false'); hit = true; }
     });
   });
+  if($('eKakuOutlineBtns')){
+    var kBody = eLow(S.kakuColor || '#ffffff');
+    $('eKakuOutlineBtns').querySelectorAll('button').forEach(function(b){
+      if(b.dataset.eko !== 'none' && !b.hidden && eLow(colorRef(b.dataset.eko)) === kBody && b.getAttribute('aria-pressed') !== 'true') b.hidden = true;
+    });
+  }
+  if(typeof window.__cPickSync === 'function') window.__cPickSync();
+  // フチ取りの色が本体と同じだと塗りつぶれて形が消えるので、その色のボタンは出さない
+  if($('eLogoOutlineBtns') && S.showLogo){
+    var bodyHex = eLow(logoColors()[0] || '');
+    $('eLogoOutlineBtns').querySelectorAll('button').forEach(function(b){
+      if(b.dataset.elo !== 'none' && !b.hidden && eLow(colorRef(b.dataset.elo)) === bodyHex && b.getAttribute('aria-pressed') !== 'true') b.hidden = true;
+    });
+  }
   var ranges = {
     kakuAngle: function(v){ return (v > 0 ? '+' : '') + v + '°'; },
     kakuScale: function(v){ return v + '%'; },
@@ -19076,6 +19364,8 @@ function easyRenderImpl(){
     logoRepeatGapY: function(v){ return v + 'mm'; },
     logoPadMarginMm: function(v){ return v + 'mm'; },
     logoPadStrokeMm: function(v){ return v + 'mm'; },
+    logoOutlineMm: function(v){ return v + 'mm'; },
+    kakuOutlineMm: function(v){ return v + 'mm'; },
     logo3dDepthMm: function(v){ return v + 'mm'; }
   };
   var isLogoScattered = !!(S.showLogo && S.logoRepeatMode && S.logoRepeatMode !== 'none');
@@ -19097,6 +19387,8 @@ function easyRenderImpl(){
     logoRepeatGapY: isLogoScattered,
     logoPadMarginMm: hasPad,
     logoPadStrokeMm: hasPad,
+    logoOutlineMm: !!(S.showLogo && S.logoOutlineMm > 0),
+    kakuOutlineMm: (mode !== 'arare') && S.kakuOutlineMm > 0,
     logo3dDepthMm: !!(S.showLogo && S.logo3dMode && S.logo3dMode !== 'none')
   };
   document.querySelectorAll('#easyPanel .e-range').forEach(function(r){
@@ -19268,6 +19560,40 @@ function easyRenderImpl(){
   }
   if($('eLogoAnglePresets')){
     $('eLogoAnglePresets').hidden = !S.showLogo;
+  if($('eFudaFontBox')){
+    // 置いてある札ロゴがあるときだけ出す（今選んでいるもの、または並べたものの中に札ロゴがある）
+    var anyFuda = !!S.showLogo && (isBuiltinFudaSlot(S) || (S.logoSlots || []).some(function(sl){ return sl && isBuiltinFudaSlot(sl) && !/^fudatowel_/.test(sl.logoName || ''); }));
+    $('eFudaFontBox').hidden = !anyFuda;
+    var fb = $('eFudaFontBtns');
+    if($('eFudaFontFileBtn') && !$('eFudaFontFileBtn').dataset.bound){
+      $('eFudaFontFileBtn').dataset.bound = '1';
+      $('eFudaFontFileBtn').addEventListener('click', function(){ $('eFudaFontFileInput').click(); });
+      $('eFudaFontFileInput').addEventListener('change', function(ev){
+        var f = ev.target.files && ev.target.files[0]; ev.target.value = '';
+        if(!f) return;
+        var msg = $('eFudaFontFileMsg'); msg.textContent = '書体を読み込んでいます…';
+        loadFudaFontFile(f).then(function(c){
+          S.fudaFontCustom = c; S.fudaFont = 'custom'; update(false);
+          msg.textContent = '「' + c.label + '」を札の文字に使っています。書体ファイルはどこにも送っていません。使ってよい範囲は、その書体の利用条件で確かめてください。';
+        }).catch(function(e){
+          msg.textContent = (e && e.userMsg) || 'この書体ファイルは読み込めませんでした。.ttf か .otf の書体で試してください。';
+        });
+      });
+    }
+    var fkey = (S.fudaFontCustom && S.fudaFontCustom.k) || '-';
+    if(fb && fb.dataset.fkey !== fkey){
+      fb.dataset.fkey = fkey; fb.textContent = '';
+      var flist = fudaFontList();
+      if(S.fudaFontCustom && S.fudaFontCustom.g) flist.push({ id: 'custom', label: S.fudaFontCustom.label || '読み込んだ書体' });
+      flist.forEach(function(f){
+        var b = document.createElement('button'); b.type = 'button'; b.dataset.eff = f.id; b.textContent = f.id === 'custom' ? ('読み込んだ書体：' + f.label) : f.label;
+        if(f.id === 'custom'){ b.style.gridColumn = '1 / -1'; b.style.whiteSpace = 'normal'; b.style.overflowWrap = 'anywhere'; }
+        b.addEventListener('click', function(){ S.fudaFont = f.id; update(false); });
+        fb.appendChild(b);
+      });
+    }
+    if(fb) fb.querySelectorAll('button').forEach(function(b){ b.setAttribute('aria-pressed', String((S.fudaFont || 'orig') === b.dataset.eff)); });
+  }
     $('eLogoAnglePresets').querySelectorAll('button').forEach(function(b){
       var hasLAng = b.dataset.lang !== undefined;
       b.setAttribute('aria-pressed', String(hasLAng && Math.abs(parseFloat(b.dataset.lang) - (S.logoAngle || 0)) < 0.5));
@@ -19278,7 +19604,7 @@ function easyRenderImpl(){
     var rawCurNm = S.logoName || '';
     var matchedShelf = Array.isArray(LOGO_SHELF) ? LOGO_SHELF.find(function(x){ return x && x.slot && x.slot.logoDataUrl && x.slot.logoDataUrl === S.logoDataUrl && (x.name === rawCurNm || x.slot.logoName === rawCurNm || x.slot.logoDataUrl.startsWith('__BUILTIN_')); }) : null;
     var dispNm = matchedShelf ? matchedShelf.name : (rawCurNm === 'fuda_logo_teal' ? '札ロゴ' : (rawCurNm === 'fuda_logo_white' ? '札ロゴ' : (rawCurNm || 'ロゴ')));
-    $('eActiveLogoNameBadge').textContent = '選択中: ' + dispNm.replace(/^[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\uFE0F]+\s*/u, '');
+    $('eActiveLogoNameBadge').textContent = '選択中: ' + currentLogoLabel();
   }
   if($('eLogoPadControls')) $('eLogoPadControls').hidden = !hasPad;
   var isCurBuiltinFuda = !!(S.showLogo && isBuiltinFudaSlot(S));
@@ -19505,7 +19831,7 @@ function easyRenderImpl(){
   [$('eFudaColChips'), $('eStep5LogoColChips')].forEach(function(box){
     if(!box) return;
     box.querySelectorAll('button').forEach(function(b){ b.addEventListener('click', function(){
-      applyFudaMainColor(colorRef(b.dataset.efcol || 'teal'));
+      applyFudaMainColor(colorRef(b.dataset.efcol || 'same'));
     }); });
   });
   if($('eFudaTextCol')){
@@ -19561,6 +19887,29 @@ function easyRenderImpl(){
       update(false);
     });
   }
+  function setKakuOutline(mm, col){
+    if(col) S.kakuOutlineColor = col;
+    S.kakuOutlineMm = mm;
+    update(false);
+  }
+  if($('eKakuOutlineBtns')) $('eKakuOutlineBtns').querySelectorAll('button').forEach(function(b){ b.addEventListener('click', function(){
+    var v = colorRef(b.dataset.eko);
+    if(v === 'none') setKakuOutline(0); else setKakuOutline(S.kakuOutlineMm > 0 ? S.kakuOutlineMm : 1.5, v);
+  }); });
+  if($('eKakuOutlineCol')) $('eKakuOutlineCol').addEventListener('input', function(e){ setKakuOutline(S.kakuOutlineMm > 0 ? S.kakuOutlineMm : 1.5, e.target.value); });
+  function setLogoOutline(mm, col){
+    if(col) S.logoOutlineColor = col;
+    S.logoOutlineMm = mm;
+    if(mm > 0) S.showLogo = true;
+    PROC_LOGO_KEY = ''; PROC_LOGO_MAP.clear();
+    syncActiveSlotFromS();
+    update(false);
+  }
+  if($('eLogoOutlineBtns')) $('eLogoOutlineBtns').querySelectorAll('button').forEach(function(b){ b.addEventListener('click', function(){
+    var v = colorRef(b.dataset.elo);
+    if(v === 'none') setLogoOutline(0); else setLogoOutline(S.logoOutlineMm > 0 ? S.logoOutlineMm : 2.5, v);
+  }); });
+  if($('eLogoOutlineCol')) $('eLogoOutlineCol').addEventListener('input', function(e){ setLogoOutline(S.logoOutlineMm > 0 ? S.logoOutlineMm : 2.5, e.target.value); });
   [$('eLogoPadStrokeBtns'), $('eStep5StrokeBtns')].forEach(function(box){
     if(!box) return;
     box.querySelectorAll('button').forEach(function(b){ b.addEventListener('click', function(){
@@ -19882,7 +20231,7 @@ function easyRenderImpl(){
         if(!S.showLogo) applyBuiltinFudaLogoPreset('default');
         S.logoPadMode = 'none';
       }else if(v === 'teal_opaque'){
-        if(hasNonFudaLogo){ S.logoMono = true; S.logoColor = '#00a3af'; }
+        if(hasNonFudaLogo){ S.logoMono = true; S.logoColor = clothInk(); }
         else applyBuiltinFudaLogoPreset('teal');
         if(!S.logoPadMode || S.logoPadMode === 'none') S.logoPadMode = 'silhouette';
       }else if(v === 'white_opaque'){
@@ -19890,7 +20239,7 @@ function easyRenderImpl(){
         else applyBuiltinFudaLogoPreset('white');
         if(!S.logoPadMode || S.logoPadMode === 'none') S.logoPadMode = 'silhouette';
       }else if(v === 'teal_trans'){
-        if(hasNonFudaLogo){ S.logoMono = true; S.logoColor = '#00a3af'; }
+        if(hasNonFudaLogo){ S.logoMono = true; S.logoColor = clothInk(); }
         else applyBuiltinFudaLogoPreset('teal');
         S.logoPadMode = 'none';
       }else if(v === 'white_trans'){
@@ -20286,6 +20635,89 @@ function easyRenderImpl(){
     var padCard = rowCard('ePadCard', '札・紋・画像の色', [$('eLogoPadBox')]);
     var padNote = document.createElement('p'); padNote.id = 'eColorFudaNote'; padNote.className = 'e-note'; padNote.style.margin = '0';
     padNote.textContent = '札ロゴ・丸紋・画像のどれかを選ぶと、ここで色を変えられます。'; padCard.appendChild(padNote);
+    // あられの縁・枠は専用の行にし、縁の色も同じ場所で変えられるようにする（太さと色が別のタブに分かれていた）
+    // 「ほかの色」を押すと、その場にスライダーで細かく色を選ぶ欄を開く（OSの色の窓ではなく、色あい・あざやかさ・明るさで決める。マルさん希望）
+    (function(){
+      var open = null;
+      function hex2hsv(h){ var r = parseInt(h.slice(1,3),16)/255, g = parseInt(h.slice(3,5),16)/255, b = parseInt(h.slice(5,7),16)/255, mx = Math.max(r,g,b), mn = Math.min(r,g,b), d = mx - mn, H = 0;
+        if(d){ if(mx === r) H = ((g - b) / d) % 6; else if(mx === g) H = (b - r) / d + 2; else H = (r - g) / d + 4; H *= 60; if(H < 0) H += 360; }
+        return [Math.round(H), Math.round(mx ? d / mx * 100 : 0), Math.round(mx * 100)]; }
+      function hsv2hex(H, S_, V){ var s = S_ / 100, v = V / 100, c = v * s, x = c * (1 - Math.abs((H / 60) % 2 - 1)), m = v - c, r = 0, g = 0, b = 0;
+        if(H < 60){ r = c; g = x; } else if(H < 120){ r = x; g = c; } else if(H < 180){ g = c; b = x; } else if(H < 240){ g = x; b = c; } else if(H < 300){ r = x; b = c; } else { r = c; b = x; }
+        return '#' + [r, g, b].map(function(n){ return ('0' + Math.round((n + m) * 255).toString(16)).slice(-2); }).join(''); }
+      function close(){ if(open){ open.panel.remove(); open.label.setAttribute('aria-expanded', 'false'); open = null; } }
+      function paint(){
+        if(!open) return;
+        var h = +open.h.value, s = +open.s.value, v = +open.v.value, hex = open.exact || hsv2hex(h, s, v);
+        open.prev.style.background = hex;
+        if(document.activeElement !== open.hex) open.hex.value = hex;
+        open.h.style.background = 'linear-gradient(90deg,#ff0000,#ffff00,#00ff00,#00ffff,#0000ff,#ff00ff,#ff0000)';
+        open.s.style.background = 'linear-gradient(90deg,' + hsv2hex(h, 0, v) + ',' + hsv2hex(h, 100, v) + ')';
+        open.v.style.background = 'linear-gradient(90deg,#000000,' + hsv2hex(h, s, 100) + ')';
+      }
+      function load(hex){ open.exact = hex; var a = hex2hsv(hex); if(a[1] > 0 && a[2] > 0) open.h.value = a[0]; open.s.value = a[1]; open.v.value = a[2]; paint(); }
+      function send(done){
+        var hex = open.exact || hsv2hex(+open.h.value, +open.s.value, +open.v.value), pk = open.pk;
+        open.last = hex; pk.value = hex;
+        pk.dispatchEvent(new Event('input', { bubbles: true }));
+        if(done) pk.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+      function row(name, max){
+        var r = document.createElement('label'); r.className = 'c-pick-row';
+        var t = document.createElement('span'); t.textContent = name;
+        var i = document.createElement('input'); i.type = 'range'; i.min = 0; i.max = max; i.step = 1; i.setAttribute('aria-label', name);
+        i.addEventListener('input', function(){ open.exact = ''; paint(); send(false); });
+        i.addEventListener('change', function(){ send(true); });
+        r.appendChild(t); r.appendChild(i); return [r, i];
+      }
+      function show(box, label, pk){
+        if(open && open.pk === pk){ close(); return; }
+        close();
+        var panel = document.createElement('div'); panel.className = 'c-pick';
+        var top = document.createElement('div'); top.className = 'c-pick-top';
+        var prev = document.createElement('span'); prev.className = 'c-pick-prev';
+        var hex = document.createElement('input'); hex.type = 'text'; hex.className = 'c-pick-hex'; hex.maxLength = 7; hex.spellcheck = false; hex.setAttribute('aria-label', '色の番号（#と6けた）');
+        var cl = document.createElement('button'); cl.type = 'button'; cl.className = 'c-pick-close'; cl.textContent = '閉じる';
+        top.appendChild(prev); top.appendChild(hex); top.appendChild(cl); panel.appendChild(top);
+        var h = row('色あい', 359), s = row('あざやかさ', 100), v = row('明るさ', 100);
+        panel.appendChild(h[0]); panel.appendChild(s[0]); panel.appendChild(v[0]);
+        open = { panel: panel, pk: pk, label: label, prev: prev, hex: hex, h: h[1], s: s[1], v: v[1], last: '' };
+        h[1].value = 190;
+        load(/^#[0-9a-f]{6}$/i.test(pk.value) ? pk.value : '#046e7e');
+        hex.addEventListener('input', function(){ var t = hex.value.trim(); if(t[0] !== '#') t = '#' + t; if(/^#[0-9a-f]{6}$/i.test(t)){ load(t.toLowerCase()); send(true); } });
+        cl.addEventListener('click', close);
+        box.parentNode.insertBefore(panel, box.nextSibling);
+        label.setAttribute('aria-expanded', 'true');
+      }
+      // ほかの操作（「白」「同じ」のボタンなど）で色が変わったら、開いている欄のスライダーも合わせる
+      window.__cPickSync = function(){
+        if(!open) return;
+        if(!open.panel.isConnected){ open = null; return; }
+        var cur = (open.pk.value || '').toLowerCase();
+        if(cur && cur !== open.last && !open.panel.contains(document.activeElement)){ open.last = cur; load(cur); }
+      };
+      [].concat([].slice.call(document.querySelectorAll('#easyPanel .c-ref')), [].slice.call(padCard.querySelectorAll('.c-ref'))).forEach(function(box){
+        var head = box.previousElementSibling, pk = head && head.querySelector('input[type="color"]');
+        var label = pk && pk.closest('label');
+        if(!pk || !label || label._cPick) return;
+        label._cPick = true; label.setAttribute('role', 'button'); label.setAttribute('aria-expanded', 'false'); label.tabIndex = 0;
+        pk.tabIndex = -1;
+        label.addEventListener('click', function(e){ e.preventDefault(); show(box, label, pk); });
+        label.addEventListener('keydown', function(e){ if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); show(box, label, pk); } });
+      });
+    })();
+    var arFrameCard = rowCard('eArareFrameCard', 'あられ柄のまわりを囲む枠', [$('eArareFrameBox')]);
+    (function(){
+      // 粒のフチ取り（有無・太さ・色）は「あられの色」の欄に置く。色を選ぶ場所でそのまま付けられるように（マルさん希望）
+      var q = function(id){ return arFrameCard.querySelector('#' + id); };
+      var slot = q('eArareEdgeColSlot'), det = $('eArareAdvColorDetails');
+      if(!slot || !det) return;
+      var body = det.querySelector('.adv-body');
+      while(body && body.firstElementChild){ var el = body.firstElementChild; el.style.borderTop = '0'; el.style.paddingTop = '0'; slot.appendChild(el); }
+      var wrap = document.createElement('div'); wrap.id = 'eArareEdgeInColor'; wrap.style.cssText = 'display:flex;flex-direction:column;gap:8px;padding-top:10px;border-top:1px solid #e2e8f0';
+      ['eArareEdgeLbl', 'eArarePadMode', 'eArarePadControls', 'eArareEdgeColLbl', 'eArareEdgeColSlot'].forEach(function(id){ var n = q(id); if(n) wrap.appendChild(n); });
+      det.parentNode.replaceChild(wrap, det);
+    })();
     var dupCard = rowCard('eDupCard', '札・紋・画像を増やす・並べる', [$('eLogoDupAndPlaceBox')]);
     var shelfCard = rowCard('eShelfCard', '札ロゴ・半纏・大漁旗の一覧、画像の登録', [$('eLogoShelfBox')]);
     var gapCard = rowCard('eGapCard', '細い所のチェック（2mm）', [$('eLogoGapTuneBox')]);
@@ -20296,7 +20728,7 @@ function easyRenderImpl(){
 
     // タブ割り当て属性を付与し、クリーンな順序に並べ替え
     var orderedItems = [
-      [s2, 'fabric'], [s1, 'fabric'], [sTune, 'fabric'], [advFab, 'fabric'],
+      [s2, 'fabric'], [s1, 'fabric'], [sTune, 'fabric'], [arFrameCard, 'fabric'], [advFab, 'fabric'],
       [s3, 'color'], [padCard, 'color'], [$('uAdv_color'), 'color'],
       [s5, 'logo'], [gapCard, 'logo'], [shelfCard, 'logo'], [dupCard, 'logo'], [advLogo, 'logo'],
       [viewCard, 'dabo'], [s6, 'dabo'], [dabo3dCard, 'dabo'], [advDabo, 'dabo'],
@@ -20415,7 +20847,12 @@ function easyRenderImpl(){
     var FIND = [
       ['fabric', '布の大きさを変える', 'eStep2', '寸法 サイズ 手ぬぐい フェイスタオル マフラー バスタオル 縦 横 長さ おおきさ すんぽう ぬの たて よこ'],
       ['fabric', '柄を選ぶ', 'eStep1', 'ベース 仲羽田 青年会 あられ 模様 文様 がら えらぶ もよう はねだ'],
-      ['fabric', '柄の角度・大きさ・線の太さ', 'eTuneStep', '斜め 回転 向き 細い 太い 拡大 縮小 すき間 間隔 かくど ふとさ ほそい むき せん'],
+      ['fabric', '柄の角度・大きさ・線の太さ（あられの数・大きさ）', 'eTuneStep', '斜め 回転 向き 細い 太い 拡大 縮小 すき間 間隔 粒 あられ 数 かくど ふとさ ほそい むき せん つぶ'],
+      ['fabric', 'あられの粒のフチ取り（太さ・色）', 'eArareEdgeInColor', '縁 フチ ふち へり 縁どり フチ取り 周り枠 うしろ抜き 抜き 粒 太さ 色 あられ ふちどり'],
+      ['fabric', 'あられ柄のまわりを囲む枠', 'eArareFrameCard', '外周枠 外枠 枠 一重 二重 角丸 隅切り わく'],
+      ['color', '柄（仲羽田）のフチ取り', 'eKakuOutlineBox', '縁 フチ ふち 袋文字 縁どり フチ取り 柄 仲羽田 太さ ふちどり'],
+      ['logo', '札の文字（仲羽田・青年会）の書体', 'eFudaFontBox', 'フォント 書体 文字 字体 ゴシック 明朝 筆 ふぉんと しょたい 札の文字 江戸文字 ひげ文字 髭文字 勘亭流 寄席文字 えどもじ 書体ファイル'],
+      ['color', '札・紋・画像のフチ取り', 'eLogoOutlineBox', '縁 フチ ふち 袋文字 縁どり フチ取り 外フチ 太さ ふちどり'],
       ['fabric', '寸法を mm で自由に決める', 'sec-size', 'サイズ ミリ 自由'],
       ['fabric', 'タオルの枠・会名の入る枠', 'sec-towel', '今治 祭りタオル マフラー 座布団 外周枠 名入れ わく'],
       ['fabric', '仲羽田の細かい調整', 'sec-haneda', '角字 密度 抜け幅 位置 ずらし'],
@@ -20457,7 +20894,7 @@ function easyRenderImpl(){
       switchUnifiedTab(f[0], true);
       if(f[4]) f[4]();
       var tgt = $(f[2]);
-      if(tgt && tgt.offsetParent === null && tgt.hidden){
+      if(tgt && tgt.offsetParent === null && (tgt.hidden || tgt.closest('.e-subbox[hidden],.e-step[hidden]'))){
         /* いまのデザインでは使わない設定：先に選ぶ場所へ案内する */
         if(f[0] === 'fabric'){ tgt = $('eStep1'); uToast('この設定は、あられの入った柄を選ぶと使えます'); }
         else { if(f[0] === 'color') switchUnifiedTab('logo', true); tgt = $('eStep5'); uToast('この設定は、札ロゴ・丸紋・画像のどれかを選ぶと使えます'); }
@@ -20485,6 +20922,7 @@ function easyRenderImpl(){
       eStep2: function(){ var n = pressed('eSize'), wh = (S.W / 10) + '×' + (S.H / 10) + 'cm'; return n ? n + ' ' + wh : wh; },
       eStep1: function(){ return pressed('ePat'); },
       eStep3: function(){ var c = [S.bgColor]; if(S.mode !== 'arare') c.push(S.kakuColor); if(S.mode === 'arare' || S.mode === 'both') c.push(S.dotColor); return c; },
+      eArareFrameCard: function(){ return pressed('eArareOuterMode'); },
       eStep5: function(){ return S.showLogo ? currentLogoLabel() : '入れない'; },
       ePadCard: function(){ return $('eLogoPadBox').hidden ? '' : logoColors(); },
       eGapCard: function(){ var m = $('eLogoGapAttnMsg'); return m && !m.hidden ? '直した方がよい' : '問題なし'; },

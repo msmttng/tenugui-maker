@@ -10,6 +10,7 @@ app_template.html の /*__LIB__*/ に arare_shapes.json の粒形状を、
 使い方:  python build_app.py
 文字コード: すべて UTF-8 で読み書きする
 """
+import datetime
 import json
 import re
 from pathlib import Path
@@ -52,11 +53,20 @@ if base_svg_path.exists():
     base_d = re.sub(r"\s+", " ", bm.group(1)).strip() if bm else ""
     fuda_js += "const FUDA_BASE_PATH_D=" + json.dumps(base_d) + ";"
 
+# 札ロゴの中の文字を差し替える書体データ（fuda_fonts_build.py で作る。6文字ぶんの輪郭だけ）
+fonts_path = here / "fuda_fonts.json"
+if fonts_path.exists():
+    fuda_js += "const FUDA_FONT_DATA=" + fonts_path.read_text(encoding="utf-8").strip() + ";"
+else:
+    fuda_js += "const FUDA_FONT_DATA=null;"
+
 body = (
     tpl.replace("/*__LIB__*/", lib_js)
     .replace("/*__EMBLEM__*/", emblem_js)
     .replace("/*__HANTEN_LOGO__*/", hanten_js)
     .replace("/*__FUDA_LOGO__*/", fuda_js)
+    # 画面の版表示の横に出す、組み立てた日時（日本時間）。古い控えを見ていないかを確かめるため
+    .replace("/*__BUILD_STAMP__*/", (datetime.datetime.utcnow() + datetime.timedelta(hours=9)).strftime("%m/%d %H:%M"))
 )
 
 (here / "arare_app_artifact.html").write_text(body, encoding="utf-8")
