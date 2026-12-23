@@ -173,6 +173,9 @@ def main():
     data = {"layout": measure_layout(), "fonts": []}
     for fid, label, fn, credit in FONTS:
         data["fonts"].append({"id": fid, "label": label, "credit": credit, "g": glyphs_of(FONT_DIR / fn)})
+    # 角字風は書体ファイルを使わず、fuda_kakuji.py のます目から作る
+    import fuda_kakuji
+    data["fonts"].append({"id": "kakuji", "label": "角字風", "credit": "original", "g": fuda_kakuji.glyphs()})
     out = here / "fuda_fonts.json"
     out.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print("wrote", out.name, out.stat().st_size, "bytes")
