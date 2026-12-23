@@ -784,7 +784,7 @@ html.ui-easy .u-main-tabs button[aria-selected="true"]{background:transparent !i
               <!-- ③ あられ周り枠線の色（1粒枠・外周枠） -->
               <div style="display:flex;flex-direction:column;gap:4px;padding-top:5px;border-top:1px dashed #cbd5e1">
                 <div style="display:flex;align-items:center;justify-content:space-between;gap:6px">
-                  <span style="font-size:12px;font-weight:700;color:#334155">縁・枠の線の色</span>
+                  <span style="font-size:12px;font-weight:700;color:#334155">フチ・枠の線の色</span>
                   <label style="display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;color:#475569;cursor:pointer">ほかの色 <input type="color" id="eArarePadStrokeCol" value="#877028" title="あられ周り枠線・外周枠の色を自由に選ぶ" style="width:28px;height:22px;border:1px solid #cbd5e1;border-radius:4px;padding:0;background:none;cursor:pointer"></label>
                 </div>
                 <div class="e-chips small c-ref" id="eArarePadStrokeBtns"><button type="button" data-eapsc="none">枠線なし</button><button type="button" data-eapsc="#ffffff">白</button><button type="button" data-eapsc="@bg">生地と同じ</button><button type="button" data-eapsc="@logo"><em class="lg-nm">札・紋・画像</em>と同じ</button></div>
@@ -929,18 +929,18 @@ html.ui-easy .u-main-tabs button[aria-selected="true"]{background:transparent !i
           <div class="e-range" data-for="knockoutMm"><span>柄まわりの抜き</span><input type="range" min="0" max="15" step="0.5"><b></b></div>
         </div>
         <div class="e-subbox" id="eArareFrameBox" hidden>
-          <div class="e-sublbl"><span>粒ひとつずつの縁</span></div>
+          <div class="e-sublbl" id="eArareEdgeLbl"><span>粒のフチ取り</span></div>
           <div class="e-chips" id="eArarePadMode">
-            <button type="button" data-eap="none">縁なし<small>そのまま</small></button>
+            <button type="button" data-eap="none">フチなし<small>そのまま</small></button>
             <button type="button" data-eap="pad">うしろ抜き<small>粒のまわりの柄を消す</small></button>
-            <button type="button" data-eap="frame">縁どり<small>粒を線で囲む</small></button>
-            <button type="button" data-eap="padFrame">うしろ抜き＋縁どり<small>両方</small></button>
+            <button type="button" data-eap="frame">フチ取り<small>粒を線で囲む</small></button>
+            <button type="button" data-eap="padFrame">うしろ抜き＋フチ<small>両方</small></button>
           </div>
           <div id="eArarePadControls" style="display:flex;flex-direction:column;gap:5px" hidden>
             <div class="e-range" data-for="ararePadMarginMm"><span>抜きの幅</span><input type="range" min="0" max="10" step="0.2"><b></b></div>
-            <div class="e-range" data-for="ararePadStrokeMm"><span>縁の太さ</span><input type="range" min="0" max="6" step="0.2"><b></b></div>
+            <div class="e-range" data-for="ararePadStrokeMm"><span>フチの太さ</span><input type="range" min="0" max="6" step="0.2"><b></b></div>
           </div>
-          <div class="e-sublbl" style="margin-top:8px;padding-top:10px;border-top:1px solid #e2e8f0"><span>生地のまわりを囲む枠</span></div>
+          <p class="e-note" style="margin:0">枠の色は、「生地の色・柄の色」の中の「あられの色」で変えます。</p>
           <div class="e-chips" id="eArareOuterMode">
             <button type="button" data-eao="none">枠なし</button>
             <button type="button" data-eao="single">一重枠</button>
@@ -953,7 +953,7 @@ html.ui-easy .u-main-tabs button[aria-selected="true"]{background:transparent !i
             <div class="e-range" data-for="arareOuterWidthMm"><span>枠の太さ</span><input type="range" min="1" max="20" step="0.5"><b></b></div>
             <div class="e-range" data-for="arareOuterPadMm"><span>枠まわりの抜き</span><input type="range" min="0" max="20" step="0.5"><b></b></div>
           </div>
-          <div class="e-sublbl" id="eArareEdgeColLbl" style="margin-top:8px;padding-top:10px;border-top:1px solid #e2e8f0"><span>縁・枠の色</span></div>
+          <div class="e-sublbl" id="eArareEdgeColLbl"><span>フチ・枠の色</span></div>
           <div id="eArareEdgeColSlot" style="display:flex;flex-direction:column;gap:8px"></div>
         </div>
       </div>
@@ -1120,6 +1120,11 @@ html.ui-easy .u-main-tabs button[aria-selected="true"]{background:transparent !i
                 <div class="e-chips small c-ref" id="eStep5StrokeBtns"><button type="button" data-epsc="none">枠なし</button><button type="button" data-epsc="#ffffff">白</button><button type="button" data-epsc="@bg">生地と同じ</button><button type="button" data-epsc="@logo"><em class="lg-nm">札・紋・画像</em>と同じ</button><button type="button" data-epsc="@dot">あられと同じ</button></div>
                 <div class="e-range" data-for="logoPadStrokeMm"><span>枠線の太さ</span><input type="range" min="0" max="8" step="0.5"><b></b></div>
               </div>
+            </div>
+            <div id="eLogoOutlineBox" style="display:flex;flex-direction:column;gap:6px;padding-top:8px;border-top:1px solid #e2e8f0">
+              <div class="c-row"><span><em class="lg-nm">札・紋・画像</em>のフチ取り</span><label>ほかの色 <input type="color" id="eLogoOutlineCol" value="#ffffff" aria-label="フチ取りの色"></label></div>
+              <div class="e-chips small c-ref" id="eLogoOutlineBtns"><button type="button" data-elo="none">フチなし</button><button type="button" data-elo="#ffffff">白</button><button type="button" data-elo="@bg">生地と同じ</button><button type="button" data-elo="@fg">柄と同じ</button></div>
+              <div class="e-range" data-for="logoOutlineMm"><span>フチの太さ</span><input type="range" min="0" max="12" step="0.5"><b></b></div>
             </div>
             <details class="adv-details" id="eStep5AdvPadDetails">
               <summary>揺れ線・側面斜線の色切替（詳細）</summary>
@@ -18994,6 +18999,12 @@ function easyRenderImpl(){
   if($('eStep5FudaStrokeCol') && document.activeElement !== $('eStep5FudaStrokeCol')){
     $('eStep5FudaStrokeCol').value = eLow(S.logoPadStrokeColor || '#ffffff');
   }
+  var hasOl = !!(S.showLogo && S.logoOutlineMm > 0), olHex = eLow(S.logoOutlineColor || '#ffffff');
+  if($('eLogoOutlineCol') && document.activeElement !== $('eLogoOutlineCol')) $('eLogoOutlineCol').value = olHex;
+  if($('eLogoOutlineBtns')) $('eLogoOutlineBtns').querySelectorAll('button').forEach(function(b){
+    var v = eLow(colorRef(b.dataset.elo));
+    b.setAttribute('aria-pressed', String(v === 'none' ? !hasOl : (hasOl && v === olHex)));
+  });
   var hasStrk = !!(S.logoPadMode && S.logoPadMode !== 'none' && (S.logoPadStrokeMm > 0));
   var strkHex = eLow(S.logoPadStrokeColor || '#ffffff');
   [$('eLogoPadStrokeBtns'), $('eStep5StrokeBtns')].forEach(function(box){
@@ -19085,7 +19096,7 @@ function easyRenderImpl(){
   document.querySelectorAll('.c-ref').forEach(function(box){
     var hit = false;
     box.querySelectorAll('button').forEach(function(b){
-      var ref = b.dataset.ebgc || b.dataset.efgc || b.dataset.edot || b.dataset.eapc || b.dataset.eapsc || b.dataset.efcol || b.dataset.eftxt || b.dataset.epc || b.dataset.epsc || '';
+      var ref = b.dataset.ebgc || b.dataset.efgc || b.dataset.edot || b.dataset.eapc || b.dataset.eapsc || b.dataset.efcol || b.dataset.eftxt || b.dataset.epc || b.dataset.epsc || b.dataset.elo || '';
       b.hidden = (ref === '@dot' && !arare) || (/^@logo/.test(ref) && !S.showLogo) || (/^@logo\d/.test(ref) && (!logoColors()[+ref.slice(5) - 1] || eLow(colorRef(ref)) === '#ffffff')) || (ref === '@fg' && (!kaku || eLow(S.kakuColor || '#ffffff') === '#ffffff')) || (ref === 'orig' && (isBuiltinFudaSlot(S) || isStockLogoUrl(S.logoDataUrl)));
       if(!b.hidden && (ref.charAt(0) === '@' || ref === 'bg')){ /* 押すとどの色になるかを丸で見せる */
         var dt = b.querySelector('i') || b.insertBefore(document.createElement('i'), b.firstChild);
@@ -19095,6 +19106,13 @@ function easyRenderImpl(){
       if(b.getAttribute('aria-pressed') === 'true'){ if(hit) b.setAttribute('aria-pressed', 'false'); hit = true; }
     });
   });
+  // フチ取りの色が本体と同じだと塗りつぶれて形が消えるので、その色のボタンは出さない
+  if($('eLogoOutlineBtns') && S.showLogo){
+    var bodyHex = eLow(logoColors()[0] || '');
+    $('eLogoOutlineBtns').querySelectorAll('button').forEach(function(b){
+      if(b.dataset.elo !== 'none' && !b.hidden && eLow(colorRef(b.dataset.elo)) === bodyHex && b.getAttribute('aria-pressed') !== 'true') b.hidden = true;
+    });
+  }
   var ranges = {
     kakuAngle: function(v){ return (v > 0 ? '+' : '') + v + '°'; },
     kakuScale: function(v){ return v + '%'; },
@@ -19119,6 +19137,7 @@ function easyRenderImpl(){
     logoRepeatGapY: function(v){ return v + 'mm'; },
     logoPadMarginMm: function(v){ return v + 'mm'; },
     logoPadStrokeMm: function(v){ return v + 'mm'; },
+    logoOutlineMm: function(v){ return v + 'mm'; },
     logo3dDepthMm: function(v){ return v + 'mm'; }
   };
   var isLogoScattered = !!(S.showLogo && S.logoRepeatMode && S.logoRepeatMode !== 'none');
@@ -19140,6 +19159,7 @@ function easyRenderImpl(){
     logoRepeatGapY: isLogoScattered,
     logoPadMarginMm: hasPad,
     logoPadStrokeMm: hasPad,
+    logoOutlineMm: !!(S.showLogo && S.logoOutlineMm > 0),
     logo3dDepthMm: !!(S.showLogo && S.logo3dMode && S.logo3dMode !== 'none')
   };
   document.querySelectorAll('#easyPanel .e-range').forEach(function(r){
@@ -19604,6 +19624,19 @@ function easyRenderImpl(){
       update(false);
     });
   }
+  function setLogoOutline(mm, col){
+    if(col) S.logoOutlineColor = col;
+    S.logoOutlineMm = mm;
+    if(mm > 0) S.showLogo = true;
+    PROC_LOGO_KEY = ''; PROC_LOGO_MAP.clear();
+    syncActiveSlotFromS();
+    update(false);
+  }
+  if($('eLogoOutlineBtns')) $('eLogoOutlineBtns').querySelectorAll('button').forEach(function(b){ b.addEventListener('click', function(){
+    var v = colorRef(b.dataset.elo);
+    if(v === 'none') setLogoOutline(0); else setLogoOutline(S.logoOutlineMm > 0 ? S.logoOutlineMm : 2.5, v);
+  }); });
+  if($('eLogoOutlineCol')) $('eLogoOutlineCol').addEventListener('input', function(e){ setLogoOutline(S.logoOutlineMm > 0 ? S.logoOutlineMm : 2.5, e.target.value); });
   [$('eLogoPadStrokeBtns'), $('eStep5StrokeBtns')].forEach(function(box){
     if(!box) return;
     box.querySelectorAll('button').forEach(function(b){ b.addEventListener('click', function(){
@@ -20330,15 +20363,17 @@ function easyRenderImpl(){
     var padNote = document.createElement('p'); padNote.id = 'eColorFudaNote'; padNote.className = 'e-note'; padNote.style.margin = '0';
     padNote.textContent = '札ロゴ・丸紋・画像のどれかを選ぶと、ここで色を変えられます。'; padCard.appendChild(padNote);
     // あられの縁・枠は専用の行にし、縁の色も同じ場所で変えられるようにする（太さと色が別のタブに分かれていた）
-    var arFrameCard = rowCard('eArareFrameCard', 'あられの縁・枠', [$('eArareFrameBox')]);
+    var arFrameCard = rowCard('eArareFrameCard', 'あられ柄のまわりを囲む枠', [$('eArareFrameBox')]);
     (function(){
-      var slot = arFrameCard.querySelector('#eArareEdgeColSlot'), det = $('eArareAdvColorDetails');
+      // 粒のフチ取り（有無・太さ・色）は「あられの色」の欄に置く。色を選ぶ場所でそのまま付けられるように（マルさん希望）
+      var q = function(id){ return arFrameCard.querySelector('#' + id); };
+      var slot = q('eArareEdgeColSlot'), det = $('eArareAdvColorDetails');
       if(!slot || !det) return;
       var body = det.querySelector('.adv-body');
       while(body && body.firstElementChild){ var el = body.firstElementChild; el.style.borderTop = '0'; el.style.paddingTop = '0'; slot.appendChild(el); }
-      var note = document.createElement('p'); note.className = 'e-note'; note.style.margin = '0';
-      note.textContent = '縁・うしろ抜きの色は、「生地・柄」タブの「あられの縁・枠」で変えます。';
-      det.parentNode.replaceChild(note, det);
+      var wrap = document.createElement('div'); wrap.id = 'eArareEdgeInColor'; wrap.style.cssText = 'display:flex;flex-direction:column;gap:8px;padding-top:10px;border-top:1px solid #e2e8f0';
+      ['eArareEdgeLbl', 'eArarePadMode', 'eArarePadControls', 'eArareEdgeColLbl', 'eArareEdgeColSlot'].forEach(function(id){ var n = q(id); if(n) wrap.appendChild(n); });
+      det.parentNode.replaceChild(wrap, det);
     })();
     var dupCard = rowCard('eDupCard', '札・紋・画像を増やす・並べる', [$('eLogoDupAndPlaceBox')]);
     var shelfCard = rowCard('eShelfCard', '札ロゴ・半纏・大漁旗の一覧、画像の登録', [$('eLogoShelfBox')]);
@@ -20470,7 +20505,9 @@ function easyRenderImpl(){
       ['fabric', '布の大きさを変える', 'eStep2', '寸法 サイズ 手ぬぐい フェイスタオル マフラー バスタオル 縦 横 長さ おおきさ すんぽう ぬの たて よこ'],
       ['fabric', '柄を選ぶ', 'eStep1', 'ベース 仲羽田 青年会 あられ 模様 文様 がら えらぶ もよう はねだ'],
       ['fabric', '柄の角度・大きさ・線の太さ（あられの数・大きさ）', 'eTuneStep', '斜め 回転 向き 細い 太い 拡大 縮小 すき間 間隔 粒 あられ 数 かくど ふとさ ほそい むき せん つぶ'],
-      ['fabric', 'あられの縁・枠（太さ・色）', 'eArareFrameCard', '縁 フチ ふち へり 縁どり 枠 周り枠 外周枠 うしろ抜き 抜き 粒 太さ 色 あられ わく ふちどり'],
+      ['fabric', 'あられの粒のフチ取り（太さ・色）', 'eArareEdgeInColor', '縁 フチ ふち へり 縁どり フチ取り 周り枠 うしろ抜き 抜き 粒 太さ 色 あられ ふちどり'],
+      ['fabric', 'あられ柄のまわりを囲む枠', 'eArareFrameCard', '外周枠 外枠 枠 一重 二重 角丸 隅切り わく'],
+      ['color', '札・紋・画像のフチ取り', 'eLogoOutlineBox', '縁 フチ ふち 袋文字 縁どり フチ取り 外フチ 太さ ふちどり'],
       ['fabric', '寸法を mm で自由に決める', 'sec-size', 'サイズ ミリ 自由'],
       ['fabric', 'タオルの枠・会名の入る枠', 'sec-towel', '今治 祭りタオル マフラー 座布団 外周枠 名入れ わく'],
       ['fabric', '仲羽田の細かい調整', 'sec-haneda', '角字 密度 抜け幅 位置 ずらし'],
@@ -20512,7 +20549,7 @@ function easyRenderImpl(){
       switchUnifiedTab(f[0], true);
       if(f[4]) f[4]();
       var tgt = $(f[2]);
-      if(tgt && tgt.offsetParent === null && tgt.hidden){
+      if(tgt && tgt.offsetParent === null && (tgt.hidden || tgt.closest('.e-subbox[hidden],.e-step[hidden]'))){
         /* いまのデザインでは使わない設定：先に選ぶ場所へ案内する */
         if(f[0] === 'fabric'){ tgt = $('eStep1'); uToast('この設定は、あられの入った柄を選ぶと使えます'); }
         else { if(f[0] === 'color') switchUnifiedTab('logo', true); tgt = $('eStep5'); uToast('この設定は、札ロゴ・丸紋・画像のどれかを選ぶと使えます'); }
@@ -20540,11 +20577,7 @@ function easyRenderImpl(){
       eStep2: function(){ var n = pressed('eSize'), wh = (S.W / 10) + '×' + (S.H / 10) + 'cm'; return n ? n + ' ' + wh : wh; },
       eStep1: function(){ return pressed('ePat'); },
       eStep3: function(){ var c = [S.bgColor]; if(S.mode !== 'arare') c.push(S.kakuColor); if(S.mode === 'arare' || S.mode === 'both') c.push(S.dotColor); return c; },
-      eArareFrameCard: function(){
-        var m = S.ararePadMode || 'none', w = (S.ararePadStrokeMm || 0) + 'mm';
-        var t = m === 'frame' ? '縁 ' + w : (m === 'padFrame' ? '抜き＋縁 ' + w : (m === 'pad' ? 'うしろ抜き' : '縁なし'));
-        return (S.arareOuterMode && S.arareOuterMode !== 'none') ? t + '・枠あり' : t;
-      },
+      eArareFrameCard: function(){ return pressed('eArareOuterMode'); },
       eStep5: function(){ return S.showLogo ? currentLogoLabel() : '入れない'; },
       ePadCard: function(){ return $('eLogoPadBox').hidden ? '' : logoColors(); },
       eGapCard: function(){ var m = $('eLogoGapAttnMsg'); return m && !m.hidden ? '直した方がよい' : '問題なし'; },
