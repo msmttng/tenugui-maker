@@ -131,6 +131,7 @@ canvas{display:block;box-shadow:0 1px 3px rgba(0,0,0,.2),0 10px 30px rgba(10,20,
 .preset-meta{font-size:11px;color:var(--muted);display:inline-block;white-space:nowrap}
 .preset-btns{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-start;grid-column:2}
 .pm-list{display:grid;gap:5px}
+.dye-sum{font-size:13px;font-weight:700;color:#0f172a;line-height:1.6;margin:2px 0 8px}
 .pm-it{display:grid;grid-template-columns:20px minmax(0,1fr);gap:6px;align-items:start;font-size:11.5px;line-height:1.45;padding:6px 8px;border-radius:6px;background:#ffffff;border:1px solid #fde68a}
 .pm-it b{color:#0f172a}
 .pm-it .pm-ic{width:18px;height:18px;line-height:18px;border-radius:50%;text-align:center;font-weight:700;font-size:11px;color:#fff}
@@ -623,7 +624,7 @@ html.stage-full #hudFullBtn{display:none !important}
 }
 
 
-/* ==== v1.19.1 ボタンの見た目（案B）：選んでいないものは淡い灰色の面、選んだものは白地＋納戸色の太枠＋チェック印。実行するボタンは丸い形 ==== */
+/* ==== v1.19.1 ボタンの見た目（案B）：選んでいないものは淡い灰色の面、選んだものは白地＋納戸色の太枠＋チェック印。実行するボタンは白地に納戸色の枠 ==== */
 html .panel .e-chips button,html .panel .e-pat button,html .panel .chip,html .panel .mini-btn[aria-pressed]{background:#e8edf1 !important;border:2px solid transparent !important;color:#0f172a !important;box-shadow:none !important;border-radius:10px;font-weight:700 !important}
 html .panel .e-chips button small,html .panel .e-pat button small{color:#334155 !important}
 html .panel .e-chips button:hover,html .panel .e-pat button:hover,html .panel .chip:hover,html .panel .mini-btn[aria-pressed]:hover{background:#dde4ea !important;border-color:transparent !important;color:#0f172a !important}
@@ -662,6 +663,11 @@ html.ui-easy .u-main-tabs button[aria-selected="true"]{background:transparent !i
 .c-pick-row input[type="range"]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#ffffff;border:2px solid #0f172a}
 .c-pick-row input[type="range"]::-moz-range-track{background:transparent}
 .c-pick-row input[type="range"]::-webkit-slider-runnable-track{background:transparent !important;border:0 !important;box-shadow:none !important;height:100% !important}
+/* ==== ボタンの形を四角（角を少し丸めた形）に統一。丸いのは色の見本だけ ==== */
+button,.btn,.mini-btn,.chip,.e-more,a.btn{border-radius:8px !important}
+.float-zoom-hud,.uimode,.hist-ctl{border-radius:10px !important}
+.sw button{border-radius:50% !important}
+html.ui-easy .u-main-tabs button{border-radius:0 !important}
 @media (max-width:820px){ .c-pick-row input[type="range"]{height:22px} .c-pick-row input[type="range"]::-webkit-slider-thumb{width:32px;height:32px} }
 </style>
 
@@ -673,7 +679,7 @@ html.ui-easy .u-main-tabs button[aria-selected="true"]{background:transparent !i
       <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap">
         <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
           <h1>手ぬぐい工房</h1>
-          <button type="button" id="forceCacheReloadBtn" class="mini-btn" title="ブラウザの古いキャッシュを破棄して最新版を読み込みます">v1.19.1 更新</button><span id="buildStamp" style="font-size:10px;color:#94a3b8;margin-left:4px">12/23 18:06</span>
+          <button type="button" id="forceCacheReloadBtn" class="mini-btn" title="ブラウザの古いキャッシュを破棄して最新版を読み込みます">v1.19.1 更新</button><span id="buildStamp" style="font-size:10px;color:#94a3b8;margin-left:4px">12/23 21:12</span>
         </div>
         <div class="u-find" id="uFind">
           <button type="button" class="mini-btn" id="uFindAllBtn" aria-expanded="false" aria-controls="uFindPop">探す</button>
@@ -1247,6 +1253,12 @@ html.ui-easy .u-main-tabs button[aria-selected="true"]{background:transparent !i
             </div>
           </div>
         </div>
+      </div>
+      <div class="e-step" id="eDyeStep">
+        <div class="e-h"><span>染め方の判定</span></div>
+        <div id="dyeSum" class="dye-sum" role="status"></div>
+        <div id="dyeList" class="pm-list"></div>
+        <p class="e-note" style="margin-top:6px">線の太さと色の数から出した目安です。注染は線 2mm 以上、プリントは 1mm 以上で見ています。反応染めの基準は調べがつかず、仮に 1mm としています。条件は染め屋さんで違うので、頼む所が決まったら確かめてください。</p>
       </div>
       <div class="e-step" id="eStep7">
         <div class="e-h"><span>染め方と、線の細さのチェック</span></div>
@@ -5595,8 +5607,13 @@ function hexByte(h, i){ const v = parseInt(h.slice(i, i + 2), 16); return Number
 function isHiddenShelfItem(x){
   if(!x || SHELF_HIDDEN[x.id]) return true;
   const sl = x.slot || {};
-  if(!RAW_FUDA_NAME.test(x.name || '') || !/^__BUILTIN_FUDA_/.test(sl.logoDataUrl || '')) return false;
-  return /^lg_rec_/.test(x.id || '') || !sl.logoMono;
+  // 色を変えて登録した札ロゴも、置けば今の柄の色になるので「札ロゴ」と同じ物。一覧には出さない
+  if(/^shelf_/.test(x.id || '')) return false; // はじめから入っている「札ロゴ」は残す
+  return isFudaLogoSlotLike(sl) || RAW_FUDA_NAME.test(x.name || '');
+}
+// 札ロゴ（内蔵の絵、または古い版が絵そのものを保存した物）かどうか
+function isFudaLogoSlotLike(sl){
+  return !!sl && (/^__BUILTIN_FUDA_/.test(sl.logoDataUrl || '') || RAW_FUDA_NAME.test(sl.logoName || ''));
 }
 const RAW_FUDA_NAME = /^fuda_logo_(teal|white)/;
 function isStockLogoUrl(u){ return /^__BUILTIN_/.test(u || ''); }
@@ -5608,7 +5625,7 @@ function clothInk(){
 }
 function clothColorProps(sl){
   const ink = clothInk(), out = { logoColor: ink, logoMono: true, logoInvert: false, logoTextColorMode: 'auto' };
-  if(/^__BUILTIN_FUDA_/.test(sl.logoDataUrl || '')){
+  if(isFudaLogoSlotLike(sl)){
     out.logoDataUrl = ink === '#ffffff' ? '__BUILTIN_FUDA_WHITE__' : '__BUILTIN_FUDA_TEAL__';
     out.logoMono = ink !== '#ffffff';
   }
@@ -5616,7 +5633,7 @@ function clothColorProps(sl){
   return out;
 }
 function shelfItemProps(item, sl){
-  return (/^shelf_/.test(item.id || '') && isStockLogoUrl(sl.logoDataUrl)) ? clothColorProps(sl) : {};
+  return ((/^shelf_/.test(item.id || '') && isStockLogoUrl(sl.logoDataUrl)) || isFudaLogoSlotLike(sl)) ? clothColorProps(sl) : {};
 }
 function paintStockThumb(box, src){
   const im = document.createElement('span');
@@ -15726,7 +15743,11 @@ function syncFudaFont(){
 }
 // 札ロゴが、もとの絵の浅葱色（#00A3AF）のまま出ることがないようにする。どの入口から置いても、単色でないままなら柄の色に合わせる
 function fixRawTealFuda(sl){
-  if(!sl || sl.logoDataUrl !== '__BUILTIN_FUDA_TEAL__' || sl.logoMono) return;
+  if(!sl || /^fudatowel_/.test(sl.logoName || '') || !isFudaLogoSlotLike(sl)) return;
+  const isWhiteToken = sl.logoDataUrl === '__BUILTIN_FUDA_WHITE__';
+  const rawTeal = !isWhiteToken && (!sl.logoMono || String(sl.logoColor || '').toLowerCase() === '#00a3af');
+  const oldPicture = !/^__BUILTIN_FUDA_/.test(sl.logoDataUrl || ''); // 古い版が絵そのものを保存していた札ロゴ
+  if(!rawTeal && !oldPicture) return;
   Object.assign(sl, clothColorProps(sl));
   sl.logoName = sl.logoDataUrl === '__BUILTIN_FUDA_WHITE__' ? 'fuda_logo_white' : 'fuda_logo_teal';
 }
@@ -18767,10 +18788,102 @@ function inkAiComments(){
   const c = collectInkColors();
   return c.solid.concat(c.semi).map((e, i) => '% Ink ' + (i + 1) + ': ' + e.hex + (inkNote(e.hex) ? ' / ' + inkNote(e.hex).replace(/[^\x20-\x7e]/g, '?') : ''));
 }
+// ==== 完成デザインの染め方判定：線・すき間の細さと色の数から、染め方ごとに「作れる／注意／このままでは難しい」を出す ====
+var DYE_METHODS = [
+  { key: 'chusen', name: '注染（本染め）', L: 2, G: 2, multi: 'sep', photo: 'ng', semi: 'ng', feat: '裏まで染まり、いちばん柔らかい' },
+  { key: 'hanno', name: '反応染め', L: 1, G: 1, multi: 'ok', photo: 'ng', semi: 'cau', feat: '裏にも7〜8割染まる。細かさと柔らかさの中間' },
+  { key: 'ganryo', name: '顔料プリント', L: 1, G: 1, multi: 'ok', photo: 'ng', semi: 'cau', feat: '細かい柄が出る。裏は白く、少しかため' },
+  { key: 'inkjet', name: 'インクジェット', L: 1, G: 1, multi: 'ok', photo: 'ok', semi: 'ok', feat: '写真や色の多い図案も出せる。裏は白く、少しかため' }
+];
+var DYE_SHORT = '';
+// 図案の中の、細くなりうる所を mm で集める
+function dyeMeasures(){
+  var out = [];
+  var usesKaku = !(S.mode === 'arare' || S.mode === 'scatter');
+  var usesArare = (S.mode === 'arare' || S.mode === 'both');
+  if(usesKaku && (KAKU_POLYS.length > 0 || KAKU_SPOT_POLYS.length > 0)){
+    var g = kakuGeomA(S);
+    out.push({ label: '柄の線', mm: g.strokeMm, kind: 'L' });
+    out.push({ label: '柄の文字の中のすき間', mm: g.gapMm, kind: 'G' });
+    if(S.kakuOutlineMm > 0) out.push({ label: '柄のフチ取り', mm: +S.kakuOutlineMm, kind: 'L' });
+  }
+  if(usesArare && DOTS.length > 0){
+    out.push({ label: 'あられの小さい粒', mm: +S.dmin, kind: 'L' });
+    out.push({ label: 'あられのすき間', mm: +S.gap, kind: 'G' });
+    var ap = getArarePadMetrics(S);
+    if(ap.stkMm > 0) out.push({ label: 'あられのフチ取り', mm: +ap.stkMm, kind: 'L' });
+  }
+  if((S.knockoutMm || 0) > 0 && S.mode === 'both') out.push({ label: 'フチ抜きの幅', mm: +S.knockoutMm, kind: 'G' });
+  var photo = false;
+  if(S.showLogo){
+    var slots = Array.isArray(S.logoSlots) && S.logoSlots.length ? S.logoSlots : [S];
+    slots.forEach(function(sl, i){
+      var cur = (i === S.activeLogoSlot) ? S : sl;
+      var nm = slots.length > 1 ? ('（' + (i + 1) + '個目）') : '';
+      if(isBuiltinFudaSlot(cur) && !/^fudatowel_/.test(cur.logoName || '')){
+        var h = cur.logoSize || 85, gExp = +(cur.logoGapExpandMm || 0);
+        out.push({ label: '札ロゴの文字のすき間' + nm, mm: Math.max(0, h * FUDA_K_TEXT + gExp), kind: 'G' });
+        if(cur.fudaSideStripeMode !== 'solid') out.push({ label: '札ロゴの横の縞' + nm, mm: Math.max(0, h * FUDA_K_DETAIL + gExp), kind: 'G', soft: true });
+      }
+      if((cur.logoOutlineMm || 0) > 0) out.push({ label: '札・紋・画像のフチ取り' + nm, mm: +cur.logoOutlineMm, kind: 'L' });
+      if(cur.logoDataUrl && !/^__BUILTIN_/.test(cur.logoDataUrl) && !cur.logoMono) photo = true;
+    });
+  }
+  return { list: out, photo: photo };
+}
+function dyeJudge(){
+  var m = dyeMeasures(), inks = collectInkColors();
+  var isWhite = function(h){ return /^#f[0-9a-f]f[0-9a-f]f[0-9a-f]$/i.test(h) && parseInt(h.slice(1, 3), 16) >= 245; };
+  var dyeCols = inks.solid.filter(function(e){ return !isWhite(e.hex); }).length; // 白（生地のまま）は染める色に数えない
+  var semiN = inks.semi.length + inks.screen.length;
+  var kobo = !!(S.useKoboBase && S.koboBaseDataUrl);
+  return DYE_METHODS.map(function(d){
+    var ng = [], cau = [];
+    m.list.forEach(function(x){
+      var lim = x.kind === 'L' ? d.L : d.G;
+      if(x.mm < lim - 1e-4) (x.soft ? cau : ng).push(x.label + ' ' + x.mm.toFixed(2) + 'mm（目安 ' + lim + 'mm 以上）');
+    });
+    if(d.multi === 'sep' && dyeCols >= 2) cau.push('染める色が ' + dyeCols + ' 色あります。注染では色と色の間を 1cm ほど空けるよう求められることがあります');
+    if(m.photo){ if(d.photo === 'ng') ng.push('色つきの画像・写真が入っています'); }
+    if(semiN > 0){ if(d.semi === 'ng') ng.push('半透明の所があります（濃淡は出せません）'); else if(d.semi === 'cau') cau.push('半透明の所は別の色として数えられます（' + semiN + ' 色）'); }
+    if(kobo) cau.push('取り込んだ生地の中の線と色は判定していません');
+    return { d: d, level: ng.length ? 'ng' : (cau.length ? 'cau' : 'ok'), ng: ng, cau: cau };
+  });
+}
+function dyeJudgeRender(){
+  var box = $('dyeList'), sum = $('dyeSum');
+  if(!box || !sum) return;
+  var res = dyeJudge();
+  var key = JSON.stringify(res.map(function(r){ return [r.level, r.ng, r.cau]; }));
+  if(key === dyeJudgeRender._key) return;
+  dyeJudgeRender._key = key;
+  box.textContent = '';
+  var word = { ok: 'このまま作れそう', cau: '作れるが注意あり', ng: 'このままでは難しい' };
+  res.forEach(function(r){
+    var lines = r.ng.concat(r.cau);
+    pmItemA(box, r.level, r.d.name + '：' + word[r.level], (lines.length ? lines.join('／') + '。' : '') + r.d.feat + '。');
+  });
+  var okN = res.filter(function(r){ return r.level === 'ok'; }).map(function(r){ return r.d.name; });
+  var ngN = res.filter(function(r){ return r.level === 'ng'; }).map(function(r){ return r.d.name; });
+  var cauN = res.filter(function(r){ return r.level === 'cau'; }).map(function(r){ return r.d.name; });
+  var chusen = res[0];
+  var t;
+  if(!ngN.length && !cauN.length) t = 'このデザインは、どの染め方でも作れそうです。';
+  else if(chusen.level === 'ng' && res.slice(1).some(function(r){ return r.level !== 'ng'; })) t = 'このデザインは細い所があるので、注染だとつぶれやすいです。プリント向きです。注染にするなら、下の「染め方と、線の細さのチェック」で線を太くできます。';
+  else if(ngN.length === res.length) t = 'このデザインは、どの染め方でも細すぎる所があります。線やすき間を太くしてください。';
+  else if(ngN.length) t = ngN.join('・') + 'は、このままでは難しいです。' + (okN.concat(cauN).length ? okN.concat(cauN).join('・') + 'なら作れます。' : '');
+  else t = 'どの染め方でも作れますが、' + cauN.join('・') + 'は注意する点があります。';
+  sum.textContent = t;
+  var mk = function(l){ return l === 'ok' ? '○' : (l === 'cau' ? '△' : '×'); };
+  var rank = { ok: 0, cau: 1, ng: 2 };
+  var bestPrint = res.slice(1).reduce(function(a, r){ return rank[r.level] < rank[a] ? r.level : a; }, 'ng');
+  DYE_SHORT = '注染' + mk(chusen.level) + ' プリント' + mk(bestPrint);
+  if(typeof window.__rowValues === 'function') window.__rowValues();
+}
 var INK_TIMER = 0, INK_KEY = '', INK_LIST_KEY = '', INK_ASKED_AT = 0, INK_READY = false;
 function inkSchedule(){
   if(INK_TIMER) return;
-  INK_TIMER = setTimeout(() => { INK_TIMER = 0; inkRender(); }, 250);
+  INK_TIMER = setTimeout(() => { INK_TIMER = 0; inkRender(); try{ dyeJudgeRender(); }catch(e){} }, 250);
 }
 function inkRow(e){
   const row = document.createElement('div'); row.className = 'ink-it';
@@ -20740,7 +20853,7 @@ function easyRenderImpl(){
       [s3, 'color'], [padCard, 'color'], [$('uAdv_color'), 'color'],
       [s5, 'logo'], [gapCard, 'logo'], [shelfCard, 'logo'], [dupCard, 'logo'], [advLogo, 'logo'],
       [viewCard, 'dabo'], [s6, 'dabo'], [dabo3dCard, 'dabo'], [advDabo, 'dabo'],
-      [s8, 'export'], [s7, 'export'], [$('eInkStep'), 'export'], [outData, 'export'], [outImg, 'export'], [advExp, 'export']
+      [s8, 'export'], [$('eDyeStep'), 'export'], [s7, 'export'], [$('eInkStep'), 'export'], [outData, 'export'], [outImg, 'export'], [advExp, 'export']
     ];
     orderedItems.forEach(function(pair){
       var el = pair[0], tab = pair[1];
@@ -20888,6 +21001,7 @@ function easyRenderImpl(){
       ['export', 'デザインを保存・呼び出す', 'eStep8', 'セーブ 名前 呼び出し 読込 json ファイル ほぞん よびだす よみこみ'],
       ['export', '自動の控えから戻す', 'eSnapBox', 'バックアップ 履歴 復元 前の 消えた ひかえ もどす ふくげん きえた'],
       ['export', '染め方と、線の細さのチェック', 'eStep7', '注染 プリント シルク 線幅 印刷 2mm そめ ちゅうせん いんさつ'],
+      ['export', '染め方の判定', 'eDyeStep', '注染 本染め プリント 顔料 反応染め インクジェット 判定 向き 染め方 そめかた はんてい できるか'],
       ['export', '色の数と、色番号のメモ', 'eInkStep', 'DIC 版 色数 見積 いろ ばんごう はん'],
       ['export', '染め屋さんに渡すデータ', 'eOutData', '入稿 ai イラレ Illustrator SVG 300dpi PNG 裁断図 書き出し にゅうこう そめや かきだし わたす'],
       ['export', '画像で保存・みんなに見せる', 'eOutImg', '共有 ギャラリー 3D画像 写真 PNG LINE 送る がぞう ほぞん きょうゆう みせる'],
@@ -20935,8 +21049,10 @@ function easyRenderImpl(){
       ePadCard: function(){ return $('eLogoPadBox').hidden ? '' : logoColors(); },
       eGapCard: function(){ var m = $('eLogoGapAttnMsg'); return m && !m.hidden ? '直した方がよい' : '問題なし'; },
       eStep3dThickness: function(){ return pressed('eLogo3dModeBtns'); },
+      eDyeStep: function(){ return (typeof DYE_SHORT === 'string') ? DYE_SHORT : ''; },
       eStep7: function(){ var p = $('ePm'); return p && p.selectedOptions[0] ? p.selectedOptions[0].textContent.split('（')[0] : ''; }
     };
+    window.__rowValues = function(){ try{ rowValues(); }catch(e){} };
     function rowValues(){
       updateLogoNames();
       Object.keys(ROW_VALUE).forEach(function(id){
