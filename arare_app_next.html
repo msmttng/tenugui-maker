@@ -651,11 +651,18 @@ html.ui-easy .u-main-tabs button[aria-selected="true"]{background:transparent !i
   html.ui-easy .u-main-tabs button[aria-selected="true"]{border-top-color:var(--ai) !important}
   .hist-ctl button{font-size:18px}
 }
-.c-sw{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.c-sw button{width:30px;height:30px;border-radius:50%;border:1.5px solid #94a3b8;padding:0;cursor:pointer;flex:0 0 auto;font:inherit}
-.c-sw button:hover{border-color:#0f172a}
-.c-sw button[aria-pressed="true"]{box-shadow:0 0 0 2px #ffffff,0 0 0 4.5px var(--ai);border-color:#ffffff}
-@media (max-width:820px){ .c-sw{gap:8px;justify-content:space-between} .c-sw button{width:36px;height:36px} }
+.c-pick{display:grid;gap:10px;margin-top:8px;padding:12px;border:1.5px solid #cbd5e1;border-radius:10px;background:#ffffff}
+.c-pick-top{display:flex;align-items:center;gap:10px}
+.c-pick-prev{width:44px;height:44px;border-radius:8px;border:1.5px solid #94a3b8;flex:0 0 auto}
+.c-pick-hex{width:7.5em;min-height:40px;padding:0 10px;border:1.5px solid #94a3b8;border-radius:8px;font:inherit;font-size:16px;color:#0f172a;background:#ffffff}
+.c-pick-close{margin-left:auto;min-height:40px;padding:0 16px;border:1.5px solid #64748b;border-radius:999px;background:#ffffff;color:#0f172a;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.c-pick-row{display:grid;grid-template-columns:5.6em 1fr;align-items:center;gap:10px;font-size:14px;font-weight:700;color:#334155}
+.c-pick-row input[type="range"]{-webkit-appearance:none;appearance:none;width:100%;height:18px;margin:0;padding:0;border-radius:999px;border:1px solid #94a3b8;background:#e2e8f0;cursor:pointer}
+.c-pick-row input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:26px;height:26px;border-radius:50%;background:#ffffff;border:2px solid #0f172a;box-shadow:0 1px 3px rgba(15,23,42,.35)}
+.c-pick-row input[type="range"]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#ffffff;border:2px solid #0f172a}
+.c-pick-row input[type="range"]::-moz-range-track{background:transparent}
+.c-pick-row input[type="range"]::-webkit-slider-runnable-track{background:transparent !important;border:0 !important;box-shadow:none !important;height:100% !important}
+@media (max-width:820px){ .c-pick-row input[type="range"]{height:22px} .c-pick-row input[type="range"]::-webkit-slider-thumb{width:32px;height:32px} }
 </style>
 
 <div id="galLoading" class="gal-loading-ov" role="status"><img id="galLoadingImg" alt=""><p>共有サイトの作品を読み込んでいます…</p></div>
@@ -12001,6 +12008,19 @@ function sampleDistanceField(fieldObj, u, v){
   return (v00 * (1 - tx) + v10 * tx) * (1 - ty) + (v01 * (1 - tx) + v11 * tx) * ty;
 }
 
+// 3Dを拡大しているときの柄の細かさ（1 か 2）。スマホは画像メモリが小さいので 1 のまま
+function clo3dZoomTexQ(){
+  if(_3D_RENDER_MODE !== 'full' || ZOOM < 1.5) return 1;
+  const small = Math.min(window.innerWidth, window.innerHeight) <= 820 || (window.matchMedia && window.matchMedia('(pointer:coarse)').matches);
+  return small ? 1 : 2;
+}
+// 拡大しているときに、3Dの描く細かさをどこまで上げるか（面積の倍率）
+function clo3dZoomPxMul(){
+  if(_3D_RENDER_MODE !== 'full' || ZOOM <= 1.05) return 1;
+  const small = Math.min(window.innerWidth, window.innerHeight) <= 820 || (window.matchMedia && window.matchMedia('(pointer:coarse)').matches);
+  return Math.min(small ? 1.8 : 3.6, ZOOM * ZOOM);
+}
+
 function build3dGarmentTextures(partMap, bodyCfg, bodyVec){
   const activeSlotsJson = (S.showLogo && Array.isArray(S.logoSlots)) ? JSON.stringify(S.logoSlots) : '';
   const key = [
@@ -12021,12 +12041,14 @@ function build3dGarmentTextures(partMap, bodyCfg, bodyVec){
     JSON.stringify(S.daboCutOffset || {}), activeSlotsJson, PROC_LOGO_KEY, LAYOUT_SEQ
   ].join('|');
 
-  if(_3D_TEX_CACHE && _3D_TEX_CACHE_KEY === key) return _3D_TEX_CACHE;
+  // 拡大して見ているときは、止まったあとに柄の絵を2倍の細かさで作り直す（動かしている間は今ある絵を使い回す）
+  const texQ = clo3dZoomTexQ();
+  if(_3D_TEX_CACHE && _3D_TEX_CACHE_KEY === key && (_3D_TEX_CACHE.q || 1) >= texQ) return _3D_TEX_CACHE;
 
   const isKoi = (S.daboStyle === 'koikuchi');
 
   // 1. ダボシャツ/鯉口シャツ超高解像度アルベド (1660 x 1090, Local gx: -166..+166, gy: -98..+120)
-  const sScale = 5.0;
+  const sScale = 5.0 * texQ;
   const sW = Math.round(332 * sScale), sH = Math.round(218 * sScale);
   const sCx = Math.round(166 * sScale), sCy = Math.round(98 * sScale);
   const shirtFrontCv = document.createElement('canvas');
@@ -12068,7 +12090,7 @@ function build3dGarmentTextures(partMap, bodyCfg, bodyVec){
   });
 
   // 2. ダボパンツ超高解像度アルベド (792 x 1012, Local gx: -72..+72, gy: -84..+100)
-  const pScaleUnit = 5.5;
+  const pScaleUnit = 5.5 * texQ;
   const pW = Math.round(144 * pScaleUnit), pH = Math.round(184 * pScaleUnit);
   const pCx = Math.round(72 * pScaleUnit), pCy = Math.round(84 * pScaleUnit);
   const pantsFrontCv = document.createElement('canvas');
@@ -12102,7 +12124,7 @@ function build3dGarmentTextures(partMap, bodyCfg, bodyVec){
 
   // 3. 手ぬぐい全体超高解像度テクスチャ（ダボ裁断用の-90°回転ストリップではなく、手ぬぐい本来の縦横比・正向きで描画）
   const tAr = (bodyCfg.W || 350) / Math.max(1, bodyCfg.H || 900);
-  const tBasePx = 1440;
+  const tBasePx = 1440 * texQ;
   const tW = Math.max(64, tAr >= 1 ? tBasePx : Math.round(tBasePx * tAr));
   const tH = Math.max(64, tAr >= 1 ? Math.round(tBasePx / tAr) : tBasePx);
   const tenuguiFullCv = document.createElement('canvas');
@@ -12114,7 +12136,7 @@ function build3dGarmentTextures(partMap, bodyCfg, bodyVec){
   _3D_TEX_CACHE_KEY = key;
   _GL3D_UPLOADED_KEY = '';
   _3D_TEX_CACHE = {
-    key,
+    key: key + '|q' + texQ, q: texQ,
     shirtFrontCv, shirtBackCv, shirtSeamField,
     pantsFrontCv, pantsFrontUnderShirtCv, pantsBackCv, pantsSeamField,
     tenuguiFullCv,
@@ -12282,11 +12304,12 @@ function ensureClo3dGlTextures(st, texCache){
   const { gl, anisoExt, maxAniso, textures } = st;
   const maxTex = gl.getParameter(gl.MAX_TEXTURE_SIZE) || 2048;
   // WebGL1でミップマップを使うには2のべき乗が必要（UVは0..1なので柄の位置・大きさは変わらない）
-  const pot = n => Math.min(maxTex, 2048, Math.pow(2, Math.round(Math.log2(Math.max(64, n)))));
+  const pot = n => Math.min(maxTex, (texCache.q || 1) > 1 ? 4096 : 2048, Math.pow(2, Math.round(Math.log2(Math.max(64, n)))));
   const upload = (name, srcCv, edgeRgb) => {
     if(!textures[name]) textures[name] = gl.createTexture();
     const cv = document.createElement('canvas');
-    cv.width = pot(srcCv.width * (lite ? 0.58 : 1.15)); cv.height = pot(srcCv.height * (lite ? 0.5 : 1));
+    const qd = (texCache.q || 1); // 細かく作った絵は、動かしている間はその分も縮めて送る
+    cv.width = pot(srcCv.width * (lite ? 0.58 / qd : 1.15)); cv.height = pot(srcCv.height * (lite ? 0.5 / qd : 1));
     const cx = cv.getContext('2d', { willReadFrequently: true });
     cx.imageSmoothingQuality = 'high';
     cx.drawImage(srcCv, 0, 0, cv.width, cv.height);
@@ -12323,7 +12346,7 @@ function ensureClo3dGlTextures(st, texCache){
 function clo3dRenderScale(x, vpW, vpH){
   const t = x.getTransform();
   const dev = Math.hypot(t.a, t.b) || 1;
-  const maxPx = _3D_RENDER_MODE === 'export' ? 9e6 : (_3D_RENDER_MODE === 'fast' ? 1.1e6 : 2.8e6);
+  const maxPx = _3D_RENDER_MODE === 'export' ? 9e6 : (_3D_RENDER_MODE === 'fast' ? 1.1e6 : 2.8e6 * clo3dZoomPxMul());
   const want = dev * (_3D_RENDER_MODE === 'export' ? 2.0 : (_3D_RENDER_MODE === 'fast' ? 1.0 : 1.5));
   return Math.min(want, Math.sqrt(maxPx / (vpW * vpH)), 4096 / vpW, 4096 / vpH);
 }
@@ -19142,13 +19165,7 @@ function easyRenderImpl(){
       if(b.dataset.eko !== 'none' && !b.hidden && eLow(colorRef(b.dataset.eko)) === kBody && b.getAttribute('aria-pressed') !== 'true') b.hidden = true;
     });
   }
-  // すぐ選べる基本の色（丸い色見本）。各欄の「ほかの色」と同じ働きで、いまの色に印を付ける
-  document.querySelectorAll('.c-sw').forEach(function(sw){
-    var pk = sw._pk, cur = pk ? eLow(pk.value) : '', box = sw.previousElementSibling;
-    var usedByChip = !!(box && box.querySelector('button[aria-pressed="true"]:not([hidden])') && !/なし|自動|透か/.test(box.querySelector('button[aria-pressed="true"]:not([hidden])').textContent));
-    var off = !!(box && box.querySelector('button[aria-pressed="true"]:not([hidden])') && /なし|自動|透か/.test(box.querySelector('button[aria-pressed="true"]:not([hidden])').textContent));
-    sw.querySelectorAll('button').forEach(function(b){ b.setAttribute('aria-pressed', String(!off && !usedByChip && b.dataset.sw === cur)); });
-  });
+  if(typeof window.__cPickSync === 'function') window.__cPickSync();
   // フチ取りの色が本体と同じだと塗りつぶれて形が消えるので、その色のボタンは出さない
   if($('eLogoOutlineBtns') && S.showLogo){
     var bodyHex = eLow(logoColors()[0] || '');
@@ -20418,19 +20435,74 @@ function easyRenderImpl(){
     var padNote = document.createElement('p'); padNote.id = 'eColorFudaNote'; padNote.className = 'e-note'; padNote.style.margin = '0';
     padNote.textContent = '札ロゴ・丸紋・画像のどれかを選ぶと、ここで色を変えられます。'; padCard.appendChild(padNote);
     // あられの縁・枠は専用の行にし、縁の色も同じ場所で変えられるようにする（太さと色が別のタブに分かれていた）
-    // 色の欄ごとに、すぐ選べる基本の色を並べる（「白」と「同じ」だけでは選べる色が少ないとの指摘）
+    // 「ほかの色」を押すと、その場にスライダーで細かく色を選ぶ欄を開く（OSの色の窓ではなく、色あい・あざやかさ・明るさで決める。マルさん希望）
     (function(){
-      var BASIC = [['#1f2937', '墨'], ['#046e7e', '羽田納戸'], ['#183574', '藍'], ['#b03a2e', '茜'], ['#fabe00', '山吹'], ['#877028', '金茶'], ['#f3ead7', '生成']];
+      var open = null;
+      function hex2hsv(h){ var r = parseInt(h.slice(1,3),16)/255, g = parseInt(h.slice(3,5),16)/255, b = parseInt(h.slice(5,7),16)/255, mx = Math.max(r,g,b), mn = Math.min(r,g,b), d = mx - mn, H = 0;
+        if(d){ if(mx === r) H = ((g - b) / d) % 6; else if(mx === g) H = (b - r) / d + 2; else H = (r - g) / d + 4; H *= 60; if(H < 0) H += 360; }
+        return [Math.round(H), Math.round(mx ? d / mx * 100 : 0), Math.round(mx * 100)]; }
+      function hsv2hex(H, S_, V){ var s = S_ / 100, v = V / 100, c = v * s, x = c * (1 - Math.abs((H / 60) % 2 - 1)), m = v - c, r = 0, g = 0, b = 0;
+        if(H < 60){ r = c; g = x; } else if(H < 120){ r = x; g = c; } else if(H < 180){ g = c; b = x; } else if(H < 240){ g = x; b = c; } else if(H < 300){ r = x; b = c; } else { r = c; b = x; }
+        return '#' + [r, g, b].map(function(n){ return ('0' + Math.round((n + m) * 255).toString(16)).slice(-2); }).join(''); }
+      function close(){ if(open){ open.panel.remove(); open.label.setAttribute('aria-expanded', 'false'); open = null; } }
+      function paint(){
+        if(!open) return;
+        var h = +open.h.value, s = +open.s.value, v = +open.v.value, hex = open.exact || hsv2hex(h, s, v);
+        open.prev.style.background = hex;
+        if(document.activeElement !== open.hex) open.hex.value = hex;
+        open.h.style.background = 'linear-gradient(90deg,#ff0000,#ffff00,#00ff00,#00ffff,#0000ff,#ff00ff,#ff0000)';
+        open.s.style.background = 'linear-gradient(90deg,' + hsv2hex(h, 0, v) + ',' + hsv2hex(h, 100, v) + ')';
+        open.v.style.background = 'linear-gradient(90deg,#000000,' + hsv2hex(h, s, 100) + ')';
+      }
+      function load(hex){ open.exact = hex; var a = hex2hsv(hex); if(a[1] > 0 && a[2] > 0) open.h.value = a[0]; open.s.value = a[1]; open.v.value = a[2]; paint(); }
+      function send(done){
+        var hex = open.exact || hsv2hex(+open.h.value, +open.s.value, +open.v.value), pk = open.pk;
+        open.last = hex; pk.value = hex;
+        pk.dispatchEvent(new Event('input', { bubbles: true }));
+        if(done) pk.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+      function row(name, max){
+        var r = document.createElement('label'); r.className = 'c-pick-row';
+        var t = document.createElement('span'); t.textContent = name;
+        var i = document.createElement('input'); i.type = 'range'; i.min = 0; i.max = max; i.step = 1; i.setAttribute('aria-label', name);
+        i.addEventListener('input', function(){ open.exact = ''; paint(); send(false); });
+        i.addEventListener('change', function(){ send(true); });
+        r.appendChild(t); r.appendChild(i); return [r, i];
+      }
+      function show(box, label, pk){
+        if(open && open.pk === pk){ close(); return; }
+        close();
+        var panel = document.createElement('div'); panel.className = 'c-pick';
+        var top = document.createElement('div'); top.className = 'c-pick-top';
+        var prev = document.createElement('span'); prev.className = 'c-pick-prev';
+        var hex = document.createElement('input'); hex.type = 'text'; hex.className = 'c-pick-hex'; hex.maxLength = 7; hex.spellcheck = false; hex.setAttribute('aria-label', '色の番号（#と6けた）');
+        var cl = document.createElement('button'); cl.type = 'button'; cl.className = 'c-pick-close'; cl.textContent = '閉じる';
+        top.appendChild(prev); top.appendChild(hex); top.appendChild(cl); panel.appendChild(top);
+        var h = row('色あい', 359), s = row('あざやかさ', 100), v = row('明るさ', 100);
+        panel.appendChild(h[0]); panel.appendChild(s[0]); panel.appendChild(v[0]);
+        open = { panel: panel, pk: pk, label: label, prev: prev, hex: hex, h: h[1], s: s[1], v: v[1], last: '' };
+        h[1].value = 190;
+        load(/^#[0-9a-f]{6}$/i.test(pk.value) ? pk.value : '#046e7e');
+        hex.addEventListener('input', function(){ var t = hex.value.trim(); if(t[0] !== '#') t = '#' + t; if(/^#[0-9a-f]{6}$/i.test(t)){ load(t.toLowerCase()); send(true); } });
+        cl.addEventListener('click', close);
+        box.parentNode.insertBefore(panel, box.nextSibling);
+        label.setAttribute('aria-expanded', 'true');
+      }
+      // ほかの操作（「白」「同じ」のボタンなど）で色が変わったら、開いている欄のスライダーも合わせる
+      window.__cPickSync = function(){
+        if(!open) return;
+        if(!open.panel.isConnected){ open = null; return; }
+        var cur = (open.pk.value || '').toLowerCase();
+        if(cur && cur !== open.last && !open.panel.contains(document.activeElement)){ open.last = cur; load(cur); }
+      };
       [].concat([].slice.call(document.querySelectorAll('#easyPanel .c-ref')), [].slice.call(padCard.querySelectorAll('.c-ref'))).forEach(function(box){
         var head = box.previousElementSibling, pk = head && head.querySelector('input[type="color"]');
-        if(!pk || (box.nextElementSibling && box.nextElementSibling.classList.contains('c-sw'))) return;
-        var sw = document.createElement('div'); sw.className = 'c-sw'; sw._pk = pk; sw.setAttribute('role', 'group'); sw.setAttribute('aria-label', '基本の色');
-        BASIC.forEach(function(c){
-          var b = document.createElement('button'); b.type = 'button'; b.dataset.sw = c[0]; b.title = c[1]; b.setAttribute('aria-label', c[1]); b.setAttribute('aria-pressed', 'false'); b.style.background = c[0];
-          b.addEventListener('click', function(){ pk.value = c[0]; pk.dispatchEvent(new Event('input', { bubbles: true })); pk.dispatchEvent(new Event('change', { bubbles: true })); });
-          sw.appendChild(b);
-        });
-        box.parentNode.insertBefore(sw, box.nextSibling);
+        var label = pk && pk.closest('label');
+        if(!pk || !label || label._cPick) return;
+        label._cPick = true; label.setAttribute('role', 'button'); label.setAttribute('aria-expanded', 'false'); label.tabIndex = 0;
+        pk.tabIndex = -1;
+        label.addEventListener('click', function(e){ e.preventDefault(); show(box, label, pk); });
+        label.addEventListener('keydown', function(e){ if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); show(box, label, pk); } });
       });
     })();
     var arFrameCard = rowCard('eArareFrameCard', 'あられ柄のまわりを囲む枠', [$('eArareFrameBox')]);
