@@ -1254,18 +1254,23 @@ html.ui-easy .u-main-tabs button{border-radius:0 !important}
       </div>
       <div class="e-step" id="eNunoStep">
         <div class="e-h"><span>布Lab.に入稿するデータ</span></div>
-        <p class="e-note">布Lab.のテンプレートと同じ 40×94cm（仕上がり 36×90cm ＋ 周囲 2cm の塗り足し）で保存します。テンプレートを開き、端をそろえて置いてください。</p>
+        <p class="e-note">布Lab.のテンプレート（Photoshop用）に、今の図案をはめ込んだファイルを作ります。最初の1回だけ、布Lab.から落とした zip を読み込んでください。</p>
         <div id="eNunoSizeBox" class="ink-warn" hidden>
           <span id="eNunoSizeMsg"></span>
           <button type="button" class="btn ghost" id="eNunoFitBtn" style="margin-top:6px;width:100%">布を 36×90cm にする</button>
         </div>
         <div class="e-save" style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
-          <button type="button" class="btn" id="eSaveNunoPng" style="grid-column:auto">普通の生地 (PNG)</button>
-          <button type="button" class="btn" id="eSaveNunoMirrorPng">反転した生地 (PNG)</button>
+          <a class="btn ghost" id="eNunoTplPsd" href="https://nunolab.com/shop/download/tenugui-90cmx36cm-photoshop/" target="_blank" rel="noopener" style="grid-column:auto;text-align:center;text-decoration:none">1. 配布ページ ↗</a>
+          <button type="button" class="btn ghost" id="eNunoTplLoad">2. zip を読み込む</button>
+          <input type="file" id="eNunoTplInput" accept=".zip,.psd" hidden>
+          <p class="e-note" id="eNunoTplMsg" role="status" style="grid-column:1 / -1;margin:0">テンプレートはまだ読み込んでいません。</p>
+          <button type="button" class="btn" id="eSaveNunoPsd">普通の完成品 (PSD)</button>
+          <button type="button" class="btn" id="eSaveNunoMirrorPsd">反転の完成品 (PSD)</button>
+          <p class="e-note" style="grid-column:1 / -1;margin:6px 0 0">図案だけ（40×94cm、塗り足し付き）</p>
+          <button type="button" class="btn ghost" id="eSaveNunoPng">普通の生地 (PNG)</button>
+          <button type="button" class="btn ghost" id="eSaveNunoMirrorPng">反転した生地 (PNG)</button>
           <button type="button" class="btn ghost" id="eSaveNunoSvg">普通の生地 (SVG)</button>
           <button type="button" class="btn ghost" id="eSaveNunoMirrorSvg">反転した生地 (SVG)</button>
-          <a class="btn ghost" id="eNunoTplAi" href="https://nunolab.com/shop/download/tenugui9036-ai/" target="_blank" rel="noopener" style="text-align:center;text-decoration:none">テンプレート (Illustrator) ↗</a>
-          <a class="btn ghost" id="eNunoTplPsd" href="https://nunolab.com/shop/download/tenugui-90cmx36cm-photoshop/" target="_blank" rel="noopener" style="text-align:center;text-decoration:none">テンプレート (Photoshop) ↗</a>
         </div>
       </div>
       <div class="e-step" id="eMirrorStep">
@@ -14872,14 +14877,13 @@ function bleedTiles(W, H, B){
   out.sort((p, q) => (p.center ? 1 : 0) - (q.center ? 1 : 0)); // 仕上がりの面を最後に描く
   return out;
 }
-function saveBleedPng(mirror){
-  const B = NUNOLAB.bleed, W = S.W, H = S.H, dpi = 300;
-  const name = baseName() + '_布Lab用_塗り足し' + (B / 10) + 'cm' + (mirror ? MIRROR_SUFFIX : '') + '.png';
+function renderBleedCanvas(mirror, dpi){
+  const B = NUNOLAB.bleed, W = S.W, H = S.H;
   const off = document.createElement('canvas');
   off.width = Math.round((W + 2 * B) / 25.4 * dpi); off.height = Math.round((H + 2 * B) / 25.4 * dpi);
   const k = off.width / (W + 2 * B);
   const x = off.getContext('2d');
-  if(!x){ say('この端末では大きな画像を作れませんでした。パソコンで試すか、SVG を使ってください。', true); return; }
+  if(!x) return null;
   const paint = () => {
     if(S.showBg){ x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = S.bgColor; x.fillRect(0, 0, off.width, off.height); } // 切り抜きの境目が透けないよう先に地色で埋める
     for(const t of bleedTiles(W, H, B)){
@@ -14894,10 +14898,180 @@ function saveBleedPng(mirror){
     }
   };
   if(mirror) withMirroredCloth(paint); else paint();
+  return off;
+}
+function saveBleedPng(mirror){
+  const name = baseName() + '_布Lab用_塗り足し' + (NUNOLAB.bleed / 10) + 'cm' + (mirror ? MIRROR_SUFFIX : '') + '.png';
+  const off = renderBleedCanvas(mirror, 300);
+  if(!off){ say('この端末では大きな画像を作れませんでした。パソコンで試すか、SVG を使ってください。', true); return; }
   off.toBlob(blob => {
     if(blob) save(name, blob, name);
     else say('この端末では大きな画像を作れませんでした。パソコンで試すか、SVG を使ってください。', true);
   }, 'image/png');
+}
+/* 布Lab.公式テンプレート（Photoshop用・縦・RGB、5512×9449px・200dpi）の「デザイン」レイヤーに図案を入れて保存する。
+   ほかのレイヤー（背景・ガイド）と設定は元のバイト列のまま残す。テンプレートは他社の物なので同梱せず、本人が落とした zip を読み込んで端末に覚えておく。 */
+const NUNO_PSD = { w: 5512, h: 9449, x: 1181, y: 1022, dpi: 200, layer: 'デザイン', guide: 'ガイド' }; // x,y = 塗り足し線の左上
+let NUNO_TPL = null;
+function nunoTplDb(mode, fn){
+  return new Promise((ok) => {
+    try{
+      const rq = indexedDB.open('tenugui_nunolab_tpl', 1);
+      rq.onupgradeneeded = () => rq.result.createObjectStore('f');
+      rq.onerror = () => ok(null);
+      rq.onsuccess = () => {
+        try{
+          const db = rq.result, tx = db.transaction('f', mode), q = fn(tx.objectStore('f'));
+          tx.oncomplete = () => { db.close(); ok(q.result === undefined ? null : q.result); };
+          tx.onerror = tx.onabort = () => { db.close(); ok(null); };
+        }catch(e){ ok(null); }
+      };
+    }catch(e){ ok(null); }
+  });
+}
+// zip の中から条件に合うファイルを1つ取り出す
+async function unzipOne(u8, test){
+  const v = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+  let e = u8.length - 22;
+  while(e >= 0 && v.getUint32(e, true) !== 0x06054b50) e--;
+  if(e < 0) return null;
+  let p = v.getUint32(e + 16, true);
+  for(let n = v.getUint16(e + 10, true); n > 0; n--){
+    const method = v.getUint16(p + 10, true), size = v.getUint32(p + 20, true);
+    const nl = v.getUint16(p + 28, true), xl = v.getUint16(p + 30, true), cl = v.getUint16(p + 32, true), at = v.getUint32(p + 42, true);
+    const name = new TextDecoder().decode(u8.subarray(p + 46, p + 46 + nl));
+    if(test(name)){
+      const st = at + 30 + v.getUint16(at + 26, true) + v.getUint16(at + 28, true), raw = u8.subarray(st, st + size);
+      if(method === 0) return raw.slice();
+      return new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
+    }
+    p += 46 + nl + xl + cl;
+  }
+  return null;
+}
+function parseNunoPsd(u8){
+  const v = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+  const bad = (m) => { throw new Error(m); };
+  if(u8.length < 100 || v.getUint32(0) !== 0x38425053 || v.getUint16(4) !== 1) bad('Photoshop用のテンプレートではないようです。');
+  if(v.getUint16(24) !== 3 || v.getUint16(12) !== 3 || v.getUint16(22) !== 8) bad('RGB版のテンプレートを選んでください。');
+  if(v.getUint32(18) !== NUNO_PSD.w || v.getUint32(14) !== NUNO_PSD.h) bad('縦長（-t-）のテンプレートを選んでください。');
+  let p = 26; p += 4 + v.getUint32(p);
+  const resAt = p; p += 4 + v.getUint32(p);
+  const lmAt = p, lmEnd = p + 4 + v.getUint32(p);
+  const liAt = p + 4, liEnd = liAt + 4 + v.getUint32(liAt);
+  const cntAt = liAt + 4, layers = [];
+  p = cntAt + 2;
+  for(let n = Math.abs(v.getInt16(cntAt)); n > 0; n--){
+    const L = { at: p, top: v.getInt32(p), left: v.getInt32(p + 4), bottom: v.getInt32(p + 8), right: v.getInt32(p + 12), ch: [], name: '' };
+    const nc = v.getUint16(p + 16); p += 18;
+    for(let c = 0; c < nc; c++){ L.ch.push({ id: v.getInt16(p), len: v.getUint32(p + 2) }); p += 6; }
+    p += 12; const ex = v.getUint32(p); p += 4; const end = p + ex;
+    for(let q = p; q < end - 12; q++) if(v.getUint32(q) === 0x3842494d && v.getUint32(q + 4) === 0x6c756e69){
+      for(let k = 0, m = v.getUint32(q + 12); k < m; k++){ const c = v.getUint16(q + 14 + 2 + k * 2); if(c) L.name += String.fromCharCode(c); }
+      break;
+    }
+    p = end; L.end = end; layers.push(L);
+  }
+  for(const L of layers){ L.dataAt = p; for(const c of L.ch){ c.at = p; p += c.len; } L.dataEnd = p; }
+  const design = layers.find(L => L.name === NUNO_PSD.layer), guide = layers.find(L => L.name === NUNO_PSD.guide);
+  if(!design || !guide || design.ch.length !== 4 || guide.ch.length !== 4) bad('テンプレートの作りが変わったようです。教えてもらえれば直します。');
+  return { u8, v, resAt, lmAt, lmEnd, liAt, liEnd, cntAt, layers, design, guide };
+}
+function packBitsRow(src, o, step, n, out, at){
+  let i = 0;
+  while(i < n){
+    const b = src[o + i * step]; let r = 1;
+    while(r < 128 && i + r < n && src[o + (i + r) * step] === b) r++;
+    if(r >= 3 || i + r >= n && r >= 2){ out[at++] = 257 - r; out[at++] = b; i += r; continue; }
+    const s0 = i; i += r;
+    while(i < n && i - s0 < 126){
+      const c = src[o + i * step];
+      if(i + 2 < n && c === src[o + (i + 1) * step] && c === src[o + (i + 2) * step]) break;
+      i++;
+    }
+    out[at++] = i - s0 - 1;
+    for(let k = s0; k < i; k++) out[at++] = src[o + k * step];
+  }
+  return at;
+}
+// 1色ぶんを圧縮して [行ごとの長さ, 中身] を返す
+function packPlane(src, off, step, w, h){
+  const lens = new Uint8Array(h * 2), out = new Uint8Array(h * (w + (w >> 6) + 8)); let at = 0;
+  for(let y = 0; y < h; y++){ const s0 = at; at = packBitsRow(src, off + y * w * step, step, w, out, at); const l = at - s0; lens[y * 2] = l >> 8; lens[y * 2 + 1] = l & 255; }
+  return [lens, out.slice(0, at)];
+}
+function unpackPlane(u8, v, at, w, h, lensAt, dataAt, comp){
+  const o = new Uint8Array(w * h);
+  if(comp === 0){ o.set(u8.subarray(dataAt, dataAt + w * h)); return o; }
+  let p = dataAt;
+  for(let y = 0; y < h; y++){
+    const end = p + v.getUint16(lensAt + y * 2); let q = y * w;
+    while(p < end){ const c = u8[p++]; if(c < 128){ for(let k = 0; k <= c; k++) o[q++] = u8[p++]; } else if(c > 128){ const b = u8[p++]; for(let k = 0; k < 257 - c; k++) o[q++] = b; } }
+  }
+  return o;
+}
+// art: 塗り足しまで入った図案の RGBA（aw×ah）
+function buildNunoPsd(T, art, aw, ah){
+  const { u8, v } = T, { w: PW, h: PH, x: X0, y: Y0 } = NUNO_PSD, parts = [];
+  const be = (n, val) => { const b = new Uint8Array(n); const d = new DataView(b.buffer); if(n === 2) d.setUint16(0, val); else d.setUint32(0, val); return b; };
+  // 1) 「デザイン」レイヤーの中身
+  const chan = T.design.ch.map(c => { const [l, d] = packPlane(art, c.id === -1 ? 3 : c.id, 4, aw, ah); return [be(2, 1), l, d]; });
+  const recs = u8.slice(T.cntAt, T.layers[T.layers.length - 1].end), rv = new DataView(recs.buffer), at = T.design.at - T.cntAt;
+  rv.setInt32(at, Y0); rv.setInt32(at + 4, X0); rv.setInt32(at + 8, Y0 + ah); rv.setInt32(at + 12, X0 + aw);
+  chan.forEach((c, i) => rv.setUint32(at + 18 + i * 6 + 2, c.reduce((a, b) => a + b.length, 0)));
+  const li = [recs];
+  for(const L of T.layers){ if(L === T.design) chan.forEach(c => li.push(...c)); else li.push(u8.subarray(L.dataAt, L.dataEnd)); }
+  let liLen = li.reduce((a, b) => a + b.length, 0);
+  if(liLen % 4){ li.push(new Uint8Array(4 - liLen % 4)); liLen += 4 - liLen % 4; }
+  const rest = u8.subarray(T.liEnd, T.lmEnd);
+  // 2) 見出し画像（1036）は図案が入る前の絵なので外す
+  const res = []; let q = T.resAt + 4; const qe = q + v.getUint32(T.resAt);
+  while(q < qe){
+    const id = v.getUint16(q + 4), nm = (u8[q + 6] + 2) & ~1, sz = v.getUint32(q + 6 + nm), en = q + 10 + nm + sz + (sz & 1);
+    if(id !== 1036 && id !== 1033) res.push(u8.subarray(q, en));
+    q = en;
+  }
+  parts.push(u8.subarray(0, T.resAt), be(4, res.reduce((a, b) => a + b.length, 0)), ...res);
+  parts.push(be(4, 4 + liLen + rest.length), be(4, liLen), ...li, rest);
+  // 3) 統合画像（レイヤーを読まないソフト用）＝ 元の統合画像のガイドの下に図案を敷く
+  const comp = v.getUint16(T.lmEnd), lensAt = T.lmEnd + 2; let dAt = comp ? lensAt + PH * 3 * 2 : lensAt;
+  const G = T.guide, ga = G.ch.find(c => c.id === -1), gw = G.right - G.left, gh = G.bottom - G.top, gc = v.getUint16(ga.at);
+  const galpha = unpackPlane(u8, v, 0, gw, gh, ga.at + 2, gc ? ga.at + 2 + gh * 2 : ga.at + 2, gc);
+  const lens = [], data = [];
+  for(let c = 0; c < 3; c++){
+    const pl = unpackPlane(u8, v, 0, PW, PH, lensAt + c * PH * 2, dAt, comp);
+    if(comp){ for(let y = 0; y < PH; y++) dAt += v.getUint16(lensAt + (c * PH + y) * 2); } else dAt += PW * PH;
+    for(let y = 0; y < ah; y++) for(let x = 0; x < aw; x++){
+      const gx = X0 + x - G.left, gy = Y0 + y - G.top, a = (gx >= 0 && gy >= 0 && gx < gw && gy < gh) ? galpha[gy * gw + gx] : 0;
+      if(a === 255) continue;
+      const s = (y * aw + x) * 4, k = art[s + 3] / 255, d = 255 + (art[s + c] - 255) * k, i = (Y0 + y) * PW + X0 + x;
+      pl[i] = Math.max(0, Math.min(255, Math.round(pl[i] + (d - 255) * (255 - a) / 255)));
+    }
+    const [l, d] = packPlane(pl, 0, 1, PW, PH); lens.push(l); data.push(d);
+  }
+  parts.push(be(2, 1), ...lens, ...data);
+  return new Blob(parts, { type: 'image/vnd.adobe.photoshop' });
+}
+async function loadNunoTemplate(file){
+  const u8 = new Uint8Array(await file.arrayBuffer());
+  let psd = u8;
+  if(u8[0] === 0x50 && u8[1] === 0x4b){
+    psd = await unzipOne(u8, n => !/__MACOSX/.test(n) && /-t-RGB[^/]*\.psd$/i.test(n));
+    if(!psd) throw new Error('この zip には Photoshop用の縦長テンプレートが入っていません。');
+  }
+  NUNO_TPL = parseNunoPsd(psd);
+  await nunoTplDb('readwrite', st => st.put(psd, 'psd'));
+}
+function saveNunoPsd(mirror){
+  const T = NUNO_TPL, name = baseName() + '_布Lab入稿' + (mirror ? MIRROR_SUFFIX : '') + '.psd';
+  let off = renderBleedCanvas(mirror, NUNO_PSD.dpi);
+  if(off && S.W > S.H){ // 横長の布は縦のテンプレートに合わせて回す
+    const r = document.createElement('canvas'); r.width = off.height; r.height = off.width;
+    const rx = r.getContext('2d'); if(!rx) off = null; else { rx.translate(r.width, 0); rx.rotate(Math.PI / 2); rx.drawImage(off, 0, 0); off = r; }
+  }
+  if(!off) throw new Error('この端末では大きな画像を作れませんでした。パソコンで試してください。');
+  const art = off.getContext('2d').getImageData(0, 0, off.width, off.height).data;
+  return save(name, buildNunoPsd(T, art, off.width, off.height), name);
 }
 function bleedSvgText(mirror){
   const B = NUNOLAB.bleed, W = S.W, H = S.H;
@@ -20715,6 +20889,33 @@ function easyRenderImpl(){
     $('eSaveNunoMirrorPng').addEventListener('click', function(){ saveBleedPng(true); });
     $('eSaveNunoSvg').addEventListener('click', function(){ nunoSvg(false); });
     $('eSaveNunoMirrorSvg').addEventListener('click', function(){ nunoSvg(true); });
+    var tplMsg = function(t, warn){ $('eNunoTplMsg').textContent = t; if(warn) say(t, true); };
+    var tplReady = function(){ tplMsg('テンプレートを読み込んであります。'); $('eNunoTplLoad').textContent = 'zip を読み込み直す'; };
+    nunoTplDb('readonly', function(st){ return st.get('psd'); }).then(function(u8){
+      if(!u8 || NUNO_TPL) return;
+      try{ NUNO_TPL = parseNunoPsd(u8); tplReady(); }catch(e){}
+    });
+    var pending = null;
+    var makePsd = function(mirror){
+      if(!((S.W === NUNOLAB.W && S.H === NUNOLAB.H) || (S.W === NUNOLAB.H && S.H === NUNOLAB.W))){ say('先に「布を 36×90cm にする」を押してください。', true); return; }
+      if(!NUNO_TPL){ pending = mirror; say('布Lab.から落とした zip を選んでください。'); $('eNunoTplInput').click(); return; }
+      say('完成ファイルを作っています。数秒かかります。');
+      setTimeout(function(){
+        try{ saveNunoPsd(mirror); }
+        catch(e){ say(e && e.message ? e.message : '完成ファイルを作れませんでした。', true); }
+      }, 60);
+    };
+    $('eSaveNunoPsd').addEventListener('click', function(){ makePsd(false); });
+    $('eSaveNunoMirrorPsd').addEventListener('click', function(){ makePsd(true); });
+    $('eNunoTplLoad').addEventListener('click', function(){ pending = null; $('eNunoTplInput').click(); });
+    $('eNunoTplInput').addEventListener('change', function(ev){
+      var f = ev.target.files && ev.target.files[0]; ev.target.value = ''; if(!f) return;
+      tplMsg('テンプレートを読み込んでいます…');
+      loadNunoTemplate(f).then(function(){
+        tplReady(); say('テンプレートを読み込みました。');
+        if(pending !== null){ var m = pending; pending = null; makePsd(m); }
+      }).catch(function(e){ tplMsg(e && e.message ? e.message : 'テンプレートを読み込めませんでした。', true); });
+    });
     $('eNunoFitBtn').addEventListener('click', function(){
       var land = S.W > S.H;
       S.W = land ? NUNOLAB.H : NUNOLAB.W; S.H = land ? NUNOLAB.W : NUNOLAB.H;
