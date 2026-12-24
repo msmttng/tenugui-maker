@@ -671,7 +671,7 @@ html.ui-easy .u-main-tabs button{border-radius:0 !important}
       <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap">
         <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
           <h1>手ぬぐい工房</h1>
-          <button type="button" id="forceCacheReloadBtn" class="mini-btn" title="ブラウザの古いキャッシュを破棄して最新版を読み込みます">v1.19.1 更新</button><span id="buildStamp" style="font-size:10px;color:#94a3b8;margin-left:4px">12/24 10:16</span>
+          <button type="button" id="forceCacheReloadBtn" class="mini-btn" title="ブラウザの古いキャッシュを破棄して最新版を読み込みます">v1.19.1 更新</button><span id="buildStamp" style="font-size:10px;color:#94a3b8;margin-left:4px">12/24 10:20</span>
         </div>
         <div class="u-find" id="uFind">
           <button type="button" class="mini-btn" id="uFindAllBtn" aria-expanded="false" aria-controls="uFindPop">探す</button>
@@ -1254,23 +1254,23 @@ html.ui-easy .u-main-tabs button{border-radius:0 !important}
       </div>
       <div class="e-step" id="eNunoStep">
         <div class="e-h"><span>布Lab.に入稿するデータ</span></div>
-        <p class="e-note">布Lab.のテンプレート（Photoshop用）に、今の図案をはめ込んだファイルを作ります。最初の1回だけ、布Lab.から落とした zip を読み込んでください。</p>
+        <p class="e-note">布Lab.の基本の形（TIFF・200dpi）で、塗り足し込みの 40×94cm にして保存します。札や文字は、端から 5mm 以上内側に置いてください。</p>
         <div id="eNunoSizeBox" class="ink-warn" hidden>
           <span id="eNunoSizeMsg"></span>
           <button type="button" class="btn ghost" id="eNunoFitBtn" style="margin-top:6px;width:100%">布を 36×90cm にする</button>
         </div>
         <div class="e-save" style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
-          <a class="btn ghost" id="eNunoTplPsd" href="https://nunolab.com/shop/download/tenugui-90cmx36cm-photoshop/" target="_blank" rel="noopener" style="grid-column:auto;text-align:center;text-decoration:none">1. 配布ページ ↗</a>
+          <button type="button" class="btn" id="eSaveNunoTif" style="grid-column:auto">普通の生地 (TIFF)</button>
+          <button type="button" class="btn" id="eSaveNunoMirrorTif">反転した生地 (TIFF)</button>
+          <button type="button" class="btn ghost" id="eSaveNunoPng">普通の生地 (PNG)</button>
+          <button type="button" class="btn ghost" id="eSaveNunoMirrorPng">反転した生地 (PNG)</button>
+          <p class="e-note" style="grid-column:1 / -1;margin:6px 0 0">Photoshop用テンプレートにはめ込む場合（最初に1回、布Lab.の zip を読み込みます）</p>
+          <a class="btn ghost" id="eNunoTplPsd" href="https://nunolab.com/shop/download/tenugui-90cmx36cm-photoshop/" target="_blank" rel="noopener" style="text-align:center;text-decoration:none">1. 配布ページ ↗</a>
           <button type="button" class="btn ghost" id="eNunoTplLoad">2. zip を読み込む</button>
           <input type="file" id="eNunoTplInput" accept=".zip,.psd" hidden>
           <p class="e-note" id="eNunoTplMsg" role="status" style="grid-column:1 / -1;margin:0">テンプレートはまだ読み込んでいません。</p>
-          <button type="button" class="btn" id="eSaveNunoPsd">普通の完成品 (PSD)</button>
-          <button type="button" class="btn" id="eSaveNunoMirrorPsd">反転の完成品 (PSD)</button>
-          <p class="e-note" style="grid-column:1 / -1;margin:6px 0 0">図案だけ（40×94cm、塗り足し付き）。布Lab.の案内では TIFF・200dpi が基本です。</p>
-          <button type="button" class="btn ghost" id="eSaveNunoTif">普通の生地 (TIFF)</button>
-          <button type="button" class="btn ghost" id="eSaveNunoMirrorTif">反転した生地 (TIFF)</button>
-          <button type="button" class="btn ghost" id="eSaveNunoPng">普通の生地 (PNG)</button>
-          <button type="button" class="btn ghost" id="eSaveNunoMirrorPng">反転した生地 (PNG)</button>
+          <button type="button" class="btn ghost" id="eSaveNunoPsd">普通の完成品 (PSD)</button>
+          <button type="button" class="btn ghost" id="eSaveNunoMirrorPsd">反転の完成品 (PSD)</button>
         </div>
       </div>
       <div class="e-step" id="eMirrorStep">
