@@ -679,7 +679,7 @@ html.ui-easy .u-main-tabs button{border-radius:0 !important}
       <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap">
         <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
           <h1>手ぬぐい工房</h1>
-          <button type="button" id="forceCacheReloadBtn" class="mini-btn" title="ブラウザの古いキャッシュを破棄して最新版を読み込みます">v1.19.1 更新</button><span id="buildStamp" style="font-size:10px;color:#94a3b8;margin-left:4px">12/23 22:14</span>
+          <button type="button" id="forceCacheReloadBtn" class="mini-btn" title="ブラウザの古いキャッシュを破棄して最新版を読み込みます">v1.19.1 更新</button><span id="buildStamp" style="font-size:10px;color:#94a3b8;margin-left:4px">12/24 09:18</span>
         </div>
         <div class="u-find" id="uFind">
           <button type="button" class="mini-btn" id="uFindAllBtn" aria-expanded="false" aria-controls="uFindPop">探す</button>
@@ -1259,6 +1259,20 @@ html.ui-easy .u-main-tabs button{border-radius:0 !important}
         <div id="dyeSum" class="dye-sum" role="status"></div>
         <div id="dyeList" class="pm-list"></div>
         <p class="e-note" style="margin-top:6px">線の太さと色の数から出した目安です。注染は線 2mm 以上、プリントは 1mm 以上で見ています。反応染めの基準は調べがつかず、仮に 1mm としています。条件は染め屋さんで違うので、頼む所が決まったら確かめてください。</p>
+      </div>
+      <div class="e-step" id="eNunoStep">
+        <div class="e-h"><span>布Lab.に入稿するデータ</span></div>
+        <p class="e-note">布Lab.のテンプレートと同じ 40×94cm（仕上がり 36×90cm ＋ 周囲 2cm の塗り足し）で保存します。テンプレートを開き、端をそろえて置いてください。</p>
+        <div id="eNunoSizeBox" class="ink-warn" hidden>
+          <span id="eNunoSizeMsg"></span>
+          <button type="button" class="btn ghost" id="eNunoFitBtn" style="margin-top:6px;width:100%">布を 36×90cm にする</button>
+        </div>
+        <div class="e-save" style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+          <button type="button" class="btn" id="eSaveNunoPng" style="grid-column:auto">普通の生地 (PNG)</button>
+          <button type="button" class="btn" id="eSaveNunoMirrorPng">反転した生地 (PNG)</button>
+          <button type="button" class="btn ghost" id="eSaveNunoSvg">普通の生地 (SVG)</button>
+          <button type="button" class="btn ghost" id="eSaveNunoMirrorSvg">反転した生地 (SVG)</button>
+        </div>
       </div>
       <div class="e-step" id="eMirrorStep">
         <div class="e-h"><span>反転した生地（ダボの柄合わせ用）</span></div>
@@ -14852,16 +14866,66 @@ function withMirroredCloth(fn){
   }
 }
 const MIRROR_SUFFIX = '_反転';
-function saveHighResPng(suffix){
-  const pngName = baseName() + (suffix || '') + '_300dpi.png';
-  const dpi = 300;
-  const pw = Math.round(S.W / 25.4 * dpi);
-  const ph = Math.round(S.H / 25.4 * dpi);
+/* v1.19.1 布Lab.のテンプレート（仕上がり 360×900mm ＋ 周囲 20mm の塗り足し = 400×940mm）に合わせた書き出し。
+   塗り足しは、仕上がりの端で図案を折り返して（鏡写しにして）埋める。あられ・仲羽田・札・取込生地のどれでも端で柄が切れない。 */
+const NUNOLAB = { W: 360, H: 900, bleed: 20 };
+function bleedTiles(W, H, B){
+  // [切り抜く範囲 x,y,w,h , 変換 a,d,e,f（X = a*x + e, Y = d*y + f）]
+  const xs = [[0, B, -1, B], [B, W, 1, B], [B + W, B, -1, B + 2 * W]];
+  const ys = [[0, B, -1, B], [B, H, 1, B], [B + H, B, -1, B + 2 * H]];
+  const out = [];
+  for(const yy of ys) for(const xx of xs) out.push({ x: xx[0], y: yy[0], w: xx[1], h: yy[1], a: xx[2], d: yy[2], e: xx[3], f: yy[3], center: (xx[2] === 1 && yy[2] === 1) });
+  out.sort((p, q) => (p.center ? 1 : 0) - (q.center ? 1 : 0)); // 仕上がりの面を最後に描く
+  return out;
+}
+function saveBleedPng(mirror){
+  const B = NUNOLAB.bleed, W = S.W, H = S.H, dpi = 300;
+  const name = baseName() + '_布Lab用_塗り足し' + (B / 10) + 'cm' + (mirror ? MIRROR_SUFFIX : '') + '.png';
   const off = document.createElement('canvas');
-  off.width = pw; off.height = ph;
-  const s = pw / S.W;
+  off.width = Math.round((W + 2 * B) / 25.4 * dpi); off.height = Math.round((H + 2 * B) / 25.4 * dpi);
+  const k = off.width / (W + 2 * B);
   const x = off.getContext('2d');
-  x.setTransform(s,0,0,s,0,0);
+  if(!x){ say('この端末では大きな画像を作れませんでした。パソコンで試すか、SVG を使ってください。', true); return; }
+  const paint = () => {
+    if(S.showBg){ x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = S.bgColor; x.fillRect(0, 0, off.width, off.height); } // 切り抜きの境目が透けないよう先に地色で埋める
+    for(const t of bleedTiles(W, H, B)){
+      x.save();
+      x.setTransform(k, 0, 0, k, 0, 0);
+      x.beginPath();
+      if(t.center) x.rect(t.x, t.y, t.w, t.h); else x.rect(t.x - 0.3, t.y - 0.3, t.w + 0.6, t.h + 0.6);
+      x.clip();
+      x.transform(t.a, 0, 0, t.d, t.e, t.f);
+      drawClothDesignMm(x);
+      x.restore();
+    }
+  };
+  if(mirror) withMirroredCloth(paint); else paint();
+  off.toBlob(blob => {
+    if(blob) save(name, blob, name);
+    else say('この端末では大きな画像を作れませんでした。パソコンで試すか、SVG を使ってください。', true);
+  }, 'image/png');
+}
+function bleedSvgText(mirror){
+  const B = NUNOLAB.bleed, W = S.W, H = S.H;
+  const src = mirror ? withMirroredCloth(() => svgText()) : svgText();
+  const m = src.match(/^([\s\S]*?)<svg[^>]*>\n?([\s\S]*)<\/svg>\s*$/);
+  if(!m) return src;
+  const head = m[1], inner = m[2];
+  let o = head + '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="' + (W + 2 * B) + 'mm" height="' + (H + 2 * B) + 'mm" viewBox="0 0 ' + (W + 2 * B) + ' ' + (H + 2 * B) + '">\n';
+  o += '<defs>\n<g id="Tenugui_Design">\n' + inner + '</g>\n';
+  const tiles = bleedTiles(W, H, B);
+  tiles.forEach((t, i) => {
+    const r = t.center ? [t.x, t.y, t.w, t.h] : [t.x - 0.3, t.y - 0.3, t.w + 0.6, t.h + 0.6];
+    o += '<clipPath id="Bleed_Clip_' + i + '"><rect x="' + f2(r[0]) + '" y="' + f2(r[1]) + '" width="' + f2(r[2]) + '" height="' + f2(r[3]) + '"/></clipPath>\n';
+  });
+  o += '</defs>\n';
+  tiles.forEach((t, i) => {
+    o += '<g id="' + (t.center ? 'Finished_' + W + 'x' + H + 'mm' : 'Bleed_' + i) + '" clip-path="url(#Bleed_Clip_' + i + ')"><use xlink:href="#Tenugui_Design" href="#Tenugui_Design" transform="matrix(' + t.a + ',0,0,' + t.d + ',' + t.e + ',' + t.f + ')"/></g>\n';
+  });
+  return o + '</svg>\n';
+}
+// 手ぬぐい1枚ぶんの図案を mm 座標でそのまま描く（呼ぶ側で拡大・移動・切り抜きを済ませておく）
+function drawClothDesignMm(x){
   if(S.showBg){ x.fillStyle=S.bgColor; x.fillRect(0,0,S.W,S.H); }
   if(S.useKoboBase && S.koboBaseDataUrl && KOBO_BASE_IMG){
     drawKoboBaseImagePreserveAspect(x, KOBO_BASE_IMG, S.W, S.H);
@@ -14921,6 +14985,18 @@ function saveHighResPng(suffix){
     x.fill('evenodd');
   }
   drawCustomLogoAndTextMm(x, S);
+}
+function saveHighResPng(suffix){
+  const pngName = baseName() + (suffix || '') + '_300dpi.png';
+  const dpi = 300;
+  const pw = Math.round(S.W / 25.4 * dpi);
+  const ph = Math.round(S.H / 25.4 * dpi);
+  const off = document.createElement('canvas');
+  off.width = pw; off.height = ph;
+  const s = pw / S.W;
+  const x = off.getContext('2d');
+  x.setTransform(s,0,0,s,0,0);
+  drawClothDesignMm(x);
   off.toBlob(blob=>{
     if(blob) save(pngName, blob, pngName);
   }, 'image/png');
@@ -20636,6 +20712,22 @@ function easyRenderImpl(){
     });
   }
   $('eSavePng').addEventListener('click', function(){ $('savePng').click(); });
+  if($('eSaveNunoPng')){
+    var nunoSvg = function(mirror){
+      var nm = baseName() + '_布Lab用_塗り足し' + (NUNOLAB.bleed / 10) + 'cm' + (mirror ? MIRROR_SUFFIX : '') + '.svg';
+      save(nm, new Blob([bleedSvgText(mirror)], {type:'image/svg+xml'}), nm);
+    };
+    $('eSaveNunoPng').addEventListener('click', function(){ saveBleedPng(false); });
+    $('eSaveNunoMirrorPng').addEventListener('click', function(){ saveBleedPng(true); });
+    $('eSaveNunoSvg').addEventListener('click', function(){ nunoSvg(false); });
+    $('eSaveNunoMirrorSvg').addEventListener('click', function(){ nunoSvg(true); });
+    $('eNunoFitBtn').addEventListener('click', function(){
+      var land = S.W > S.H;
+      S.W = land ? NUNOLAB.H : NUNOLAB.W; S.H = land ? NUNOLAB.W : NUNOLAB.H;
+      update(true);
+      say('布の大きさを ' + (S.W / 10) + '×' + (S.H / 10) + 'cm にしました。');
+    });
+  }
   if($('eSaveMirrorPng')) $('eSaveMirrorPng').addEventListener('click', function(){ withMirroredCloth(function(){ saveHighResPng(MIRROR_SUFFIX); }); });
   if($('eSaveMirrorSvg')) $('eSaveMirrorSvg').addEventListener('click', function(){
     var nm = baseName() + MIRROR_SUFFIX + '.svg';
@@ -20907,7 +20999,7 @@ function easyRenderImpl(){
       [s3, 'color'], [padCard, 'color'], [$('uAdv_color'), 'color'],
       [s5, 'logo'], [gapCard, 'logo'], [shelfCard, 'logo'], [dupCard, 'logo'], [advLogo, 'logo'],
       [viewCard, 'dabo'], [s6, 'dabo'], [dabo3dCard, 'dabo'], [advDabo, 'dabo'],
-      [s8, 'export'], [$('eDyeStep'), 'export'], [s7, 'export'], [$('eInkStep'), 'export'], [outData, 'export'], [$('eMirrorStep'), 'export'], [outImg, 'export'], [advExp, 'export']
+      [s8, 'export'], [$('eDyeStep'), 'export'], [s7, 'export'], [$('eInkStep'), 'export'], [outData, 'export'], [$('eNunoStep'), 'export'], [$('eMirrorStep'), 'export'], [outImg, 'export'], [advExp, 'export']
     ];
     orderedItems.forEach(function(pair){
       var el = pair[0], tab = pair[1];
@@ -21055,6 +21147,7 @@ function easyRenderImpl(){
       ['export', 'デザインを保存・呼び出す', 'eStep8', 'セーブ 名前 呼び出し 読込 json ファイル ほぞん よびだす よみこみ'],
       ['export', '自動の控えから戻す', 'eSnapBox', 'バックアップ 履歴 復元 前の 消えた ひかえ もどす ふくげん きえた'],
       ['export', '染め方と、線の細さのチェック', 'eStep7', '注染 プリント シルク 線幅 印刷 2mm そめ ちゅうせん いんさつ'],
+      ['export', '布Lab.に入稿するデータ', 'eNunoStep', '布Lab 布ラボ nunolab テンプレート 塗り足し ぬりたし 入稿 プリント 36cm 40×94 少量 1枚 サンプル'],
       ['export', '反転した生地（ダボの柄合わせ用）', 'eMirrorStep', '反転 左右反転 線対称 鏡 ミラー 柄合わせ 縫い目 つなぐ 片面プリント 裏 ダボ はんてん'],
       ['export', '染め方の判定', 'eDyeStep', '注染 本染め プリント 顔料 反応染め インクジェット 判定 向き 染め方 そめかた はんてい できるか'],
       ['export', '色の数と、色番号のメモ', 'eInkStep', 'DIC 版 色数 見積 いろ ばんごう はん'],
@@ -21105,6 +21198,15 @@ function easyRenderImpl(){
       eGapCard: function(){ var m = $('eLogoGapAttnMsg'); return m && !m.hidden ? '直した方がよい' : '問題なし'; },
       eStep3dThickness: function(){ return pressed('eLogo3dModeBtns'); },
       eDyeStep: function(){ return (typeof DYE_SHORT === 'string') ? DYE_SHORT : ''; },
+      eNunoStep: function(){
+        var ok = (S.W === NUNOLAB.W && S.H === NUNOLAB.H) || (S.W === NUNOLAB.H && S.H === NUNOLAB.W);
+        var box = $('eNunoSizeBox');
+        if(box){
+          box.hidden = ok;
+          if(!ok) $('eNunoSizeMsg').textContent = '今の布は ' + (S.W / 10) + '×' + (S.H / 10) + 'cm です。布Lab.の仕上がりは 36×90cm なので、先に大きさを合わせてください。';
+        }
+        return ok ? '36×90cm' : '大きさが違います';
+      },
       eStep7: function(){ var p = $('ePm'); return p && p.selectedOptions[0] ? p.selectedOptions[0].textContent.split('（')[0] : ''; }
     };
     window.__rowValues = function(){ try{ rowValues(); }catch(e){} };
