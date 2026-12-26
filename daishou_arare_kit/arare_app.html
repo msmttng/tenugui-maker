@@ -679,7 +679,7 @@ html.ui-easy .u-main-tabs button{border-radius:0 !important}
       <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap">
         <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
           <h1>手ぬぐい工房</h1>
-          <button type="button" id="forceCacheReloadBtn" class="mini-btn" title="ブラウザの古いキャッシュを破棄して最新版を読み込みます">v1.19.1 更新</button><span id="buildStamp" style="font-size:10px;color:#94a3b8;margin-left:4px">12/24 10:20</span>
+          <button type="button" id="forceCacheReloadBtn" class="mini-btn" title="ブラウザの古いキャッシュを破棄して最新版を読み込みます">v1.19.1 更新</button><span id="buildStamp" style="font-size:10px;color:#94a3b8;margin-left:4px">12/26 11:07</span>
         </div>
         <div class="u-find" id="uFind">
           <button type="button" class="mini-btn" id="uFindAllBtn" aria-expanded="false" aria-controls="uFindPop">探す</button>
@@ -10565,7 +10565,7 @@ function drawDaboAndCutScene(targetCv, viewMode, exportMode){
         part: p,
         cv: srcCv,
         plainCv,
-        hasLogo: !!st.hasLogo,
+        hasLogo: !!st.hasLogo, partFilter: st.partFilter || null,
         rotExtraDeg: (st.isSleeve && sleeveRotExtra) ? 90 : 0,
         stripTitle: st.title,
         stripIndex: sIdx
@@ -10687,7 +10687,7 @@ function drawCuttingLayoutPanel(x, px, py, pw, ph, plan){
       const rw = p.uw * dw, rh = p.vh * dh;
       const isHighlightedPart = (DABO_ACTIVE_REVERSE_HIT && DABO_ACTIVE_REVERSE_HIT.partId === p.id) || (CUT_DRAG && CUT_DRAG.id === p.id);
       const isOverlap = ovl.has(p.id);
-      if(CUT_REC) CUT_PART_RECTS.push({ id: p.id, rx, ry, rw, rh, dw, dh, u: p.u, v: p.v, baseU: (p.baseU ?? p.u), baseV: (p.baseV ?? p.v), uw: p.uw, vh: p.vh });
+      if(CUT_REC) CUT_PART_RECTS.push({ hasLogo: !!st.hasLogo, partFilter: st.partFilter || null, id: p.id, rx, ry, rw, rh, dw, dh, u: p.u, v: p.v, baseU: (p.baseU ?? p.u), baseV: (p.baseV ?? p.v), uw: p.uw, vh: p.vh });
 
       x.save();
       x.beginPath();
@@ -11538,14 +11538,16 @@ function drawSingleDaboShirt(x, cx, cy, maxW, maxH, side, partMap, bodyCfg, expo
   }
 
   // ★ ダボシャツ完成図からの逆算ロゴ配置用ヒット領域を登録（!exportMode 時）
-  if(!exportMode){
+  // 3D立体の絵を作るときは opts.zones に集める（3Dのロゴを押したときの逆算に使う）
+  if(!exportMode || (opts && opts.zones)){
+    const zoneList = (opts && opts.zones) || DABO_HIT_ZONES;
     const placketHalfW = 5.5;
     const isBackCenter = (S.daboCutMode === 'backCenter' || S.daboCutMode === 'adult8_crest') && !!partMap.backCenter;
     if(side === 'front'){
       // 優先度1: 左胸ポケット（胸ポケ単体モード時のみ優先度10にし、全手ぬぐい共通('all')や左胸モード中は左前身頃と連続してドラッグできるよう優先度4にする）
       if(S.daboPocketMode !== 'none'){
         const pkPriority = (S.daboLogoTarget === 'pocketOnly' || S.daboLogoTarget === 'backPocket') ? 10 : 4;
-        DABO_HIT_ZONES.push({
+        zoneList.push({
           priority: pkPriority, side: 'front', partId: 'pocket', label: '前面・左胸ポケット',
           entry: partMap.pocket || partMap.frontL,
           cx, cy: centerStageY, S_unit,
@@ -11554,7 +11556,7 @@ function drawSingleDaboShirt(x, cx, cy, maxW, maxH, side, partMap, bodyCfg, expo
         });
       }
       // 優先度5: 右前身頃（向かって左）
-      DABO_HIT_ZONES.push({
+      zoneList.push({
         priority: 5, side: 'front', partId: 'frontR', label: '前面・右胸（右前身頃・向かって左）',
         entry: partMap.frontR,
         cx, cy: centerStageY, S_unit,
@@ -11563,7 +11565,7 @@ function drawSingleDaboShirt(x, cx, cy, maxW, maxH, side, partMap, bodyCfg, expo
         suggestedTarget: 'frontROnly'
       });
       // 優先度5: 左前身頃（向かって右）
-      DABO_HIT_ZONES.push({
+      zoneList.push({
         priority: 5, side: 'front', partId: 'frontL', label: '前面・左胸（左前身頃・向かって右）',
         entry: partMap.frontL,
         cx, cy: centerStageY, S_unit,
@@ -11575,21 +11577,21 @@ function drawSingleDaboShirt(x, cx, cy, maxW, maxH, side, partMap, bodyCfg, expo
       // 背面（BACK）
       if(isBackCenter){
         const centerHalfW = 44;
-        DABO_HIT_ZONES.push({
+        zoneList.push({
           priority: 8, side: 'back', partId: 'backCenter', label: '背面・背中中央身頃（背紋1枚取り）',
           entry: partMap.backCenter,
           cx, cy: centerStageY, S_unit,
           dx: -centerHalfW, dy: bodyTop, dw: centerHalfW * 2, dh: bodyH,
           suggestedTarget: 'backOnly'
         });
-        DABO_HIT_ZONES.push({
+        zoneList.push({
           priority: 4, side: 'back', partId: 'backSideL', label: '背面・左後脇マチ',
           entry: partMap.backSideL || partMap.backCenter,
           cx, cy: centerStageY, S_unit,
           dx: -shldrW, dy: bodyTop, dw: shldrW - centerHalfW, dh: bodyH,
           suggestedTarget: 'all'
         });
-        DABO_HIT_ZONES.push({
+        zoneList.push({
           priority: 4, side: 'back', partId: 'backSideR', label: '背面・右後脇マチ',
           entry: partMap.backSideR || partMap.backCenter,
           cx, cy: centerStageY, S_unit,
@@ -11597,14 +11599,14 @@ function drawSingleDaboShirt(x, cx, cy, maxW, maxH, side, partMap, bodyCfg, expo
           suggestedTarget: 'all'
         });
       } else {
-        DABO_HIT_ZONES.push({
+        zoneList.push({
           priority: 6, side: 'back', partId: 'backL', label: '背面・左後身頃（背中心接ぎ）',
           entry: partMap.backL,
           cx, cy: centerStageY, S_unit,
           dx: -shldrW, dy: bodyTop, dw: shldrW, dh: bodyH,
           suggestedTarget: 'backOnly'
         });
-        DABO_HIT_ZONES.push({
+        zoneList.push({
           priority: 6, side: 'back', partId: 'backR', label: '背面・右後身頃（背中心接ぎ）',
           entry: partMap.backR,
           cx, cy: centerStageY, S_unit,
@@ -11619,7 +11621,7 @@ function drawSingleDaboShirt(x, cx, cy, maxW, maxH, side, partMap, bodyCfg, expo
     const slvMidXL = (-(shldrW - 1) - (shldrW + slvSpanX) - (shldrW - 1) - (shldrW + slvSpanX - (isKoi ? 9 : 5))) * 0.25;
     const slvMidXR = ((shldrW - 1) + (shldrW + slvSpanX) + (shldrW - 1) + (shldrW + slvSpanX - (isKoi ? 9 : 5))) * 0.25;
     const slvMidY = (shldrY + (shldrY + slvDropTop) + armPitY + (shldrY + slvDropTop + cuffH)) * 0.25;
-    DABO_HIT_ZONES.push({
+    zoneList.push({
       priority: 3, side, partId: side === 'front' ? 'sleeveR' : 'sleeveL',
       label: (side === 'front' ? '前面・右袖（向かって左）' : '背面・左袖（向かって左）'),
       entry: leftSideEntry,
@@ -11628,7 +11630,7 @@ function drawSingleDaboShirt(x, cx, cy, maxW, maxH, side, partMap, bodyCfg, expo
       midX: slvMidXL, midY: slvMidY, rotDeg: slvAngL,
       suggestedTarget: 'sleevesOnly'
     });
-    DABO_HIT_ZONES.push({
+    zoneList.push({
       priority: 3, side, partId: side === 'front' ? 'sleeveL' : 'sleeveR',
       label: (side === 'front' ? '前面・左袖（向かって右）' : '背面・右袖（向かって右）'),
       entry: rightSideEntry,
@@ -11640,7 +11642,7 @@ function drawSingleDaboShirt(x, cx, cy, maxW, maxH, side, partMap, bodyCfg, expo
 
     // ダボ直接配置モード中（または直接文字入力バー表示中）は、ダボ上の配置ターゲット位置にガイドリングを表示
     const directCardOpen = $('stageDirectTextCard') && !$('stageDirectTextCard').hidden;
-    if((S.daboInteractiveLogo || directCardOpen) && DABO_ACTIVE_REVERSE_HIT && DABO_ACTIVE_REVERSE_HIT.side === side && DABO_ACTIVE_REVERSE_HIT.localX !== undefined){
+    if(!exportMode && (S.daboInteractiveLogo || directCardOpen) && DABO_ACTIVE_REVERSE_HIT && DABO_ACTIVE_REVERSE_HIT.side === side && DABO_ACTIVE_REVERSE_HIT.localX !== undefined){
       const tx = DABO_ACTIVE_REVERSE_HIT.localX, ty = DABO_ACTIVE_REVERSE_HIT.localY;
       x.save();
       x.strokeStyle = 'rgba(56, 189, 248, 0.95)';
@@ -11952,9 +11954,11 @@ function drawSingleDaboPants(x, cx, cy, maxW, maxH, side, partMap, bodyCfg, shir
   }
 
   // ★ ダボパンツ完成図からの逆算ロゴ配置用ヒット領域を登録（!exportMode 時）
-  if(!exportMode){
+  // 3D立体の絵を作るときは opts.zones に集める（3Dのロゴを押したときの逆算に使う）
+  if(!exportMode || (opts && opts.zones)){
+    const zoneList = (opts && opts.zones) || DABO_HIT_ZONES;
     if(side === 'front'){
-      DABO_HIT_ZONES.push({
+      zoneList.push({
         priority: 5, side: 'front_pants', partId: 'frontR', label: 'ダボパンツ前面・右脚（向かって左）',
         entry: leftLegEntry,
         cx, cy: centerStageY, S_unit,
@@ -11962,7 +11966,7 @@ function drawSingleDaboPants(x, cx, cy, maxW, maxH, side, partMap, bodyCfg, shir
         fixedScale: pantsFixedScale,
         suggestedTarget: 'all'
       });
-      DABO_HIT_ZONES.push({
+      zoneList.push({
         priority: 5, side: 'front_pants', partId: 'frontL', label: 'ダボパンツ前面・左脚（向かって右）',
         entry: rightLegEntry,
         cx, cy: centerStageY, S_unit,
@@ -11972,7 +11976,7 @@ function drawSingleDaboPants(x, cx, cy, maxW, maxH, side, partMap, bodyCfg, shir
       });
     }else{
       if(S.daboPocketMode !== 'none'){
-        DABO_HIT_ZONES.push({
+        zoneList.push({
           priority: 7, side: 'back_pants', partId: 'pocket', label: 'ダボパンツ背面・右尻ポケット',
           entry: partMap.pocket || rightLegEntry,
           cx, cy: centerStageY, S_unit,
@@ -11981,7 +11985,7 @@ function drawSingleDaboPants(x, cx, cy, maxW, maxH, side, partMap, bodyCfg, shir
           suggestedTarget: 'all'
         });
       }
-      DABO_HIT_ZONES.push({
+      zoneList.push({
         priority: 5, side: 'back_pants', partId: 'backL', label: 'ダボパンツ背面・左後脚（向かって左）',
         entry: leftLegEntry,
         cx, cy: centerStageY, S_unit,
@@ -11989,7 +11993,7 @@ function drawSingleDaboPants(x, cx, cy, maxW, maxH, side, partMap, bodyCfg, shir
         fixedScale: pantsFixedScale,
         suggestedTarget: 'all'
       });
-      DABO_HIT_ZONES.push({
+      zoneList.push({
         priority: 5, side: 'back_pants', partId: 'backR', label: 'ダボパンツ背面・右後脚（向かって右）',
         entry: rightLegEntry,
         cx, cy: centerStageY, S_unit,
@@ -12001,7 +12005,7 @@ function drawSingleDaboPants(x, cx, cy, maxW, maxH, side, partMap, bodyCfg, shir
 
     const directCardOpen = $('stageDirectTextCard') && !$('stageDirectTextCard').hidden;
     const expectedSide = (side === 'front') ? 'front_pants' : 'back_pants';
-    if((S.daboInteractiveLogo || directCardOpen) && DABO_ACTIVE_REVERSE_HIT && DABO_ACTIVE_REVERSE_HIT.side === expectedSide && DABO_ACTIVE_REVERSE_HIT.localX !== undefined){
+    if(!exportMode && (S.daboInteractiveLogo || directCardOpen) && DABO_ACTIVE_REVERSE_HIT && DABO_ACTIVE_REVERSE_HIT.side === expectedSide && DABO_ACTIVE_REVERSE_HIT.localX !== undefined){
       const tx = DABO_ACTIVE_REVERSE_HIT.localX, ty = DABO_ACTIVE_REVERSE_HIT.localY;
       x.save();
       x.strokeStyle = 'rgba(56, 189, 248, 0.95)';
@@ -12176,6 +12180,7 @@ function build3dGarmentTextures(partMap, bodyCfg, bodyVec){
   if(_3D_TEX_CACHE && _3D_TEX_CACHE_KEY === key && (_3D_TEX_CACHE.q || 1) >= texQ) return _3D_TEX_CACHE;
 
   const isKoi = (S.daboStyle === 'koikuchi');
+  const pickZones = { shirtFront: [], shirtBack: [], pantsFront: [], pantsBack: [] };
 
   // 1. ダボシャツ/鯉口シャツ超高解像度アルベド (1660 x 1090, Local gx: -166..+166, gy: -98..+120)
   const sScale = 5.0 * texQ;
@@ -12184,13 +12189,13 @@ function build3dGarmentTextures(partMap, bodyCfg, bodyVec){
   const shirtFrontCv = document.createElement('canvas');
   shirtFrontCv.width = sW; shirtFrontCv.height = sH;
   drawSingleDaboShirt(shirtFrontCv.getContext('2d'), sCx, sCy, sW, sH, 'front', partMap, bodyCfg, true, {
-    for3d: true, worn3d: true, hollowNeck3d: true, cleanAlbedo3d: true, scaleUnit: sScale
+    for3d: true, worn3d: true, hollowNeck3d: true, cleanAlbedo3d: true, scaleUnit: sScale, zones: pickZones.shirtFront
   });
 
   const shirtBackCv = document.createElement('canvas');
   shirtBackCv.width = sW; shirtBackCv.height = sH;
   drawSingleDaboShirt(shirtBackCv.getContext('2d'), sCx, sCy, sW, sH, 'back', partMap, bodyCfg, true, {
-    for3d: true, worn3d: true, cleanAlbedo3d: true, scaleUnit: sScale
+    for3d: true, worn3d: true, cleanAlbedo3d: true, scaleUnit: sScale, zones: pickZones.shirtBack
   });
 
   // シャツの開口部判定（Vネック/関東襟・七分広袖口・両脇スリット・裾は3D中空に開き、肩・袖山・袖下・脇縫い目は閉合）
@@ -12226,7 +12231,7 @@ function build3dGarmentTextures(partMap, bodyCfg, bodyVec){
   const pantsFrontCv = document.createElement('canvas');
   pantsFrontCv.width = pW; pantsFrontCv.height = pH;
   drawSingleDaboPants(pantsFrontCv.getContext('2d'), pCx, pCy, pW, pH, 'front', partMap, bodyCfg, sScale, true, {
-    for3d: true, worn3d: true, cleanAlbedo3d: true, scaleUnit: pScaleUnit, hideWaistCord: false
+    for3d: true, worn3d: true, cleanAlbedo3d: true, scaleUnit: pScaleUnit, hideWaistCord: false, zones: pickZones.pantsFront
   });
 
   const pantsFrontUnderShirtCv = document.createElement('canvas');
@@ -12238,7 +12243,7 @@ function build3dGarmentTextures(partMap, bodyCfg, bodyVec){
   const pantsBackCv = document.createElement('canvas');
   pantsBackCv.width = pW; pantsBackCv.height = pH;
   drawSingleDaboPants(pantsBackCv.getContext('2d'), pCx, pCy, pW, pH, 'back', partMap, bodyCfg, sScale, true, {
-    for3d: true, worn3d: true, cleanAlbedo3d: true, scaleUnit: pScaleUnit, hideWaistCord: true
+    for3d: true, worn3d: true, cleanAlbedo3d: true, scaleUnit: pScaleUnit, hideWaistCord: true, zones: pickZones.pantsBack
   });
 
   // パンツの開口部判定（ウエスト上端開口・左右の七分〜八分丈ストレート裾開口のみ開き、外脇・内股・股ぐりは完全閉合）
@@ -12269,7 +12274,7 @@ function build3dGarmentTextures(partMap, bodyCfg, bodyVec){
     key: key + '|q' + texQ, q: texQ,
     shirtFrontCv, shirtBackCv, shirtSeamField,
     pantsFrontCv, pantsFrontUnderShirtCv, pantsBackCv, pantsSeamField,
-    tenuguiFullCv,
+    tenuguiFullCv, pickZones,
     edgeRgb: hexToRgb01(bodyCfg.bgColor || '#046e7e').map(v => Math.round(v * 255)),
     meshCache: {}
   };
@@ -12829,6 +12834,8 @@ function clo3dCachedShells(tex, name, NX, NY, evalPt){
 }
 
 // CLO 3D ゴーストマネキン（人物なし・完全360°閉合中空クロス）レンダリング
+// 画面に出した3Dの形の控え（押した場所が布のどこかを調べるため。書き出しのときは控えない）
+let _3D_PICKS = [];
 function render3dMannequinFigure(x, cx, cy, scale, yawDeg, pitchDeg, includeShirt, includePants, tex, bodyCfg, badgeTitle, badgeAccent){
   const isKoi = (S.daboStyle === 'koikuchi');
   const yCenterShift = (includeShirt && includePants) ? -58 : -6;
@@ -12849,6 +12856,8 @@ function render3dMannequinFigure(x, cx, cy, scale, yawDeg, pitchDeg, includeShir
   if(!st) return;
   ensureClo3dGlTextures(st, tex);
 
+  const pick = { cx, cy, scale, yawDeg, pitchDeg, meshes: [] };
+  if(_3D_RENDER_MODE !== 'export') _3D_PICKS.push(pick);
   const { gl, prog, locs, textures } = st;
   gl.viewport(0, 0, glW, glH);
   gl.clearColor(0, 0, 0, 0);
@@ -12963,6 +12972,7 @@ function render3dMannequinFigure(x, cx, cy, scale, yawDeg, pitchDeg, includeShir
 
     const pShells = clo3dCachedShells(tex, includeShirt ? 'pantsUnder' : 'pants', NX_P, NY_P, evalPantsPt);
     const pFrontMesh = pShells.front, pBackMesh = pShells.back;
+    pick.meshes.push({ mesh: pFrontMesh, cv: tex.pantsFrontCv, zones: tex.pickZones.pantsFront }, { mesh: pBackMesh, cv: tex.pantsBackCv, zones: tex.pickZones.pantsBack });
     const pFrontTex  = includeShirt ? textures.pantsFrontUnder : textures.pantsFront;
     drawClo3dBiShellPair(
       st,
@@ -13098,6 +13108,7 @@ function render3dMannequinFigure(x, cx, cy, scale, yawDeg, pitchDeg, includeShir
 
     const sShells = clo3dCachedShells(tex, includePants ? 'shirtOver' : 'shirt', NX_S, NY_S, evalShirtPt);
     const sFrontMesh = sShells.front, sBackMesh = sShells.back;
+    pick.meshes.push({ mesh: sFrontMesh, cv: tex.shirtFrontCv, zones: tex.pickZones.shirtFront }, { mesh: sBackMesh, cv: tex.shirtBackCv, zones: tex.pickZones.shirtBack });
     drawClo3dBiShellPair(
       st,
       sFrontMesh, textures.shirtFront, tex.shirtFrontCv.width, tex.shirtFrontCv.height,
@@ -13130,6 +13141,8 @@ function render3dTenuguiOrRelief(x, cx, cy, scale, yawDeg, pitchDeg, modeType, t
   if(!st) return;
   ensureClo3dGlTextures(st, tex);
 
+  const pick = { cx, cy, scale, yawDeg, pitchDeg, meshes: [] };
+  if(_3D_RENDER_MODE !== 'export') _3D_PICKS.push(pick);
   const { gl, prog, locs, textures } = st;
   gl.viewport(0, 0, glW, glH);
   gl.clearColor(0, 0, 0, 0);
@@ -13158,6 +13171,7 @@ function render3dTenuguiOrRelief(x, cx, cy, scale, yawDeg, pitchDeg, modeType, t
       const pz = Math.sin(u * Math.PI * 2.4 + v * 1.7) * 12.5 + Math.cos(v * Math.PI * 2.2 - u * 1.4) * 8.5;
       return { x: px, y: py, z: pz, uTex: u, vTex: v, ao: 0.94 + 0.06 * Math.sin(u * Math.PI) };
     });
+    pick.meshes.push({ mesh: clothMesh, cv: tCv });
     drawClo3dShellMesh(st, clothMesh, textures.tenugui, tCv.width, tCv.height);
   }else{
     // レリーフボード（前面・背面・側面の厚みを持つ3Dパネル）
@@ -13181,6 +13195,7 @@ function render3dTenuguiOrRelief(x, cx, cy, scale, yawDeg, pitchDeg, modeType, t
         uTex: 1 - u, vTex: v, ao: 0.78 + 0.12 * bevel
       };
     });
+    pick.meshes.push({ mesh: bMesh, cv: tCv }, { mesh: fMesh, cv: tCv });
     drawClo3dShellMesh(st, bMesh, textures.tenugui, tCv.width, tCv.height);
     drawClo3dShellMesh(st, fMesh, textures.tenugui, tCv.width, tCv.height);
   }
@@ -13216,6 +13231,7 @@ function draw3dScene(targetCv, exportMode){
   x.imageSmoothingEnabled = true;
   x.imageSmoothingQuality = 'high';
 
+  if(!exportMode) _3D_PICKS = [];
   // CLO 3D スタイル ニュートラルスタジオ背景＆フロアグリッド
   const yaw = S.rot3dYaw ?? -28;
   const pitch = S.rot3dPitch ?? 10;
@@ -13293,7 +13309,7 @@ function draw3dScene(targetCv, exportMode){
     st.canvas = srcCv; st.stripIndex = sIdx;
     st.parts.forEach(p => {
       partMap[p.id] = {
-        part: p, cv: srcCv, plainCv, hasLogo: !!st.hasLogo,
+        part: p, cv: srcCv, plainCv, hasLogo: !!st.hasLogo, partFilter: st.partFilter || null,
         rotExtraDeg: (st.isSleeve && sleeveRotExtra) ? 90 : 0,
         stripTitle: st.title, stripIndex: sIdx
       };
@@ -17603,7 +17619,219 @@ if($('mobStagePinBtn')){
   });
 }
 
+/* ---- プレビューのロゴ（札・紋・画像）・文字・丸紋を押すと、その設定を開く ----
+   押して動かさずに離したときだけ開く。動かしたときは今までどおり移動・回転になる */
+let STAGE_TAP = null;
+function stageTapStart(clientX, clientY, isTouch, shiftOrSpace){
+  STAGE_TAP = null;
+  box.style.cursor = '';
+  if(shiftOrSpace || window.__galViewer) return;
+  STAGE_TAP = { x: clientX, y: clientY, isTouch, moved: false, daboGrab: false, hit: null };
+  // 3Dは調べるのに少し時間がかかるので、離したときに調べる
+  if(S.viewMode !== 'view3d') STAGE_TAP.hit = stageOverlayAt(clientX, clientY, isTouch);
+}
+// 押したまま少しぶれただけなら true（まだ動かさない）
+function stageTapHolds(clientX, clientY){
+  const t = STAGE_TAP;
+  if(!t || t.moved) return false;
+  if(Math.hypot(clientX - t.x, clientY - t.y) < (t.isTouch ? 8 : 4)) return true;
+  t.moved = true;
+  if(t.daboGrab){
+    S.daboInteractiveLogo = true;
+    if(t.hit.kind === 'logo' && t.hit.idx !== (S.activeLogoSlot || 0)) selectLogoSlot(t.hit.idx);
+  }
+  return false;
+}
+function stageTapOpen(tap){
+  const hit = S.viewMode === 'view3d' ? stageOverlayAt(tap.x, tap.y, tap.isTouch) : tap.hit;
+  if(!hit || !window.__uOpenSetting) return;
+  // 文字を直接打ち込む欄が出ている間は、文字を押しても画面を動かさない
+  if(hit.kind === 'text' && $('stageDirectTextCard') && !$('stageDirectTextCard').hidden) return;
+  if(hit.kind === 'logo' && hit.idx !== (S.activeLogoSlot || 0)) selectLogoSlot(hit.idx);
+  const id = hit.kind === 'logo' ? 'eStep5' : (hit.kind === 'text' ? 'textBox' : 'sec-crest');
+  const open = () => window.__uOpenSetting('logo', id);
+  if(document.documentElement.classList.contains('stage-full')){
+    setStageFull._y = null; // 元の位置へ戻さず、設定の行へ移る
+    setStageFull(false);
+    setTimeout(open, 80);
+  }else open();
+}
+let STAGE_HOVER_WAIT = false;
+function stageHoverCursor(clientX, clientY, target){
+  if(STAGE_HOVER_WAIT) return;
+  STAGE_HOVER_WAIT = true;
+  requestAnimationFrame(() => {
+    STAGE_HOVER_WAIT = false;
+    if(dragTarget || isDraggingDaboReverse || isPanningStage || isRotating3dStage || CUT_DRAG) return;
+    let cur = '';
+    if(S.viewMode !== 'view3d' && !window.__galViewer && target === cv){
+      if(stageOverlayAt(clientX, clientY, false)) cur = 'pointer';
+      else if(S.viewMode === 'cut_dabo'){
+        const { stageX, stageY } = clientToDaboStageXY(clientX, clientY);
+        if(cutHitAt(stageX, stageY)) cur = 'move';
+      }
+    }
+    if(box.style.cursor !== cur) box.style.cursor = cur;
+  });
+}
+// 画面の位置にあるロゴ・文字・丸紋を返す。ぴったり重なる物を優先し、なければ指の太さぶん近い物
+function stageOverlayAt(clientX, clientY, isTouch){
+  if(!S.showLogo && !S.showText && !S.showCrest) return null;
+  const pt = stagePointToCloth(clientX, clientY);
+  if(!pt) return null;
+  return overlayAtMm(pt, 0) || overlayAtMm(pt, (isTouch ? 14 : 4) * pt.mmPerPx);
+}
+// 画面の位置 → 手ぬぐいの上の位置（mm）。布の外なら null
+function stagePointToCloth(clientX, clientY){
+  const px = Math.max(0.0001, (STAGE_METRICS.baseS || 1) * ZOOM);
+  if(S.viewMode === 'fabric'){
+    const { mx, my } = clientToFabricMm(clientX, clientY);
+    return { mx, my, mmPerPx: 1 / px, hasLogo: true, partFilter: null };
+  }
+  // 別の図案を着せているときは、出ているロゴが今の設定の物ではない
+  if(S.daboBodyPreset && S.daboBodyPreset !== 'current') return null;
+  const { stageX, stageY } = clientToDaboStageXY(clientX, clientY);
+  if(S.viewMode === 'view3d') return pick3dCloth(stageX, stageY, 1 / px);
+  if(S.viewMode === 'cut_dabo'){
+    let h = cutHitAt(stageX, stageY);
+    if(h && h.reset) return null;
+    // パーツの外（余り布）に出ているロゴも押せるように、手ぬぐい1本ぶんの範囲で探す
+    if(!h) h = CUT_PART_RECTS.find(r => {
+      const u = r.u + (stageX - r.rx) / r.dw, v = r.v + (stageY - r.ry) / r.dh;
+      return u >= 0 && u <= 1 && v >= 0 && v <= 1;
+    });
+    if(h) return stripUVToClothMm(h.u + (stageX - h.rx) / h.dw, h.v + (stageY - h.ry) / h.dh, Math.max(S.W, S.H) / Math.max(h.dw, h.dh) / px, h);
+  }
+  return zonesToCloth(DABO_HIT_ZONES, stageX, stageY, 1 / px);
+}
+function stripUVToClothMm(u, v, mmPerPx, src){
+  const rot = S.daboStripRot || 'auto';
+  const deg = rot === 'auto' ? (S.W > S.H ? -90 : 0) : (parseInt(rot, 10) || 0);
+  const side = Math.abs(deg) === 90;
+  const dx = (u - 0.5) * (side ? S.H : S.W), dy = (v - 0.5) * (side ? S.W : S.H);
+  const a = (-deg * Math.PI) / 180;
+  return {
+    mx: S.W * 0.5 + dx * Math.cos(a) - dy * Math.sin(a),
+    my: S.H * 0.5 + dx * Math.sin(a) + dy * Math.cos(a),
+    mmPerPx, hasLogo: !!src.hasLogo, partFilter: src.partFilter || null
+  };
+}
+function zonesToCloth(zones, x, y, unitPerPx){
+  let z = null, lx = 0, ly = 0;
+  for(const c of zones){
+    if(z && c.priority <= z.priority) continue;
+    const ax = (x - c.cx) / c.S_unit, ay = (y - c.cy) / c.S_unit;
+    if(ax >= c.dx && ax <= c.dx + c.dw && ay >= c.dy && ay <= c.dy + c.dh){ z = c; lx = ax; ly = ay; }
+  }
+  if(!z || !z.entry || !z.entry.cv || !z.entry.part) return null;
+  if(/^(sleeve|gusset)/.test(z.entry.part.id) && !['same', 'rot90'].includes(S.daboSleevePreset || 'same')) return null;
+  // drawCroppedPiece と同じ縮尺・回転を逆にたどる
+  const src = z.entry.cv, p = z.entry.part;
+  const scale = z.fixedScale > 0 ? z.fixedScale : (206 / (0.86 * Math.max(1, src.width, src.height)));
+  const dx = lx - (z.midX !== undefined ? z.midX : z.dx + z.dw * 0.5);
+  const dy = ly - (z.midY !== undefined ? z.midY : z.dy + z.dh * 0.5);
+  const a = (-((z.rotDeg || 0) + (z.entry.rotExtraDeg || 0)) * Math.PI) / 180;
+  const u = p.u + p.uw * 0.5 + (dx * Math.cos(a) - dy * Math.sin(a)) / scale / src.width;
+  const v = p.v + p.vh * 0.5 + (dx * Math.sin(a) + dy * Math.cos(a)) / scale / src.height;
+  return stripUVToClothMm(u, v, unitPerPx / z.S_unit / scale, z.entry);
+}
+// 3D：押した場所にある一番手前の三角形を探し、そこに貼られた絵の位置から布の位置を出す
+function pick3dCloth(stageX, stageY, unitPerPx){
+  for(let k = _3D_PICKS.length - 1; k >= 0; k--){
+    const f = _3D_PICKS[k];
+    const m = makeClo3dModelMat(f.yawDeg, f.pitchDeg), cam = 760;
+    const tx = stageX - f.cx, ty = stageY - f.cy, found = [];
+    for(const part of f.meshes){
+      const { pos, uv, indices } = part.mesh, n = pos.length / 3;
+      const sx = new Float32Array(n), sy = new Float32Array(n), sz = new Float32Array(n);
+      for(let i = 0; i < n; i++){
+        const x = pos[i * 3], y = pos[i * 3 + 1], z = pos[i * 3 + 2];
+        const wz = m[2] * x + m[6] * y + m[10] * z, q = (cam * f.scale) / (cam - wz);
+        sx[i] = (m[0] * x + m[4] * y + m[8] * z) * q;
+        sy[i] = -(m[1] * x + m[5] * y + m[9] * z) * q;
+        sz[i] = wz;
+      }
+      for(let i = 0; i < indices.length; i += 3){
+        const a = indices[i], b = indices[i + 1], c = indices[i + 2];
+        const d = (sy[b] - sy[c]) * (sx[a] - sx[c]) + (sx[c] - sx[b]) * (sy[a] - sy[c]);
+        if(!d) continue;
+        const wa = ((sy[b] - sy[c]) * (tx - sx[c]) + (sx[c] - sx[b]) * (ty - sy[c])) / d;
+        const wb = ((sy[c] - sy[a]) * (tx - sx[c]) + (sx[a] - sx[c]) * (ty - sy[c])) / d;
+        const wc = 1 - wa - wb;
+        if(wa < 0 || wb < 0 || wc < 0) continue;
+        found.push({ part, z: wa * sz[a] + wb * sz[b] + wc * sz[c],
+          u: wa * uv[a * 2] + wb * uv[b * 2] + wc * uv[c * 2], v: wa * uv[a * 2 + 1] + wb * uv[b * 2 + 1] + wc * uv[c * 2 + 1] });
+      }
+    }
+    found.sort((a, b) => b.z - a.z);
+    for(const h of found){
+      const w = h.part.cv.width, ht = h.part.cv.height, px = h.u * w, py = h.v * ht;
+      const al = h.part.cv.getContext('2d').getImageData(Math.min(w - 1, px | 0), Math.min(ht - 1, py | 0), 1, 1).data[3];
+      if(al < 100) continue; // 服の形の外（透明）
+      if(!h.part.zones) return { mx: h.u * S.W, my: h.v * S.H, mmPerPx: unitPerPx / f.scale * Math.max(S.W, S.H) / 255, hasLogo: true, partFilter: null };
+      const zs = h.part.zones[0] ? h.part.zones[0].S_unit : 1;
+      return zonesToCloth(h.part.zones, px, py, unitPerPx / f.scale * zs);
+    }
+  }
+  return null;
+}
+function inTiltedBox(mx, my, cx, cy, deg, hw, hh){
+  const a = (-deg * Math.PI) / 180, dx = mx - cx, dy = my - cy;
+  return Math.abs(dx * Math.cos(a) - dy * Math.sin(a)) <= hw && Math.abs(dx * Math.sin(a) + dy * Math.cos(a)) <= hh;
+}
+// 布の上の位置にある物を、上に描かれている順（文字 → ロゴ → 丸紋）に探す
+function overlayAtMm(pt, tol){
+  const { mx, my, hasLogo, partFilter } = pt;
+  if(mx < -tol || my < -tol || mx > S.W + tol || my > S.H + tol) return null;
+  const scattered = m => !!m && m !== 'none';
+  if(S.showText && (S.customTextStr || '').trim() && (hasLogo || scattered(S.textRepeatMode))){
+    const fs = S.textSize || 44;
+    const g = buildSingleFudaOrTextPrimitivesMm(0, 0, 0, fs, S, false).gizmoHandles;
+    const hw = g ? g.hw : fs * 0.6, hh = g ? g.hh : fs * 0.6;
+    const places = generateScatterPlacementsMm({
+      W: S.W, H: S.H, mode: S.textRepeatMode || 'none', baseX: S.W * ((S.textX ?? 50) / 100), baseY: S.H * ((S.textY ?? 75) / 100),
+      gapX: S.textRepeatGapX || 68, gapY: S.textRepeatGapY || 68, gridAngle: S.textRepeatGridAngle || 0,
+      angleVar: S.textRepeatAngleVar || 0, sizeVar: S.textRepeatSizeVar || 0, seed: (S.seed || 1) + 17
+    });
+    for(const p of places){
+      const k = p.scaleMul || 1;
+      if(inTiltedBox(mx, my, p.x, p.y, (S.textAngle || 0) + (p.addAngle || 0), hw * k + tol, hh * k + tol)) return { kind: 'text' };
+    }
+  }
+  if(S.showLogo){
+    const list = Array.isArray(S.logoSlots) ? S.logoSlots : [];
+    const act = S.activeLogoSlot || 0;
+    const tagged = hasLogo && partFilter && S.daboLogoTarget && S.daboLogoTarget !== 'all' &&
+      list.some(sl => sl && sl.daboSpotPart && sl.daboSpotPart !== 'auto' && sl.daboSpotPart !== 'all');
+    for(let i = Math.max(1, list.length) - 1; i >= 0; i--){
+      const sl = (i === act || !list[i]) ? S : list[i];
+      if(!hasLogo && !(i === act && scattered(sl.logoRepeatMode))) continue;
+      const sp = sl.daboSpotPart || 'auto';
+      if(tagged && sp !== 'auto' && sp !== 'all' && sp !== partFilter && !(sp === 'front' && /^front[LR]$/.test(partFilter))) continue;
+      const lcv = getProcessedLogoCanvas(sl);
+      if(!lcv) continue;
+      const ar = lcv.width / Math.max(1, lcv.height), sz = sl.logoSize || 85;
+      const pad = (sl.logoPadMode && sl.logoPadMode !== 'none') ? Math.max(0, sl.logoPadMarginMm ?? 6) + Math.max(0, sl.logoPadStrokeMm ?? 0) : 0;
+      const places = generateScatterPlacementsMm({
+        W: S.W, H: S.H, mode: sl.logoRepeatMode || 'none', baseX: S.W * ((sl.logoX ?? 50) / 100), baseY: S.H * ((sl.logoY ?? 28) / 100),
+        gapX: sl.logoRepeatGapX || 72, gapY: sl.logoRepeatGapY || 72, gridAngle: sl.logoRepeatGridAngle || 0,
+        angleVar: sl.logoRepeatAngleVar || 0, sizeVar: sl.logoRepeatSizeVar || 0, seed: S.seed || 1
+      });
+      for(const p of places){
+        const s = sz * (p.scaleMul || 1), lw = ar >= 1 ? s : s * ar, lh = ar >= 1 ? s / ar : s;
+        if(inTiltedBox(mx, my, p.x, p.y, (sl.logoAngle || 0) + (p.addAngle || 0), lw / 2 + pad + tol, lh / 2 + pad + tol)) return { kind: 'logo', idx: i };
+      }
+    }
+  }
+  if(S.showCrest && hasLogo){
+    const cr = getCrestBeziersMm();
+    if(cr && Math.hypot(mx - cr.cx, my - cr.cy) <= cr.bgRad + tol) return { kind: 'crest' };
+  }
+  return null;
+}
+
 function handleStagePointerDown(clientX, clientY, isTouch, shiftOrSpace){
+  stageTapStart(clientX, clientY, isTouch, shiftOrSpace);
   // 1. 手ぬぐい生地モードで、札の組紐・サイズ変更ギズモ または 丸紋・ロゴ・名入れ文字の上をクリック/タッチした場合は要素ドラッグを優先
   if(S.viewMode === 'fabric' && !shiftOrSpace){
     const r = cv.getBoundingClientRect();
@@ -17696,6 +17924,13 @@ function handleStagePointerDown(clientX, clientY, isTouch, shiftOrSpace){
       S.daboDragItemType = 'text';
       S.daboInteractiveLogo = true;
     }
+    // 出ているロゴの上を押したときは、指を動かすまで位置を変えない（動かさずに離したら設定を開く）
+    if(getActiveLogoTypeKey() && STAGE_TAP && STAGE_TAP.hit){
+      STAGE_TAP.daboGrab = true;
+      isDraggingDaboReverse = true;
+      box.classList.add('is-panning');
+      return true;
+    }
     if(getActiveLogoTypeKey()){
       const { stageX, stageY } = clientToDaboStageXY(clientX, clientY);
       if(applyReverseDaboPlacementAtStageXY(stageX, stageY, true)){
@@ -17729,6 +17964,7 @@ function handleStagePointerDown(clientX, clientY, isTouch, shiftOrSpace){
 }
 
 function handleStagePointerMove(clientX, clientY){
+  if(stageTapHolds(clientX, clientY)) return true;
   if(isRotating3dStage){
     const dx = clientX - rot3dStartClientX;
     const dy = clientY - rot3dStartClientY;
@@ -17822,7 +18058,9 @@ function handleStagePointerMove(clientX, clientY){
   return false;
 }
 
-function handleStagePointerUp(){
+function handleStagePointerUp(cancelled){
+  const tap = STAGE_TAP;
+  STAGE_TAP = null;
   if(CUT_DRAG){ cutDragEnd(); box.classList.remove('is-panning'); }
   if(isRotating3dStage){
     isRotating3dStage = false;
@@ -17835,6 +18073,7 @@ function handleStagePointerUp(){
     isPanningStage = false;
     box.classList.remove('is-panning');
   }
+  if(tap && !tap.moved && !cancelled) stageTapOpen(tap);
 }
 
 box.addEventListener('mousedown', e=>{
@@ -17847,10 +18086,7 @@ box.addEventListener('mousedown', e=>{
 
 window.addEventListener('mousemove', e=>{
   if(handleStagePointerMove(e.clientX, e.clientY)) return;
-  if(S.viewMode === 'cut_dabo' && !dragTarget && !isDraggingDaboReverse && !isPanningStage && e.target && box.contains(e.target)){
-    const { stageX, stageY } = clientToDaboStageXY(e.clientX, e.clientY);
-    box.style.cursor = cutHitAt(stageX, stageY) ? 'move' : '';
-  }
+  if(e.target && box.contains(e.target)) stageHoverCursor(e.clientX, e.clientY, e.target);
 });
 
 window.addEventListener('mouseup', ()=>{
@@ -17867,7 +18103,7 @@ let lastTapTime = 0, lastTapX = 0, lastTapY = 0;
 box.addEventListener('touchstart', e=>{
   if(e.target && e.target.closest && (e.target.closest('.float-zoom-hud') || e.target.closest('.hist-ctl') || e.target.closest('#stageFullClose') || e.target.closest('.stage-direct-text-bar'))) return;
   if(e.touches.length === 2){
-    handleStagePointerUp();
+    handleStagePointerUp(true);
     isPinchingStage = true;
     const t0 = e.touches[0], t1 = e.touches[1];
     pinchStartDist = Math.max(10, Math.hypot(t1.clientX - t0.clientX, t1.clientY - t0.clientY));
@@ -17931,7 +18167,7 @@ box.addEventListener('touchend', e=>{
 });
 box.addEventListener('touchcancel', ()=>{
   isPinchingStage = false;
-  handleStagePointerUp();
+  handleStagePointerUp(true);
 });
 
 // マウスホイールでのスムーズ拡大・縮小（カーソル位置を中心にズーム）
@@ -21487,6 +21723,8 @@ function easyRenderImpl(){
         else if(n.tagName === 'SECTION' && n.classList.contains('u-shut')) openSec(n);
       }
     }
+    // プレビューのロゴ・文字を押したとき、その設定の行を開く
+    window.__uOpenSetting = function(tab, id){ goTo([tab, '', id]); };
     window.__uReveal = function(el){ var h = el && el.closest('[data-upane]'); if(!h) return; if(h.dataset.upane !== activeTab) switchUnifiedTab(h.dataset.upane, true); reveal(el); };
     // ひらがな・カタカナ、全角・半角、大文字・小文字のちがいを無視して探す
     function norm(t){ return String(t || '').normalize('NFKC').toLowerCase().replace(/[ァ-ヶ]/g, function(c){ return String.fromCharCode(c.charCodeAt(0) - 96); }); }
